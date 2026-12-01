@@ -1,0 +1,146 @@
+// Peluso Group Dashboard: the hub's side.
+//
+// The Apps Script ("Peluso Job Map" project) still reads WorkGuru every 15 minutes.
+// After each refresh it POSTs the finished data to /api/dash/ingest, signed in with a
+// Cloudflare Access service token. Everything people see and click is served from here.
+//
+// Storage: the Workers KV namespace bound as HUB (Pages → Settings → Bindings, Production only).
+//   dash:jobs      jobs with no dollar figures (a JSON string, sent as-is so nothing is re-parsed)
+//   dash:meta      refreshed time, start date, day limits, requests, staff names, ticks from the old sheet
+//   dash:marks     ticks made in the hub: { "<job key>|<category>": { a, r, by, at } }
+//   dash:log       every tick, newest last (kept to the last 5000)
+//   dash:feedback  Feedback button messages (kept to the last 500)
+
+const MAX_LOG = 5000, MAX_FEEDBACK = 500;
+
+export async function onRequestPost(ctx) {
+  const { request, env, params } = ctx;
+  if (!env.HUB) return json({ error: 'The dashboard storage is not connected yet.' }, 503);
+  const who = await identify(request, env);
+  try {
+    if (params.fn === 'ingest') {
+      if (!who.service) return json({ error: 'Not allowed.' }, 403);
+      return await ingest(request, env);
+    }
+    if (!who.email) return json({ error: 'Please sign in with your work Google account.' }, 401);
+    if (!allowed(who.email)) return json({ error: 'Only Peluso Group staff can open this.' }, 403);
+    const args = await request.json().catch(() => []);
+    const arg = Array.isArray(args) ? args[0] : args;
+    switch (params.fn) {
+      case 'getClaimsData':
+      case 'claimsRefreshNow': return await data(env, who.email);
+      case 'claimsMark': return await mark(env, who.email, arg || {});
+      case 'claimsFeedback': return await feedback(env, who.email, arg || {});
+      default: return json({ error: 'Unknown request.' }, 404);
+    }
+  } catch (e) {
+    return json({ error: String(e && e.message || e) }, 500);
+  }
+}
+
+function allowed(email) { return /@(pelusogroup\.com\.au|mastermenders\.com|pelusobuildinggroup\.com)$/i.test(email); }
+
+/** Page data, in the same shape the Apps Script page used, so the screens work unchanged. */
+async function data(env, email) {
+  const [jobs, metaStr, marksStr] = await Promise.all([env.HUB.get('dash:jobs'), env.HUB.get('dash:meta'), env.HUB.get('dash:marks')]);
+  const meta = metaStr ? JSON.parse(metaStr) : {};
+  const marks = mergeMarks(meta.sheetMarks || {}, marksStr ? JSON.parse(marksStr) : {});
+  const names = meta.names || {};
+  const rest = {
+    invoices: [], marks, requests: meta.requests || [],
+    refreshedAt: meta.refreshedAt || 0, historyFrom: meta.historyFrom || '', lastError: meta.lastError || '',
+    canSeeBilling: false, access: null, viewer: email, viewerName: names[email] || nameFromEmail(email),
+    overdue: meta.overdue || 60, approaching: meta.approaching || 45
+  };
+  // jobs is already JSON text: splice it in rather than parsing ~1 MB on every page load.
+  const body = '{"jobs":' + (jobs || '[]') + ',' + JSON.stringify(rest).slice(1);
+  return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+/** Done / Waiting on / Undo. The name comes from the sign-in, so nobody can tick as someone else. */
+async function mark(env, email, m) {
+  const action = { fixed: 1, waiting: 1, undo: 1, done: 1 }[m.action] ? m.action : '';
+  const key = String(m.key || '').slice(0, 300);
+  if (!action || !key) throw new Error('Something went wrong with that button. Please refresh the page and try again.');
+  const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
+  const by = (meta.names || {})[email] || nameFromEmail(email);
+  const marks = JSON.parse((await env.HUB.get('dash:marks')) || '{}');
+  const entry = { a: action, r: action === 'waiting' ? String(m.reason || '').slice(0, 60) : '', by, at: Date.now() };
+  marks[key] = entry;   // an "undo" is kept too, so it also overrides a tick from the old sheet
+  const log = JSON.parse((await env.HUB.get('dash:log')) || '[]');
+  log.push({ at: entry.at, key, no: String(m.no || '').slice(0, 60), name: String(m.name || '').slice(0, 200), cat: String(m.cat || ''), a: action, r: entry.r, by, email });
+  await Promise.all([env.HUB.put('dash:marks', JSON.stringify(marks)), env.HUB.put('dash:log', JSON.stringify(log.slice(-MAX_LOG)))]);
+  return json({ marks: mergeMarks(meta.sheetMarks || {}, marks), requests: meta.requests || [] });
+}
+
+async function feedback(env, email, f) {
+  const message = String(f.message || '').trim();
+  if (!message) throw new Error('Please type a message first.');
+  const list = JSON.parse((await env.HUB.get('dash:feedback')) || '[]');
+  list.push({ at: Date.now(), email, type: String(f.type || '').slice(0, 40), message: message.slice(0, 5000), where: String(f.where || '').slice(0, 300) });
+  await env.HUB.put('dash:feedback', JSON.stringify(list.slice(-MAX_FEEDBACK)));
+  return json(true);
+}
+
+/** From the Apps Script. Body: { jobs: [...], meta: {...} }. Also hands back ticks and feedback so the sheet keeps a copy. */
+async function ingest(request, env) {
+  const body = await request.json();
+  if (!Array.isArray(body.jobs) || !body.meta) return json({ error: 'Bad data.' }, 400);
+  const MONEY = ['invoiced', 'paid', 'outstanding', 'net', 'cost'];
+  const jobs = body.jobs.map(j => { const c = Object.assign({}, j); MONEY.forEach(k => delete c[k]); return c; });
+  await Promise.all([env.HUB.put('dash:jobs', JSON.stringify(jobs)), env.HUB.put('dash:meta', JSON.stringify(body.meta))]);
+  const [log, fb] = await Promise.all([env.HUB.get('dash:log'), env.HUB.get('dash:feedback')]);
+  return json({ ok: true, jobs: jobs.length, log: JSON.parse(log || '[]'), feedback: JSON.parse(fb || '[]') });
+}
+
+/** Newest wins between the old sheet's ticks and the hub's. Undone ones are dropped. */
+function mergeMarks(a, b) {
+  const out = Object.assign({}, a);
+  Object.keys(b).forEach(k => { if (!out[k] || (b[k].at || 0) >= (out[k].at || 0)) out[k] = b[k]; });
+  Object.keys(out).forEach(k => { if (out[k].a === 'undo') delete out[k]; });
+  return out;
+}
+
+function nameFromEmail(e) { return String(e || '').split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
+
+function json(v, status) { return new Response(JSON.stringify(v), { status: status || 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
+
+/**
+ * Who is asking, from Cloudflare Access's signed token. Checked against Access's public keys
+ * when ACCESS_TEAM_DOMAIN and ACCESS_AUD are set (Pages → Settings → Variables).
+ * A person has an email; the Apps Script's service token has a common_name instead.
+ */
+async function identify(request, env) {
+  const token = request.headers.get('Cf-Access-Jwt-Assertion');
+  if (!token) return {};
+  let payload;
+  try { payload = await verify(token, env); } catch (e) { return {}; }
+  if (!payload) return {};
+  if (payload.email) return { email: String(payload.email).toLowerCase() };
+  if (payload.common_name && (!env.INGEST_CLIENT_ID || payload.common_name === env.INGEST_CLIENT_ID)) return { service: true };
+  return {};
+}
+
+let CERTS = null, CERTS_AT = 0;
+async function verify(token, env) {
+  const [h, p, s] = token.split('.');
+  const header = JSON.parse(b64text(h)), payload = JSON.parse(b64text(p));
+  if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) throw new Error('Access check is not set up.');
+  const team = 'https://' + String(env.ACCESS_TEAM_DOMAIN).replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (payload.iss !== team) throw new Error('Wrong issuer.');
+  const auds = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (auds.indexOf(env.ACCESS_AUD) === -1) throw new Error('Wrong audience.');
+  if (payload.exp && payload.exp * 1000 < Date.now()) throw new Error('Expired.');
+  if (!CERTS || Date.now() - CERTS_AT > 36e5) {
+    CERTS = (await (await fetch(team + '/cdn-cgi/access/certs')).json()).keys || [];
+    CERTS_AT = Date.now();
+  }
+  const jwk = CERTS.find(k => k.kid === header.kid);
+  if (!jwk) throw new Error('Unknown key.');
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64bytes(s), new TextEncoder().encode(h + '.' + p));
+  if (!ok) throw new Error('Bad signature.');
+  return payload;
+}
+function b64bytes(x) { const s = atob(x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((x.length + 3) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); }
+function b64text(x) { return new TextDecoder().decode(b64bytes(x)); }

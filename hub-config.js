@@ -10,7 +10,7 @@ window.HUB_CONFIG = {
   // Leave "" if a tool isn't ready yet — its button shows "Coming soon".
   links: {
     workAllocation:     "https://script.google.com/a/macros/pelusogroup.com.au/s/AKfycbyHCnrm42ANcqjMEUT4daEgzC9FjQHOJOmWGMi8tmSQQlZ0cagoeWm4NM0qhfdApfuZ/exec",
-    insuranceDashboard: "",
+    insuranceDashboard: "dashboard.html",   // Peluso Group Dashboard (in the hub)
     jobMap:             "https://script.google.com/a/macros/pelusogroup.com.au/s/AKfycby54nTs37l_oWAS_CyRI1ci25JB2tLAu_lhAXPuyv8dnlDO2w245SKMGdmNMFvG4_VO/exec",
     dailyHuddle:        "",
     adminKpiTracker:    "",

@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peluso Group Dashboard · Peluso Group Hub</title>
+<link rel="icon" href="assets/p-black.png">
+<link rel="stylesheet" href="hub.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap">
+<!-- Notyf: small toast library, restyled below. NumberFlow: rolling numbers on the tiles. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+<script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+<script type="module">import 'https://esm.sh/number-flow@0.5.8'; window.dispatchEvent(new Event('numberflow-ready'));</script>
+<script src="hub-config.js"></script>
+<script src="hub.js"></script>
+<style>
+
+/* Dashboard colours follow the hub's Day / Night */
+.dash {
+  --bg: var(--page); --panel: var(--surface); --fg: var(--text); --line: var(--border); --grid: color-mix(in srgb, var(--border) 60%, transparent); --hover: color-mix(in srgb, var(--text) 4%, transparent);
+  --accent: var(--btn); --accent-ink: #ffffff; --radius: 12px;
+  --bar: #303642; --age-new: #f2c4c6; --age-mid: #e8999c; --age-app: #dc5f64; --age-over: #a8232a; --ok: #2f7d4f;
+  --font-display: Inter, 'Helvetica Neue', Arial, sans-serif; --font-body: Inter, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  background: var(--page); color: var(--text); font: 14px/1.45 var(--font-body); flex: 1;
+}
+html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: #8c3036; --age-app: #c9474e; --age-over: #f07077; --accent: #E1464B; }
+/* Same look as the Peluso Job Map: Montserrat headings, Inter text, red accent. */
+.dash * { box-sizing: border-box; }
+.dash, .dash { margin: 0; }
+.dash { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font-body); }
+.dash button, .dash select, .dash input { font: inherit; color: inherit; }
+.dash :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dash header.top { background: var(--panel); border-bottom: 1px solid var(--line); padding: 16px 24px 0; position: sticky; top: 0; z-index: 5; }
+.dash .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dash .brand { display: grid; gap: 6px; }
+.dash .badge { justify-self: start; padding: 4px 6px 4px 10px; border-radius: 3px; background: var(--accent); color: #fff; font: 800 11px/1.2 var(--font-display); letter-spacing: .45em; text-transform: uppercase; }
+.dash h1 { margin: 0; font: 800 24px/1.1 var(--font-display); letter-spacing: -.01em; padding-bottom: 6px; border-bottom: 3px solid var(--accent); }
+.dash .meta { font-size: 13px; color: var(--muted); display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.dash .meta b { color: var(--fg); font-weight: 600; }
+.dash .btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: 6px 12px; font: 700 12px var(--font-display); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.dash .btn.ghost { background: var(--panel); color: var(--fg); border-color: var(--line); }
+.dash .btn.ghost:hover { border-color: var(--fg); }
+.dash .btn.sm { padding: 4px 9px; font-size: 11px; }
+.dash .btn:disabled { opacity: .55; cursor: default; }
+.dash .tabs { display: flex; gap: 4px; margin-top: 14px; }
+.dash .tabs button { border: 0; background: none; padding: 10px 14px; font: 700 13px var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+.dash .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.dash .tabs .count { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: 600 11px var(--font-body); }
+.dash .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 14px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.dash .filters label { display: grid; gap: 3px; font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.dash .filters select, .dash .filters input { min-width: 150px; font: 14px var(--font-body); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; text-transform: none; letter-spacing: 0; color: var(--fg); }
+.dash .filters input[type=search] { min-width: 220px; }
+.dash .link { border: 0; background: none; padding: 6px 0; color: var(--accent); font: 600 13px var(--font-body); cursor: pointer; }
+/* Claims / Private switch */
+.dash .kindsw { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 2px; }
+.dash .kindsw button { border: 0; background: none; padding: 5px 14px; border-radius: 6px; font: 700 12px var(--font-display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+.dash .kindsw button[aria-pressed="true"] { background: var(--fg); color: var(--panel); }
+.dash main { padding: 20px 24px 40px; display: grid; gap: 20px; max-width: 1840px; margin: 0 auto; }
+.dash main > * { min-width: 0; }
+.dash .notice { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--panel); border: 1px solid #f08c00; font-size: 13px; }
+.dash .about { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--fg); border-radius: var(--radius); padding: 14px 18px; }
+.dash .about h2 { margin: 0 0 4px; font: 700 14px var(--font-display); }
+.dash .about p { margin: 0; color: var(--muted); max-width: 920px; }
+.dash .about p b { color: var(--fg); }
+.dash .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.dash .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; text-align: left; }
+.dash button.tile { cursor: pointer; }
+.dash button.tile:hover { border-color: var(--fg); }
+.dash .tile .k { font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dash .tile .v { font: 800 32px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.dash .tile .s { font-size: 12px; color: var(--muted); }
+.dash .tile.hot { border-left: 4px solid var(--age-over); }
+.dash .tile.warm { border-left: 4px solid var(--age-app); }
+.dash number-flow { font-variant-numeric: tabular-nums; }
+.dash .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.dash .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 20px; }
+.dash .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-width: 0; position: relative; }
+.dash .card h2 { margin: 0 0 2px; font: 700 15px var(--font-display); }
+.dash .card .sub { margin: 0 0 12px; font-size: 12px; color: var(--muted); max-width: 640px; }
+.dash .clear { position: absolute; top: 14px; right: 16px; max-width: 55%; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); border-radius: 999px; padding: 3px 10px; font: 600 12px var(--font-body); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash .clear:hover { background: var(--accent); color: #fff; }
+.dash .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+.dash .legend span { display: inline-flex; align-items: center; gap: 5px; }
+/* horizontal bars */
+.dash .hbars { display: grid; gap: 6px; }
+.dash .hrow { display: grid; grid-template-columns: minmax(110px, 170px) 1fr 52px; gap: 10px; align-items: center; font-size: 13px; }
+.dash .hrow .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash .hrow .track { height: 16px; display: flex; gap: 2px; }
+.dash .hrow .seg { height: 100%; min-width: 2px; }
+.dash .hrow .seg:last-child { border-radius: 0 4px 4px 0; }
+.dash .hrow .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.dash .hrow:hover .lab { font-weight: 600; }
+/* columns (by month) */
+.dash .cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: end; height: 210px; padding-top: 20px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 46px, var(--grid) 46px 47px); }
+.dash .col { display: grid; align-items: end; height: 100%; position: relative; }
+.dash .col .bar { background: var(--bar); border-radius: 4px 4px 0 0; min-height: 2px; }
+.dash .col .val { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
+.dash .colx { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); text-align: center; }
+.dash .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+/* tables */
+.dash .tablewrap { overflow-x: auto; }
+.dash table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dash th { text-align: left; font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+.dash th[aria-sort="ascending"]::after { content: " ▲"; }
+.dash th[aria-sort="descending"]::after { content: " ▼"; }
+.dash td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dash td.n, .dash th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.dash td.no { white-space: nowrap; }
+.dash tr:hover td { background: var(--hover, #fafbfc); }
+.dash .neg { color: var(--age-over); font-weight: 600; }
+.dash .beta { padding: 8px 12px; border: 1px dashed var(--line); border-radius: 8px; font-size: 13px; color: var(--muted); }
+.dash .beta b { color: var(--fg); }
+.dash .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dash .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--panel); }
+.dash .chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; border-radius: 999px; }
+.dash .chip button:hover { color: var(--accent); }
+.dash .acch { margin: 6px 0 8px; font: 700 12px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.dash .betatag { background: var(--fg); color: var(--panel); font: 800 10px var(--font-display); letter-spacing: .12em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; display: inline-block; margin-right: 8px; vertical-align: 1px; }
+.dash .rep-ctl { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0 0 14px; }
+.dash .rep-ctl label { display: grid; gap: 3px; font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.dash .rep-ctl select, .dash .rep-ctl input { font: 14px var(--font-body); background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; text-transform: none; letter-spacing: 0; }
+.dash .split { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.dash .jobno { border: 1px dashed transparent; background: none; padding: 1px 4px; margin: -1px -4px; border-radius: 4px; font: 500 12px var(--font-mono); color: var(--fg); cursor: pointer; white-space: nowrap; }
+.dash .jobno:hover { border-color: var(--accent); color: var(--accent); }
+.dash .jobno::after { content: " ↗"; color: var(--muted); font-family: var(--font-body); }
+.dash .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash .issue b { font-weight: 600; }
+.dash .issue .fix { display: block; color: var(--muted); }
+.dash .note { display: block; margin-top: 4px; font-size: 12px; color: var(--age-over); }
+.dash .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.dash .more { margin-top: 10px; }
+/* Needs fixing categories */
+.dash .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+.dash .cat { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
+.dash .cat:hover { border-color: var(--fg); }
+.dash .cat[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.dash .cat .ct { font: 700 13px var(--font-display); }
+.dash .cat .cn { font: 800 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.dash .cat .cs { font-size: 12px; color: var(--muted); }
+.dash .cat.zero .cn { color: var(--muted); }
+.dash .cat .cr { font-size: 11px; color: var(--muted); }
+.dash .recpill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--grid); color: var(--muted); font: 600 11px var(--font-body); white-space: nowrap; }
+.dash dialog textarea { background: var(--panel); color: var(--fg); width: 100%; min-height: 110px; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 14px var(--font-body); resize: vertical; }
+.dash .info { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: color-mix(in srgb, var(--accent) 5%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; }
+.dash .info h3 { margin: 0 0 4px; font: 700 12px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.dash .info p { margin: 0; }
+.dash details.side { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.dash details.side summary { cursor: pointer; font: 700 13px var(--font-display); color: var(--muted); }
+.dash details.side table { margin-top: 8px; }
+/* Waiting-on dialog */
+.dash dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; max-width: 420px; width: calc(100% - 32px); box-shadow: 0 18px 50px rgba(0,0,0,.2); }
+.dash dialog::backdrop { background: rgba(21,25,29,.35); }
+.dash dialog h2 { margin: 0 0 4px; font: 800 17px var(--font-display); }
+.dash dialog p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.dash dialog label.opt { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; cursor: pointer; }
+.dash dialog label.opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.dash dialog input[type=text] { background: var(--panel); color: var(--fg); width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 2px 0 8px; }
+.dash dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+/* Toasts (Notyf) restyled to Peluso */
+.notyf__toast { border-radius: 8px !important; max-width: 420px !important; }
+.notyf__message { font: 13px/1.4 var(--font-body); }
+.notyf__toast--success .notyf__ripple { background: var(--text) !important; }
+.notyf__toast--error .notyf__ripple { background: var(--accent) !important; }
+.dash .tip { position: fixed; pointer-events: none; z-index: 50; background: #15191d; color: #fff; border: 1px solid var(--line); padding: 6px 9px; border-radius: 6px; font-size: 12px; line-height: 1.35; max-width: 260px; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.dash .tip b { font-weight: 600; }
+.dash [hidden] { display: none !important; }
+@media (max-width: 700px) {.dash header.top, .dash .filters, .dash main { padding-left: 14px; padding-right: 14px; }
+.dash .grid2, .dash .info { grid-template-columns: 1fr; }
+.dash .filters select, .dash .filters input { min-width: 0; width: 100%; }
+.dash .filters label { flex: 1 1 140px; }
+ }
+
+
+.dash .tabs button { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.dash .btn { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 13px; border-radius: 8px; padding: 8px 14px; }
+.dash .btn.sm { font-size: 12px; padding: 5px 10px; }
+.dash .dhead { background: #000; color: #fff; }
+.dash .dhead .wrap { padding-top: 24px; padding-bottom: 0; display: grid; gap: 14px; }
+.dash .dhead .row1 { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.dash .dhead h1 { margin: 0; border: 0; padding: 0; font: 700 36px/1.05 Inter, sans-serif; letter-spacing: -.02em; color: #fff; }
+.dash .dhead .redline { width: 56px; height: 4px; background: var(--red); margin-top: 10px; }
+.dash .dhead .meta { color: #CACAC6; }
+.dash .dhead .meta b { color: #fff; }
+.dash .dhead .btn.ghost { background: transparent; color: #fff; border-color: #3A3838; }
+.dash .dhead .btn.ghost:hover { border-color: #fff; }
+.dash .dhead .tabs { margin-top: 4px; gap: 6px; }
+.dash .dhead .tabs button { color: #CACAC6; border: 0; border-radius: 10px 10px 0 0; padding: 12px 18px; }
+.dash .dhead .tabs button[aria-selected="true"] { background: var(--page); color: var(--text); }
+.dash .dhead .tabs .count { background: var(--red); color: #fff; }
+.dash .crumb { justify-self: start; margin-bottom: 4px; }
+.dash .filters label, .dash .tile .k, .dash .about h2 { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.dash .kindsw button { text-transform: none; letter-spacing: 0; }
+.dash .filters { padding-left: max(40px, calc((100% - 1240px) / 2 + 40px)); padding-right: max(40px, calc((100% - 1240px) / 2 + 40px)); }
+.dash main { max-width: 1240px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
+.dash .loading { padding: 60px 0; text-align: center; color: var(--muted); }
+
+</style>
+</head>
+<body data-page="insurance">
+<div class="dash">
+<section class="dhead"><div class="wrap">
+  <a class="crumb" href="insurance.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Insurance Team</a>
+  <div class="row1">
+    <div><h1>Peluso Group Dashboard</h1><div class="redline"></div></div>
+    <div class="meta">
+      <span>Data from <b id="from">–</b></span>
+      <span>Updated <b id="updated">–</b></span>
+      <button class="btn ghost" id="theme" type="button" hidden>Theme</button>
+      <button class="btn ghost" id="feedback" type="button" title="Tell Alli and DP about a problem or an idea">Feedback</button>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+    <button role="tab" aria-selected="false" data-tab="fix">To do <span class="count" id="fixCount">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="billing" id="billingTab" hidden>Management</button>
+  </nav>
+</div></section>
+
+<section class="filters" aria-label="Filters">
+  <label>Showing
+    <span class="kindsw" role="group" aria-label="Insurance or private jobs">
+      <button type="button" data-kind="claim" aria-pressed="true">Insurance</button>
+      <button type="button" data-kind="private" aria-pressed="false">Private</button>
+    </span>
+  </label>
+  <label>Department <select id="fTeam"></select></label>
+  <label>Project manager <select id="fManager"></select></label>
+  <label>Job type <select id="fType"></select></label>
+  <label id="lInsurer">Insurer <select id="fInsurer"></select></label>
+  <label>Major loss <select id="fMajor"><option value="">All</option><option value="yes">Major loss only</option><option value="no">Not major loss</option></select></label>
+  <label>Search <input id="fSearch" type="search" placeholder="Job no, name, client…"></label>
+  <button class="link" id="reset" type="button">Reset</button>
+  <button class="btn ghost" id="export" type="button" style="margin-left:auto" title="Download what you're looking at (with your filters) as a CSV that opens in Excel or Google Sheets">Export</button>
+</section>
+
+<main>
+  <div class="beta"><span class="betatag">Beta</span> This dashboard is still being built and tested, so some numbers may change as data finishes loading. Spotted something odd or have an idea? Click <b>Feedback</b> at the top. It really helps.</div>
+  <p class="notice" id="notice" hidden></p>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="tabpanel">
+    <div class="about">
+      <h2>About this dashboard</h2>
+      <p>This dashboard shows where our jobs are at, using live WorkGuru data (refreshed every 15 minutes, records from <b class="fromTxt">April 2026</b>). Use the filters to view by team, project manager or insurer. Jobs that need attention are listed under the <b>To do</b> tab.</p>
+    </div>
+    <div class="tiles" id="tiles" style="margin-top:20px"></div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><h2>Open jobs by age</h2><button class="clear" type="button" hidden></button><p class="sub">How long each open job has been open, counted from the day it was created in WorkGuru.</p><div id="cAge"></div></div>
+      <div class="card"><h2>Open jobs by job type</h2><button class="clear" type="button" hidden></button><p class="sub">Assessments, make safes, repairs and so on, worked out from the job name and number. Click a bar to filter.</p><div id="cType"></div></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h2>Open jobs by project manager</h2><button class="clear" type="button" hidden></button><p class="sub">How many open jobs each project manager has, coloured by age (oldest on the right). Click a name to filter.</p><div id="ageLegend" class="legend"></div><div id="cManager"></div></div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><h2 id="recTitle">New claims received by month</h2><button class="clear" type="button" hidden></button><p class="sub">New jobs created in WorkGuru each month (variations and timesheets not counted).</p><div id="cReceived"></div></div>
+      <div class="card"><h2>Make safes received by month</h2><button class="clear" type="button" hidden></button><p class="sub">Make Safe jobs created in WorkGuru each month.</p><div id="cMakeSafe"></div></div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="card"><h2>Open major loss jobs by project manager</h2><button class="clear" type="button" hidden></button><p class="sub">Open jobs marked as major loss (the job name says "major loss", or the job no. starts ML or MJ).</p><div id="cMajor"></div></div>
+      <div class="card" id="insCard"><h2>Open claims by insurer</h2><button class="clear" type="button" hidden></button><p class="sub">Open claim jobs per insurer, with brands grouped together (e.g. all Suncorp brands). Click a bar to filter.</p><div id="cInsurer"></div></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2 id="oldTitle">Oldest open jobs</h2><button class="clear" type="button" hidden></button><p class="sub">Click a job number to copy it and open WorkGuru. Click a column heading to sort.</p>
+      <div class="tablewrap"><table id="tOld"></table></div>
+      <button class="link more" id="oldMore" type="button">Show all</button>
+    </div>
+  </div>
+
+  <!-- TO DO -->
+  <div id="tab-fix" class="tabpanel" hidden>
+    <div class="about">
+      <h2>About this list</h2>
+      <p>This list highlights jobs where WorkGuru data indicates action may be required. It is a support tool only and draws solely on information recorded in WorkGuru. It does not reflect correspondence, insurer portals or other systems. <b>Project managers remain responsible for the full management of their claims, including any matters not shown here.</b></p>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Choose a category</h2><button class="clear" type="button" hidden></button>
+      <p class="sub">Each category explains what it covers and what to do. Click a job number to copy it and open WorkGuru.</p>
+      <div class="cats" id="cats"></div>
+      <div class="info" id="catInfo"></div>
+      <div class="tablewrap"><table id="tFix"></table></div>
+      <button class="link more" id="fixMore" type="button" hidden>Show all</button>
+      <details class="side" id="waitBox"><summary>Waiting on someone else (<span id="waitN">0</span>)</summary><div class="tablewrap"><table id="tWait"></table></div></details>
+      <details class="side" id="checkBox"><summary>Ticked done, waiting for WorkGuru to catch up (<span id="checkN">0</span>)</summary><p class="sub" style="margin-top:6px">These drop off once WorkGuru shows the fix. If WorkGuru still shows the problem 6 hours after it was marked, it comes back to the list.</p><div class="tablewrap"><table id="tCheck"></table></div></details>
+    </div>
+  </div>
+
+  <!-- MANAGEMENT (only sent to people on the Billing viewers list) -->
+  <div id="tab-billing" class="tabpanel" hidden>
+    <div class="about">
+      <h2>About Management</h2>
+      <p>Management only. Invoice figures come from WorkGuru invoices and are <b>ex GST</b> (draft and voided invoices are left out), counted in the month of the invoice date. The margin report also uses each job's actual cost in WorkGuru (labour + purchases).</p>
+    </div>
+    <p class="notice" id="matchNote" style="margin-top:20px" hidden></p>
+    <div class="card" style="margin-top:20px" id="accessCard">
+      <h2>Who can see this dashboard</h2>
+      <p class="sub">Only people on the Management list see this box. People on the Management list can also open the dashboard. Changes apply the next time someone opens the page. To open it to all staff, add <b>everyone</b> to Dashboard.</p>
+      <div class="rep-ctl">
+        <label>Email <input type="email" id="aEmail" placeholder="name@pelusogroup.com.au" style="min-width:260px"></label>
+        <label>Give access to <select id="aList"><option value="viewers">Dashboard (Overview + To do)</option><option value="billing">Management (adds this tab)</option></select></label>
+        <button class="btn" id="aAdd" type="button">Add</button>
+      </div>
+      <div class="grid2"><div><h3 class="acch">Dashboard</h3><div class="chips" id="aViewers"></div></div><div><h3 class="acch">Management</h3><div class="chips" id="aBilling"></div></div></div>
+    </div>
+    <div class="tiles" id="bTiles" style="margin-top:20px"></div>
+    <div class="card" style="margin-top:20px"><h2>Invoiced by month</h2><button class="clear" type="button" hidden></button><p class="sub">Total invoiced each month, by invoice date.</p><div id="cInvMonth"></div></div>
+    <div class="card" style="margin-top:20px"><h2>Invoiced by project manager</h2><button class="clear" type="button" hidden></button><p class="sub">Average is per claim (all jobs on a claim added together).</p><div class="tablewrap"><table id="tInvMgr"></table></div></div>
+    <div class="card" style="margin-top:20px" id="marginCard">
+      <h2>Completed jobs &amp; margin by supervisor</h2>
+      <p class="sub">Completed jobs with an invoice. Variations are added to their main job (same claim, or same address for private jobs). Margin = (net invoiced − actual cost) ÷ net invoiced. This report has its own filters, covers the Supervisors team (set on the Teams tab of the dashboard sheet) and includes claims and private jobs.</p>
+      <div class="rep-ctl">
+        <label>Supervisor <select id="mPm"></select></label>
+        <label>Jobs <select id="mKind"><option value="">Claims and private</option><option value="claim">Claims only</option><option value="private">Private only</option></select></label>
+        <label>Completed from <input type="date" id="mFrom"></label>
+        <label>to <input type="date" id="mTo"></label>
+        <button class="btn ghost" id="mExport" type="button" style="margin-left:auto">Export this report</button>
+      </div>
+      <div class="tiles" id="mTiles"></div>
+      <p class="split" id="mSplit"></p>
+      <p class="split" id="mExcl"></p>
+      <div class="tablewrap" style="margin-top:12px"><table id="tMargin"></table></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="waitDlg">
+  <form method="dialog" id="waitForm">
+    <h2>What is this job waiting on?</h2>
+    <p id="waitJob"></p>
+    <label class="opt"><input type="radio" name="w" value="Insurer (e.g. Suncorp)" checked> Insurer (e.g. Suncorp)</label>
+    <label class="opt"><input type="radio" name="w" value="IO / customer"> IO / customer</label>
+    <label class="opt"><input type="radio" name="w" value="Trade or report"> Trade or report</label>
+    <label class="opt"><input type="radio" name="w" value="Other"> Other</label>
+    <input type="text" id="waitOther" placeholder="Who or what? (for Other)" maxlength="50">
+    <p style="margin:6px 0 0">It will be hidden from the list for 2 weeks. Your name and the reason are recorded.</p>
+    <div class="row">
+      <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+      <button class="btn" value="ok" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="fbDlg">
+  <form method="dialog" id="fbForm">
+    <h2>Send feedback</h2>
+    <p>Spotted something wrong, or have an idea? It goes to Alli and DP with your name.</p>
+    <label class="opt"><input type="radio" name="fb" value="Something's wrong" checked> Something's wrong</label>
+    <label class="opt"><input type="radio" name="fb" value="Idea"> Idea</label>
+    <label class="opt"><input type="radio" name="fb" value="Question"> Question</label>
+    <textarea id="fbMsg" maxlength="5000" placeholder="What would you like to tell us? Include the job number if it's about a job."></textarea>
+    <div class="row">
+      <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+      <button class="btn" value="ok" type="submit">Send</button>
+    </div>
+  </form>
+</dialog>
+<div class="tip" id="tip" role="tooltip"></div>
+
+</div>
+<script>
+
+/* The hub talks to /api/dash/<name> instead of Apps Script. Same calls as before. */
+var google = { script: { run: (function makeRun(h) {
+  return new Proxy({}, { get: function (_, k) {
+    if (k === 'withSuccessHandler') return function (f) { return makeRun(Object.assign({}, h, { ok: f })); };
+    if (k === 'withFailureHandler') return function (f) { return makeRun(Object.assign({}, h, { bad: f })); };
+    return function () {
+      var args = Array.prototype.slice.call(arguments);
+      fetch('/api/dash/' + k, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args) })
+        .then(function (r) {
+          if (r.redirected || r.type === 'opaqueredirect') throw new Error('Your sign-in has expired. Please reload the page.');
+          return r.text().then(function (t) {
+            var d; try { d = JSON.parse(t); } catch (e) { throw new Error(r.ok ? 'Unexpected reply. Please reload the page.' : 'Error ' + r.status); }
+            if (!r.ok || (d && d.error)) throw new Error((d && d.error) || ('Error ' + r.status));
+            return d;
+          });
+        })
+        .then(function (d) { if (h.ok) h.ok(d); })
+        .catch(function (e) { if (h.bad) h.bad(e); else console.error(e); });
+    };
+  } });
+})({}) } };
+var DATA = { jobs: [], marks: {}, requests: [] };
+var STATE = { tab: 'overview', kind: 'claim', showAllOld: false, showAllFix: false, sort: {}, cat: null };
+var FIX_CHECK_HOURS = 6, WAIT_DAYS = 14;
+var WG_URL = 'https://app.workguru.io/App/Projects/Index';
+var AGE = [
+  { key: 'new', label: '0–30 days', color: 'var(--age-new)' },
+  { key: 'mid', label: '31–45 days', color: 'var(--age-mid)' },
+  { key: 'approaching', label: 'Approaching (46–60)', color: 'var(--age-app)' },
+  { key: 'over', label: 'Over 60 days', color: 'var(--age-over)' }
+];
+var CATS = [
+  { c: 'close', title: 'Ready to close', short: 'Fully invoiced, still open',
+    what: 'Jobs that are fully invoiced (or set to Invoiced) but are still open in WorkGuru.',
+    todo: 'Check the final reports are in and any hire equipment has been returned, then mark the job Completed in WorkGuru.' },
+  { c: 'invoice', title: 'Not invoiced yet', short: 'Costs recorded, no invoice',
+    what: 'Make Safe and Assessment jobs with costs recorded but no invoice raised, completed jobs that were never invoiced, and jobs set to Invoiced where no invoice exists.',
+    todo: 'Raise the invoice or set the job to Ready for Invoice. If the work isn\'t billable, add a note in WorkGuru explaining why.' },
+  { c: 'costs', title: 'Costs higher than billed', short: 'Supplier costs above invoiced',
+    what: 'Jobs where supplier costs are more than the amount invoiced (small differences are ignored). Amounts are shown to management only.',
+    todo: 'Recharge the extra costs to the insurer, or add a note in WorkGuru explaining why they can\'t be recovered.' },
+  { c: 'duplicate', title: 'Possible duplicate or empty job', short: 'Duplicates, empty jobs, reused numbers',
+    what: 'Two open jobs of the same type on one claim, jobs with nothing quoted, costed or invoiced after 60 days, and job numbers used on more than one job.',
+    todo: 'Check whether the job is needed. Move any purchase orders to the correct job and close the spare. Give reused numbers a new number (older closed jobs keep theirs).' },
+  { c: 'overdue', title: 'Overdue or stuck', short: 'Open more than 60 days',
+    what: 'Jobs open for more than 60 days, oldest first. WorkGuru due dates aren\'t used yet, as most aren\'t kept up to date.',
+    todo: 'Move the job forward. If it\'s held up by someone else, click "Waiting on…" and choose who. It will be hidden for 2 weeks and the reason recorded.' },
+  { c: 'details', title: 'Missing or wrong details', short: 'Manager, insurer, claim no, group',
+    what: 'Jobs missing a project manager, insurer, claim number or project group, or where the job number doesn\'t match the type of job.',
+    todo: 'Fill in or correct the details in WorkGuru. The job drops off this list at the next refresh.' },
+  { c: 'requests', title: 'Management requests', short: 'Asked for by management',
+    what: 'Jobs or tasks management has asked the team to look at. Management adds these in the Requests tab of the dashboard sheet.',
+    todo: 'Do what\'s asked, then click Done. Your name and the date are recorded.' }
+];
+var ALLCAT = { c: 'all', title: 'All categories', short: 'Everything in one list',
+  what: 'Every item from all categories in one list, including completed jobs shown for the record. Use this to see or export everything at once.',
+  todo: 'Use the Category and What\'s wrong columns, or pick a category to see what to do for that type.' };
+function catOf(c) { if (c === 'all') return ALLCAT; for (var i = 0; i < CATS.length; i++) if (CATS[i].c === c) return CATS[i]; return CATS[0]; }
+
+/* ---------- helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmtDate(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function fmtTime(ms) { return new Date(ms).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); }
+function money(n) { n = Math.round(n || 0); return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-AU'); }
+function money2(n) { n = n || 0; return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function count(list, keyFn) { var m = {}; list.forEach(function (x) { var k = keyFn(x); if (k == null) return; m[k] = (m[k] || 0) + 1; }); return m; }
+function sortedEntries(m) { return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }); }
+function uniq(arr) { return arr.filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(); }
+function monthKey(iso) { return iso ? iso.slice(0, 7) : null; }
+function monthLabel(k) { var p = k.split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1] + ' ' + p[0].slice(2); }
+function monthLong(iso) { if (!iso) return ''; var p = iso.split('-'); return ['January','February','March','April','May','June','July','August','September','October','November','December'][+p[1] - 1] + ' ' + p[0]; }
+function months() {
+  var start = DATA.historyFrom || (DATA.jobs.map(function (j) { return j.created; }).filter(Boolean).sort()[0]) || '';
+  if (!start) return [];
+  var out = [], d = new Date(+start.slice(0, 4), +start.slice(5, 7) - 1, 1), now = new Date();
+  while (d <= now && out.length < 36) { out.push(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2)); d.setMonth(d.getMonth() + 1); }
+  return out;
+}
+function ageOf(j) { for (var i = 0; i < AGE.length; i++) if (AGE[i].key === j.band) return AGE[i]; return null; }
+function normNo(s) { return String(s || '').replace(/\s+/g, '').toUpperCase(); }
+
+/* ---------- toasts ---------- */
+var notyf = null;
+try { notyf = new Notyf({ duration: 6000, position: { x: 'right', y: 'bottom' }, dismissible: true, ripple: false, types: [{ type: 'success', background: '#15191d' }, { type: 'error', background: '#d7262f' }] }); } catch (e) { notyf = null; }
+function toast(msg, isError) {
+  if (notyf) { notyf[isError ? 'error' : 'success'](esc(msg)); return; }
+  var n = $('notice'); n.hidden = false; n.textContent = msg; setTimeout(function () { n.hidden = true; }, 6000);
+}
+
+/* ---------- job numbers: copy and open WorkGuru ---------- */
+function jobBtn(no) { return '<button type="button" class="jobno" data-copy="' + esc(no) + '" title="Copy ' + esc(no) + ' and open WorkGuru">' + esc(no) + '</button>'; }
+function copyText(t) {
+  var ok = false;
+  try {
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    ok = document.execCommand('copy'); ta.remove();
+  } catch (e) { ok = false; }
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t).catch(function () {}); ok = true; }
+  return ok;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-copy]');
+  if (!b) return;
+  var no = b.getAttribute('data-copy');
+  var ok = copyText(no);
+  window.open(WG_URL, '_blank', 'noopener');
+  toast(ok ? 'Copied ' + no + '. Paste it into the search box in WorkGuru.' : 'WorkGuru is opening. Search for ' + no + '.');
+});
+
+/* ---------- tooltip (shared by every chart) ---------- */
+var tip = $('tip');
+document.addEventListener('mousemove', function (e) {
+  var t = e.target.closest && e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.innerHTML = t.getAttribute('data-tip');
+  tip.style.display = 'block';
+  var x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = e.clientY + 16;
+  if (y + tip.offsetHeight > window.innerHeight - 8) y = e.clientY - tip.offsetHeight - 12;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+
+/* ---------- filters ---------- */
+function fillSelect(id, values, allLabel) {
+  var el = $(id), cur = el.value;
+  el.innerHTML = '<option value="">' + allLabel + '</option>' + values.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
+  if (values.indexOf(cur) !== -1) el.value = cur;
+}
+function kindJobs() { return DATA.jobs.filter(function (j) { return j.kind === STATE.kind; }); }
+function setupFilters() {
+  var J = kindJobs();
+  fillSelect('fTeam', uniq(J.map(function (j) { return j.team; })), 'All departments');
+  fillManagers();
+  fillSelect('fType', uniq(J.map(function (j) { return j.type; })), 'All types');
+  fillSelect('fInsurer', uniq(J.map(function (j) { return j.insurerGroup; })), 'All insurers');
+  $('lInsurer').hidden = STATE.kind !== 'claim';
+  $('insCard').hidden = STATE.kind !== 'claim';
+  $('recTitle').textContent = STATE.kind === 'claim' ? 'New claims received by month' : 'New private jobs by month';
+}
+function fillManagers() {
+  var t = $('fTeam').value;
+  fillSelect('fManager', uniq(kindJobs().filter(function (j) { return j.open && (!t || j.team === t); }).map(function (j) { return j.manager; })), t ? 'Everyone in ' + t : 'Everyone');
+}
+$('fTeam').addEventListener('change', fillManagers);
+function matches(j) {
+  var t = $('fTeam').value, m = $('fManager').value, ty = $('fType').value, ins = $('fInsurer').value, ml = $('fMajor').value;
+  var q = $('fSearch').value.trim().toLowerCase();
+  if (j.kind !== STATE.kind) return false;
+  if (t && j.team !== t) return false;
+  if (m && j.manager !== m) return false;
+  if (ty && j.type !== ty) return false;
+  if (ins && STATE.kind === 'claim' && j.insurerGroup !== ins) return false;
+  if (ml === 'yes' && !j.majorLoss) return false;
+  if (ml === 'no' && j.majorLoss) return false;
+  if (q && (j.no + ' ' + j.name + ' ' + j.client + ' ' + j.address + ' ' + (j.claim || '')).toLowerCase().indexOf(q) === -1) return false;
+  return true;
+}
+function filtered() { return DATA.jobs.filter(matches); }
+['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).addEventListener('change', render); });
+$('fSearch').addEventListener('input', render);
+$('reset').addEventListener('click', function () { clearAll(); });
+document.querySelectorAll('[data-kind]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    STATE.kind = b.getAttribute('data-kind');
+    document.querySelectorAll('[data-kind]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    ['fTeam', 'fManager', 'fType', 'fInsurer'].forEach(function (id) { $(id).value = ''; });
+    STATE.oldFilter = null; STATE.cat = null;
+    setupFilters(); render();
+  });
+});
+
+/* ---------- chart builders ---------- */
+function hbars(el, rows, opts) {
+  opts = opts || {};
+  if (!rows.length) { el.innerHTML = '<p class="empty">No jobs match the filters.</p>'; return; }
+  var max = Math.max.apply(null, rows.map(function (r) { return r.total; })) || 1;
+  el.className = 'hbars';
+  el.innerHTML = rows.map(function (r) {
+    var segs = r.segs || [{ n: r.total, color: opts.color || 'var(--bar)', label: '' }];
+    var tipTxt = '<b>' + esc(r.label) + '</b>: ' + r.total +
+      (r.segs ? '<br>' + r.segs.filter(function (s) { return s.n; }).map(function (s) { return esc(s.label) + ': ' + s.n; }).join('<br>') : '');
+    return '<div class="hrow" data-tip="' + esc(tipTxt) + '"' + (opts.click ? ' data-click="' + esc(r.label) + '" style="cursor:pointer"' : '') + '>' +
+      '<span class="lab">' + esc(r.label) + '</span>' +
+      '<span class="track" style="width:' + (r.total / max * 100).toFixed(1) + '%">' +
+      segs.filter(function (s) { return s.n; }).map(function (s) { return '<span class="seg" style="flex:' + s.n + ';background:' + s.color + '"></span>'; }).join('') +
+      '</span><span class="num">' + r.total + '</span></div>';
+  }).join('');
+  if (opts.click) el.querySelectorAll('[data-click]').forEach(function (row) { row.addEventListener('click', function () { opts.click(row.getAttribute('data-click')); }); });
+}
+function columns(el, keys, values, opts) {
+  opts = opts || {};
+  var max = Math.max.apply(null, values.concat([1]));
+  if (!keys.length) { el.innerHTML = '<p class="empty">No data yet.</p>'; return; }
+  el.innerHTML = '<div class="cols">' + keys.map(function (k, i) {
+    var h = values[i] / max * 100, label = opts.fmt ? opts.fmt(values[i]) : values[i];
+    return '<div class="col" data-tip="<b>' + esc(monthLabel(k)) + '</b>: ' + esc(label) + '">' +
+      '<span class="val" style="bottom:calc(' + h.toFixed(1) + '% + 3px)">' + (opts.short ? opts.short(values[i]) : label) + '</span>' +
+      '<div class="bar" style="height:' + h.toFixed(1) + '%"></div></div>';
+  }).join('') + '</div><div class="colx">' + keys.map(function (k) { return '<span>' + monthLabel(k) + '</span>'; }).join('') + '</div>';
+}
+function table(el, cols, rows, key) {
+  var s = STATE.sort[key];
+  if (s) rows = rows.slice().sort(function (a, b) {
+    var x = a[s.col], y = b[s.col];
+    var r = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y));
+    return s.dir === 'asc' ? r : -r;
+  });
+  el.innerHTML = '<thead><tr>' + cols.map(function (c, i) {
+    var sort = s && s.col === c.f ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+    return '<th data-i="' + i + '" class="' + (c.num ? 'n' : '') + '" aria-sort="' + sort + '">' + esc(c.h) + '</th>';
+  }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.map(function (r) {
+    return '<tr>' + cols.map(function (c) { return '<td class="' + (c.cls || (c.num ? 'n' : '')) + '">' + (c.html ? c.html(r) : esc(r[c.f])) + '</td>'; }).join('') + '</tr>';
+  }).join('') : '<tr><td colspan="' + cols.length + '" class="empty">Nothing to show.</td></tr>') + '</tbody>';
+  el.querySelectorAll('th').forEach(function (th) {
+    th.addEventListener('click', function () {
+      var c = cols[+th.getAttribute('data-i')];
+      if (!c.f) return;
+      var cur = STATE.sort[key];
+      STATE.sort[key] = { col: c.f, dir: cur && cur.col === c.f && cur.dir === 'desc' ? 'asc' : 'desc' };
+      render();
+    });
+  });
+}
+function agePill(j) {
+  var a = ageOf(j); if (!a) return '';
+  var dark = a.key === 'over' || a.key === 'approaching';
+  return '<span class="pill" style="background:' + a.color + ';color:' + (dark ? '#fff' : 'var(--fg)') + '">' + j.days + ' days</span>';
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs [data-tab]').forEach(function (b) {
+  b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+});
+function showTab(name) {
+  STATE.tab = name;
+  document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name); });
+  document.querySelectorAll('.tabpanel').forEach(function (p) { p.hidden = p.id !== 'tab-' + name; });
+}
+
+/* ---------- Needs fixing: items, marks and requests ---------- */
+// Every problem on every job becomes one item. Marks (Mark fixed / Waiting on) decide where it shows.
+function fixItems(J) {
+  var items = [], now = Date.now(), jobByNo = {};
+  DATA.jobs.forEach(function (j) { var k = normNo(j.no); if (!jobByNo[k] || j.open) jobByNo[k] = j; });
+  J.forEach(function (j) {
+    (j.issues || []).forEach(function (i) {
+      items.push(placeItem({ job: j, c: i.c, t: i.t, d: i.d, key: j.key + '|' + i.c, rec: !!i.r }, now));
+    });
+  });
+  var anyFilter = activeFilters().length > 0;
+  (DATA.requests || []).forEach(function (r) {
+    var j = r.no ? jobByNo[normNo(r.no)] : null;
+    if (j ? !matches(j) : anyFilter) return;   // general requests show when nothing is filtered
+    items.push(placeItem({ job: j || { no: r.no, name: '', manager: '', status: '', days: null }, c: 'requests',
+      t: r.text, d: 'Requested by ' + (r.by || 'management') + (r.date ? ' on ' + fmtDate(r.date) : ''), key: r.key + '|requests', req: r.key }, now));
+  });
+  return items;
+}
+function placeItem(it, now) {
+  var m = (DATA.marks || {})[it.key];
+  it.where = it.rec ? 'record' : 'list';
+  if (it.rec) return it;
+  if (!m) return it;
+  if (m.a === 'done') { it.where = 'gone'; return it; }
+  if (m.a === 'fixed') {
+    if (now - m.at < FIX_CHECK_HOURS * 36e5) it.where = 'checking';
+    else it.note = 'Ticked done by ' + m.by + ' on ' + fmtTime(m.at) + ', but WorkGuru still shows this.';
+  } else if (m.a === 'waiting') {
+    if (now - m.at < WAIT_DAYS * 864e5) it.where = 'waiting';
+    else it.note = 'Was waiting on ' + (m.r || 'someone') + ' (set by ' + m.by + ' on ' + fmtTime(m.at) + '). Please check it again.';
+  }
+  it.mark = m;
+  return it;
+}
+function mark(it, action, reason) {
+  var prev = DATA.marks[it.key];
+  DATA.marks[it.key] = action === 'undo' ? undefined : { a: action, r: reason || '', by: DATA.viewerName || 'You', at: Date.now() };
+  if (action === 'undo') delete DATA.marks[it.key];
+  render();
+  var msg = action === 'fixed' ? 'Ticked done. It drops off once WorkGuru shows the change.' :
+    action === 'waiting' ? 'Saved: waiting on ' + reason + '. Hidden for 2 weeks.' :
+    action === 'done' ? 'Request marked done.' : 'Undone. It\'s back on the list.';
+  google.script.run
+    .withSuccessHandler(function (r) { DATA.marks = r.marks || DATA.marks; DATA.requests = r.requests || DATA.requests; render(); toast(msg); })
+    .withFailureHandler(function (e) { if (prev) DATA.marks[it.key] = prev; else delete DATA.marks[it.key]; render(); toast('That didn\'t save: ' + e.message, true); })
+    .claimsMark({ key: it.key, cat: it.c, no: it.job.no, name: it.job.name, action: action, reason: reason || '', request: it.req || '' });
+}
+var ITEMS = [];
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act]');
+  if (!b) return;
+  var it = ITEMS[+b.getAttribute('data-i')];
+  if (!it) return;
+  var act = b.getAttribute('data-act');
+  if (act === 'waiting') { askWaiting(it); return; }
+  mark(it, act);
+});
+var waitingFor = null;
+function askWaiting(it) {
+  waitingFor = it;
+  $('waitJob').textContent = it.job.no + (it.job.name ? ' · ' + it.job.name : '');
+  $('waitOther').value = '';
+  $('waitForm').querySelector('input[value="Insurer (e.g. Suncorp)"]').checked = true;
+  $('waitDlg').showModal();
+}
+$('waitDlg').addEventListener('close', function () {
+  if ($('waitDlg').returnValue !== 'ok' || !waitingFor) { waitingFor = null; return; }
+  var v = $('waitForm').querySelector('input[name=w]:checked').value;
+  if (v === 'Other') v = $('waitOther').value.trim() || 'Other';
+  var it = waitingFor; waitingFor = null;
+  mark(it, 'waiting', v);
+});
+
+function renderFix(J) {
+  var all = fixItems(J);
+  ITEMS = all;
+  var list = all.filter(function (i) { return i.where === 'list'; });
+  var byCat = count(list, function (i) { return i.c; });
+  $('fixCount').textContent = list.length;
+  if (!STATE.cat) { var first = CATS.filter(function (c) { return byCat[c.c]; })[0]; STATE.cat = first ? first.c : 'close'; }
+  var recs = all.filter(function (i) { return i.where === 'record'; });
+  var recByCat = count(recs, function (i) { return i.c; });
+  byCat.all = list.length; recByCat.all = recs.length;
+  $('cats').innerHTML = [ALLCAT].concat(CATS).map(function (c) {
+    var n = byCat[c.c] || 0, r = recByCat[c.c] || 0;
+    return '<button type="button" class="cat' + (n ? '' : ' zero') + '" data-cat="' + c.c + '" aria-pressed="' + (STATE.cat === c.c) + '">' +
+      '<span class="ct">' + esc(c.title) + '</span><span class="cn">' + n + '</span><span class="cs">' + esc(c.short) + '</span>' +
+      (r ? '<span class="cr">+ ' + r + ' for the record</span>' : '') + '</button>';
+  }).join('');
+  $('cats').querySelectorAll('[data-cat]').forEach(function (b) {
+    b.addEventListener('click', function () { STATE.cat = b.getAttribute('data-cat'); STATE.showAllFix = false; render(); });
+  });
+  var cat = catOf(STATE.cat);
+  $('catInfo').innerHTML = '<div><h3>What this means</h3><p>' + esc(cat.what) + '</p></div><div><h3>What to do</h3><p>' + esc(cat.todo) + '</p></div>';
+
+  var idx = function (it) { return all.indexOf(it); };
+  var inCat = function (i) { return STATE.cat === 'all' || i.c === STATE.cat; };
+  var toRow = function (i) { return { it: i, cat: catOf(i.c).title, manager: i.job.manager || '', no: i.job.no, name: i.job.name, status: i.job.status, days: i.job.days == null ? -1 : i.job.days, what: i.t }; };
+  var rows = list.filter(inCat).map(toRow);
+  if (!STATE.sort.fix) rows.sort(function (a, b) { return b.days - a.days; });
+  rows = rows.concat(recs.filter(inCat).map(toRow));   // completed jobs shown for the record go last
+  var shown = STATE.showAllFix ? rows : rows.slice(0, 50);
+  var isReq = STATE.cat === 'requests';
+  table($('tFix'), (STATE.cat === 'all' ? [{ h: 'Category', f: 'cat' }] : []).concat([
+    { h: 'Project manager', f: 'manager' },
+    { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.no ? jobBtn(r.no) : '<span class="empty">General</span>'; } },
+    { h: 'Job', f: 'name' }, { h: 'Status', f: 'status' },
+    { h: 'Age', f: 'days', num: true, html: function (r) { return r.it.job.band ? agePill(r.it.job) : ''; } },
+    { h: isReq ? 'Request' : 'What\'s wrong', f: 'what', html: function (r) {
+      return '<span class="issue"><b>' + esc(r.it.t) + '</b><span class="fix">' + esc(r.it.d) + '</span>' + (r.it.note ? '<span class="note">' + esc(r.it.note) + '</span>' : '') + '</span>';
+    } },
+    { h: '', f: '', html: function (r) {
+      var i = idx(r.it);
+      if (r.it.rec) return '<span class="recpill" title="Completed job: nothing to change, shown so the team can learn from it">For the record</span>';
+      return '<span class="acts">' + (r.it.c === 'requests'
+        ? '<button class="btn sm" type="button" data-act="done" data-i="' + i + '">Done</button>'
+        : '<button class="btn sm" type="button" data-act="fixed" data-i="' + i + '" title="I\'ve fixed this in WorkGuru">Done</button>' +
+          '<button class="btn ghost sm" type="button" data-act="waiting" data-i="' + i + '" title="It\'s held up by someone else">Waiting on…</button>') + '</span>';
+    } }
+  ]), shown, 'fix');
+  $('fixMore').hidden = rows.length <= 50;
+  $('fixMore').textContent = STATE.showAllFix ? 'Show first 50' : 'Show all ' + rows.length;
+
+  var side = function (where) {
+    return all.filter(function (i) { return i.where === where && inCat(i); }).map(function (i) {
+      return { it: i, no: i.job.no, name: i.job.name, what: i.t, by: i.mark ? i.mark.by : '', when: i.mark ? i.mark.at : 0, r: i.mark ? i.mark.r : '' };
+    });
+  };
+  var sideCols = function (extra) {
+    return [{ h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.no ? jobBtn(r.no) : ''; } }, { h: 'Job', f: 'name' }, { h: 'What was wrong', f: 'what' }]
+      .concat(extra).concat([{ h: 'By', f: 'by' }, { h: 'When', f: 'when', html: function (r) { return fmtTime(r.when); } },
+        { h: '', f: '', html: function (r) { return '<button class="btn ghost sm" type="button" data-act="undo" data-i="' + idx(r.it) + '">Undo</button>'; } }]);
+  };
+  var w = side('waiting'), ch = side('checking');
+  $('waitN').textContent = w.length; $('checkN').textContent = ch.length;
+  $('waitBox').hidden = !w.length || isReq; $('checkBox').hidden = !ch.length || isReq;
+  table($('tWait'), sideCols([{ h: 'Waiting on', f: 'r' }]), w, 'wait');
+  table($('tCheck'), sideCols([]), ch, 'check');
+  return list.length;
+}
+$('fixMore').addEventListener('click', function () { STATE.showAllFix = !STATE.showAllFix; render(); });
+
+/* ---------- tiles with rolling numbers ---------- */
+function tile(k, v, s, cls, go) {
+  var tag = go ? 'button type="button" data-go="' + go + '"' : 'div';
+  var val = typeof v === 'number' ? '<span class="v" data-n="' + v + '">' + v.toLocaleString('en-AU') + '</span>' : '<span class="v">' + v + '</span>';
+  return '<' + tag + ' class="tile ' + (cls || '') + '"><span class="k">' + k + '</span>' + val + '<span class="s">' + esc(s) + '</span></' + (go ? 'button' : 'div') + '>';
+}
+var FLOWS = {};
+function rollNumbers(boxId) {
+  if (!window.customElements || !customElements.get('number-flow')) return;
+  $(boxId).querySelectorAll('[data-n]').forEach(function (el, i) {
+    var id = boxId + i, n = +el.getAttribute('data-n'), f = FLOWS[id];
+    if (!f) { try { f = document.createElement('number-flow'); f.locales = 'en-AU'; f.update(0); FLOWS[id] = f; } catch (e) { return; } }
+    el.textContent = ''; el.appendChild(f);
+    requestAnimationFrame(function () { try { f.update(n); } catch (e) { el.textContent = n.toLocaleString('en-AU'); } });
+  });
+}
+window.addEventListener('numberflow-ready', function () { rollNumbers('tiles'); });
+
+/* ---------- render ---------- */
+function render() {
+  var J = filtered(), open = J.filter(function (j) { return j.open; });
+  var app = open.filter(function (j) { return j.band === 'approaching'; }).length;
+  var over = open.filter(function (j) { return j.band === 'over'; }).length;
+  var thisMonth = new Date().toISOString().slice(0, 7);
+  var newThisMonth = J.filter(function (j) { return monthKey(j.created) === thisMonth && j.type !== 'Variation' && j.type !== 'Timesheets'; }).length;
+  var claims = uniq(open.map(function (j) { return j.claim; })).length;
+  var fixN = renderFix(J);
+  var isClaim = STATE.kind === 'claim';
+
+  $('tiles').innerHTML =
+    tile('Open jobs', open.length, isClaim ? 'Claim jobs not completed or cancelled' : 'Private jobs not completed or cancelled') +
+    (isClaim ? tile('Open claims', claims, 'Claims with at least one open job') : '') +
+    tile('<span class="sw" style="background:var(--age-app)"></span>Approaching 60', app, DATA.approaching + '–' + DATA.overdue + ' days old', 'warm', 'approaching') +
+    tile('<span class="sw" style="background:var(--age-over)"></span>Over 60 days', over, 'Older than ' + DATA.overdue + ' days', 'hot', 'over') +
+    tile('To do', fixN, 'Items to look at. Click to see them', '', 'fix') +
+    tile('New this month', newThisMonth, (isClaim ? 'Claim jobs' : 'Private jobs') + ' created in ' + monthLabel(thisMonth));
+  $('tiles').querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = b.getAttribute('data-go');
+      if (g === 'fix') { showTab('fix'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      STATE.oldFilter = STATE.oldFilter === g ? null : g; render();
+      $('oldTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  rollNumbers('tiles');
+
+  // age
+  var ageCounts = count(open, function (j) { return j.band || null; });
+  hbars($('cAge'), AGE.map(function (a) { return { label: a.label, total: ageCounts[a.key] || 0, segs: [{ n: ageCounts[a.key] || 0, color: a.color, label: a.label }] }; }));
+  // type
+  hbars($('cType'), sortedEntries(count(open, function (j) { return j.type; })).map(function (e) { return { label: e[0], total: e[1] }; }),
+    { click: function (v) { $('fType').value = v; render(); } });
+  // manager, stacked by age
+  $('ageLegend').innerHTML = AGE.map(function (a) { return '<span><span class="sw" style="background:' + a.color + '"></span>' + a.label + '</span>'; }).join('');
+  var byMgr = {};
+  open.forEach(function (j) { var m = j.manager || '(no project manager)'; (byMgr[m] = byMgr[m] || []).push(j); });
+  hbars($('cManager'), Object.keys(byMgr).map(function (m) {
+    var c = count(byMgr[m], function (j) { return j.band || 'new'; });
+    return { label: m, total: byMgr[m].length, segs: AGE.map(function (a) { return { n: c[a.key] || 0, color: a.color, label: a.label }; }) };
+  }).sort(function (a, b) { return b.total - a.total; }), { click: function (v) { if (v !== '(no project manager)') { $('fManager').value = v; render(); } } });
+  // by month
+  var ms = months();
+  var rec = count(J.filter(function (j) { return j.type !== 'Variation' && j.type !== 'Timesheets'; }), function (j) { return monthKey(j.created); });
+  columns($('cReceived'), ms, ms.map(function (k) { return rec[k] || 0; }));
+  var msafe = count(J.filter(function (j) { return j.type === 'Make Safe'; }), function (j) { return monthKey(j.created); });
+  columns($('cMakeSafe'), ms, ms.map(function (k) { return msafe[k] || 0; }));
+  // major loss
+  hbars($('cMajor'), sortedEntries(count(open.filter(function (j) { return j.majorLoss; }), function (j) { return j.manager || '(no project manager)'; })).map(function (e) { return { label: e[0], total: e[1] }; }));
+  // insurer
+  if (isClaim) hbars($('cInsurer'), sortedEntries(count(open, function (j) { return j.insurerGroup || '(no insurer)'; })).slice(0, 12).map(function (e) { return { label: e[0], total: e[1] }; }),
+    { click: function (v) { if (v !== '(no insurer)') { $('fInsurer').value = v; render(); } } });
+
+  // oldest open jobs
+  var old = open.filter(function (j) { return j.days !== null && (!STATE.oldFilter || j.band === STATE.oldFilter); })
+    .sort(function (a, b) { return b.days - a.days; });
+  $('oldTitle').textContent = STATE.oldFilter === 'over' ? 'Open jobs over ' + DATA.overdue + ' days' :
+    STATE.oldFilter === 'approaching' ? 'Open jobs approaching ' + DATA.overdue + ' days' : 'Oldest open jobs';
+  var shown = STATE.showAllOld ? old : old.slice(0, 25);
+  table($('tOld'), [
+    { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return jobBtn(r.no); } }, { h: 'Job', f: 'name' }, { h: 'Project manager', f: 'manager' },
+    { h: 'Status', f: 'status' }, { h: 'Created', f: 'created', html: function (r) { return fmtDate(r.created); } },
+    { h: 'Age', f: 'days', num: true, html: agePill }
+  ], shown, 'old');
+  $('oldMore').hidden = old.length <= 25;
+  $('oldMore').textContent = STATE.showAllOld ? 'Show top 25' : 'Show all ' + old.length;
+
+  if (DATA.canSeeBilling) renderBilling(J);
+  updateClearButtons();
+}
+/* "Clear filters" button on every chart, shown whenever anything is filtered */
+function activeFilters() {
+  var out = [];
+  [['fTeam'], ['fManager'], ['fType']].forEach(function (f) { if ($(f[0]).value) out.push($(f[0]).value); });
+  if (STATE.kind === 'claim' && $('fInsurer').value) out.push($('fInsurer').value);
+  if ($('fMajor').value) out.push($('fMajor').value === 'yes' ? 'Major loss only' : 'Not major loss');
+  if ($('fSearch').value.trim()) out.push('"' + $('fSearch').value.trim() + '"');
+  if (STATE.oldFilter) out.push(STATE.oldFilter === 'over' ? 'Over ' + DATA.overdue + ' days' : 'Approaching ' + DATA.overdue);
+  return out;
+}
+function clearAll() {
+  ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).value = ''; });
+  $('fSearch').value = ''; STATE.oldFilter = null; render();
+}
+function updateClearButtons() {
+  var f = activeFilters();
+  document.querySelectorAll('.clear').forEach(function (b) {
+    b.hidden = !f.length;
+    b.textContent = '✕ Clear filters: ' + f.join(' · ');
+    b.title = 'Showing only: ' + f.join(', ') + '. Click to show everything again.';
+  });
+}
+document.addEventListener('click', function (e) { if (e.target.classList && e.target.classList.contains('clear')) clearAll(); });
+
+/* ---------- Billing: invoices only (sent to Billing viewers only) ---------- */
+function billingInvoices(J) {
+  var keys = {};
+  J.forEach(function (j) { keys[j.key] = j; });
+  var anyFilter = activeFilters().length > 0;
+  return (DATA.invoices || []).map(function (v) { return { v: v, job: v.job ? keys[v.job] : null }; })
+    .filter(function (x) { return x.job || (!x.v.job && !anyFilter && STATE.kind === 'claim'); });
+}
+function renderBilling(J) {
+  var rows = billingInvoices(J);
+  var unmatched = (DATA.invoices || []).filter(function (v) { return !v.job; }).length;
+  $('matchNote').hidden = !unmatched;
+  $('matchNote').textContent = 'Heads up: ' + unmatched + ' invoices are still being matched to their jobs. Until they are, they show as "Still being matched", and some project managers\' totals (and the margin report) will read low. This catches up on its own every 15 minutes.';
+  var total = 0, owing = 0, claims = {};
+  rows.forEach(function (x) { total += x.v.t; owing += x.v.o; var c = x.job ? (x.job.claim || x.job.key) : 'inv:' + x.v.no; claims[c] = 1; });
+  var nClaims = Object.keys(claims).length;
+  $('bTiles').innerHTML =
+    tile('Total invoiced', money(total), rows.length + ' invoices, ex GST') +
+    tile(STATE.kind === 'claim' ? 'Average per claim' : 'Average per job', money(nClaims ? total / nClaims : 0), nClaims + (STATE.kind === 'claim' ? ' claims invoiced' : ' jobs invoiced')) +
+    tile('Outstanding', money(owing), 'Invoiced but not yet paid, ex GST', owing > 0 ? 'warm' : '');
+  var ms = months(), byM = {};
+  rows.forEach(function (x) { var k = monthKey(x.v.d); if (k) byM[k] = (byM[k] || 0) + x.v.t; });
+  columns($('cInvMonth'), ms, ms.map(function (k) { return byM[k] || 0; }), { fmt: money, short: function (v) { return v ? '$' + Math.round(v / 1000) + 'k' : ''; } });
+  function group(keyFn) {
+    var m = {};
+    rows.forEach(function (x) {
+      var k = keyFn(x) || 'Still being matched (updates every 15 min)';
+      var g = m[k] = m[k] || { name: k, invoices: 0, invoiced: 0, outstanding: 0, cl: {} };
+      g.invoices++; g.invoiced += x.v.t; g.outstanding += x.v.o; g.cl[x.job ? (x.job.claim || x.job.key) : 'inv:' + x.v.no] = 1;
+    });
+    return Object.keys(m).map(function (k) { var g = m[k]; g.claims = Object.keys(g.cl).length; g.avg = g.invoiced / (g.claims || 1); return g; })
+      .sort(function (a, b) { return (a.name.indexOf('Still being') === 0) - (b.name.indexOf('Still being') === 0) || b.invoiced - a.invoiced; });
+  }
+  var cols = function (h) { return [
+    { h: h, f: 'name' }, { h: STATE.kind === 'claim' ? 'Claims' : 'Jobs', f: 'claims', num: true },
+    { h: 'Invoiced', f: 'invoiced', num: true, html: function (r) { return money2(r.invoiced); } },
+    { h: 'Average', f: 'avg', num: true, html: function (r) { return money(r.avg); } },
+    { h: 'Outstanding', f: 'outstanding', num: true, html: function (r) { return money(r.outstanding); } }]; };
+  renderMargin();
+  table($('tInvMgr'), cols('Project manager'), group(function (x) { return x.job ? x.job.manager : ''; }), 'mgr');
+}
+
+/* ---------- Completed jobs & margin by supervisor (Management tab only) ---------- */
+function isSup(j) { return /supervisor/i.test(j.team || ''); }   // team comes from the Teams tab of the dashboard sheet
+function marginJobs() {
+  var from = $('mFrom').value, to = $('mTo').value, pm = $('mPm').value, kind = $('mKind').value;
+  return DATA.jobs.filter(function (j) {
+    return isSup(j) && !j.open && j.completed && !/cancel|delet/i.test(j.status) && (!pm || j.manager === pm) && (!kind || j.kind === kind) &&
+      (!from || j.completed >= from) && (!to || j.completed <= to);
+  });
+}
+// The job's address: the Project Address field, else the part of the job name after the claim number
+function siteOf(j) {
+  var t = String(j.address || j.name || '').replace(/^.*?\b(H\d{8,10}|\d{8,9})\b\s*[\/\-–:]*\s*/i, '');
+  return t.replace(/[\s\-–]*(variation|varaition|var)\s*\d*\s*$/i, '').trim() || j.name;
+}
+// Variations are added to their main job: same site address, else same project group (claim)
+function marginGroups() {
+  var g = {}, order = [];
+  marginJobs().forEach(function (j) {
+    var site = siteOf(j);
+    var ak = site.toUpperCase().replace(/\b\d{4}\b/g, ' ').replace(/\b(VIC|VICTORIA|VARIATION|VARAITION|VAR)\b/g, ' ')   // street number + street name
+      .split(/[\s,]+/).map(function (t) { return t.replace(/[^A-Z0-9]/g, ''); }).filter(Boolean).slice(0, 3).join('');
+    var k = ak.length >= 6 ? 'a:' + ak : (j.grp ? 'g:' + j.grp : 'n:' + j.no);
+    if (!g[k]) { g[k] = { nos: [], label: site, completed: '', net: 0, cost: 0, kind: j.kind }; order.push(k); }
+    var r = g[k];
+    r.nos.push(String(j.no).trim()); r.net += j.net || 0; r.cost += j.cost || 0;
+    if (j.completed > r.completed) r.completed = j.completed;
+    if (j.kind === 'claim') r.kind = 'claim';
+  });
+  var inc = [], exc = [];
+  order.forEach(function (k) { var r = g[k]; r.no = r.nos.join(', '); r.gp = r.net - r.cost; r.margin = r.net > 0 ? r.gp / r.net * 100 : 0; (r.net > 0 ? inc : exc).push(r); });
+  inc.sort(function (a, b) { return a.completed < b.completed ? 1 : -1; });
+  return { inc: inc, exc: exc };
+}
+function pct(n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; }
+function marginSummary(list) {
+  var net = 0, gp = 0, sum = 0;
+  list.forEach(function (r) { net += r.net; gp += r.gp; sum += r.margin; });
+  return { n: list.length, net: net, gp: gp, avg: list.length ? sum / list.length : 0, weighted: net ? gp / net * 100 : 0 };
+}
+function renderMargin() {
+  fillSelect('mPm', uniq(DATA.jobs.filter(function (j) { return isSup(j) && !j.open && (j.net || 0) > 0; }).map(function (j) { return j.manager; })), 'All supervisors');
+  var res = marginGroups(), s = marginSummary(res.inc);
+  $('mTiles').innerHTML =
+    tile('Average margin per job', pct(s.avg), 'Each job counts equally') +
+    tile('Weighted margin', pct(s.weighted), 'Total gross profit ÷ total invoiced') +
+    tile('Jobs included', s.n, 'Variations combined with their main job') +
+    tile('Total net invoiced', money(s.net), 'Ex GST') +
+    tile('Total gross profit', money(s.gp), 'Net invoiced − actual cost', s.gp < 0 ? 'hot' : '');
+  var c = marginSummary(res.inc.filter(function (r) { return r.kind === 'claim'; })), p = marginSummary(res.inc.filter(function (r) { return r.kind !== 'claim'; }));
+  $('mSplit').textContent = $('mKind').value ? '' : 'Claims: ' + c.n + ' jobs, ' + money(c.net) + ' invoiced, weighted margin ' + pct(c.weighted) +
+    '   ·   Private: ' + p.n + ' jobs, ' + money(p.net) + ' invoiced, weighted margin ' + pct(p.weighted);
+  $('mExcl').textContent = res.exc.length ? 'Left out: ' + res.exc.length + ' completed job' + (res.exc.length > 1 ? 's' : '') + ' with $0 invoiced (' +
+    res.exc.slice(0, 8).map(function (r) { return r.no; }).join('; ') + (res.exc.length > 8 ? '; …' : '') + ').' : '';
+  table($('tMargin'), [
+    { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.nos.map(jobBtn).join(' '); } },
+    { h: 'Job', f: 'label' }, { h: 'Type', f: 'kind', html: function (r) { return r.kind === 'claim' ? 'Claim' : 'Private'; } },
+    { h: 'Completed', f: 'completed', html: function (r) { return fmtDate(r.completed); } },
+    { h: 'Net invoiced', f: 'net', num: true, html: function (r) { return money2(r.net); } },
+    { h: 'Actual cost', f: 'cost', num: true, html: function (r) { return money2(r.cost); } },
+    { h: 'Gross profit', f: 'gp', num: true, html: function (r) { return '<span class="' + (r.gp < 0 ? 'neg' : '') + '">' + money2(r.gp) + '</span>'; } },
+    { h: 'Margin', f: 'margin', num: true, html: function (r) { return '<span class="' + (r.margin < 0 ? 'neg' : '') + '">' + pct(r.margin) + '</span>'; } }
+  ], res.inc, 'margin');
+}
+['mPm', 'mKind', 'mFrom', 'mTo'].forEach(function (id) { $(id).addEventListener('change', function () { if (DATA.canSeeBilling) renderMargin(); }); });
+function downloadCsv(label, rows) {
+  var cell = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var csv = rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
+  var blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = label + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+}
+$('mExport').addEventListener('click', function () {
+  var res = marginGroups(), s = marginSummary(res.inc), pm = $('mPm').value || 'All supervisors';
+  var rows = [['Completed jobs & margin', pm, ($('mFrom').value || 'start') + ' to ' + ($('mTo').value || 'today')],
+    ['Average margin per job', '', pct(s.avg)], ['Weighted margin (total GP ÷ total invoiced)', '', pct(s.weighted)],
+    ['Jobs included (variations combined with their main job)', '', s.n], ['Total net invoiced', '', s.net.toFixed(2)], ['Total gross profit', '', s.gp.toFixed(2)],
+    [$('mExcl').textContent], [],
+    ['Job No', 'Job', 'Type', 'Completed', 'Net Invoiced', 'Actual Cost', 'Gross Profit', 'Margin %']].concat(res.inc.map(function (r) {
+      return [r.no, r.label, r.kind === 'claim' ? 'Claim' : 'Private', fmtDate(r.completed), r.net.toFixed(2), r.cost.toFixed(2), r.gp.toFixed(2), pct(r.margin)];
+    }));
+  downloadCsv('margin-' + pm.toLowerCase().replace(/[^a-z]+/g, '-'), rows);
+});
+
+/* ---------- Access box (Management tab only; changes the Settings tab) ---------- */
+function renderAccess() {
+  var a = DATA.access; if (!a) return;
+  var chip = function (list, e) {
+    var mine = list === 'billing' && e === a.me;
+    return '<span class="chip">' + esc(e === 'everyone' ? 'Everyone at Peluso' : e) +
+      (mine ? '' : '<button type="button" data-unlist="' + list + '" data-email="' + esc(e) + '" title="Remove">✕</button>') + '</span>';
+  };
+  $('aViewers').innerHTML = a.viewers.length ? a.viewers.map(function (e) { return chip('viewers', e); }).join('') : '<span class="empty">Nobody yet.</span>';
+  $('aBilling').innerHTML = a.billing.map(function (e) { return chip('billing', e); }).join('');
+}
+function changeAccess(list, action, email) {
+  var where = list === 'billing' ? 'Management' : 'Dashboard', who = email === 'everyone' ? 'everyone' : email;
+  google.script.run
+    .withSuccessHandler(function (r) { DATA.access = r; renderAccess(); toast(action === 'add' ? 'Added ' + who + ' to ' + where + '.' : 'Removed ' + who + ' from ' + where + '.'); })
+    .withFailureHandler(function (e) { toast(e.message, true); })
+    .claimsAccessChange({ list: list, action: action, email: email });
+}
+$('aAdd').addEventListener('click', function () {
+  var e = $('aEmail').value.trim().toLowerCase();
+  if (!e) { toast('Type an email first.', true); return; }
+  changeAccess($('aList').value, 'add', e);
+  $('aEmail').value = '';
+});
+$('aEmail').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('aAdd').click(); });
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-unlist]');
+  if (!b) return;
+  var list = b.getAttribute('data-unlist'), e = b.getAttribute('data-email');
+  if (!window.confirm('Remove ' + (e === 'everyone' ? 'everyone' : e) + ' from ' + (list === 'billing' ? 'Management' : 'Dashboard') + '?')) return;
+  changeAccess(list, 'remove', e);
+});
+
+/* Day / Night comes from the hub header. */
+
+/* ---------- data in / refresh ---------- */
+function setData(d) {
+  DATA = d;
+  DATA.marks = DATA.marks || {};
+  $('from').textContent = fmtDate(DATA.historyFrom) || '–';
+  document.querySelectorAll('.fromTxt').forEach(function (el) { el.textContent = monthLong(DATA.historyFrom) || 'April 2026'; });
+  $('updated').textContent = DATA.refreshedAt ? new Date(DATA.refreshedAt).toLocaleString('en-AU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not yet';
+  $('billingTab').hidden = !DATA.canSeeBilling;
+  if (DATA.canSeeBilling) renderAccess();
+  if (!DATA.canSeeBilling && STATE.tab === 'billing') showTab('overview');
+  var n = $('notice');
+  if (DATA.lastError) { n.hidden = false; n.textContent = 'The last refresh had a problem, so you may be seeing older figures: ' + DATA.lastError; }
+  else if (!DATA.jobs.length) { n.hidden = false; n.textContent = 'No data yet. The first refresh runs within 15 minutes of setup.'; }
+  else n.hidden = true;
+  setupFilters();
+  render();
+}
+$('oldMore').addEventListener('click', function () { STATE.showAllOld = !STATE.showAllOld; render(); });
+
+/* ---------- export: the current tab, with the current filters ---------- */
+$('export').addEventListener('click', function () {
+  var J = filtered(), rows, cols, label;
+  var ageName = { new: '0-30 days', mid: '31-45 days', approaching: 'Approaching (46-60)', over: 'Over 60 days' };
+  if (STATE.tab === 'fix') {
+    label = 'needs-fixing-' + catOf(STATE.cat).title.toLowerCase().replace(/[^a-z]+/g, '-');
+    rows = fixItems(J).filter(function (i) { return (STATE.cat === 'all' || i.c === STATE.cat) && i.where !== 'gone'; });
+    cols = [['Category', function (i) { return catOf(i.c).title; }], ['Job no', function (i) { return i.job.no; }], ['Job', function (i) { return i.job.name; }],
+      ['Project manager', function (i) { return i.job.manager; }], ['Status', function (i) { return i.job.status; }],
+      ['Days open', function (i) { return i.job.days == null ? '' : i.job.days; }], ['What\'s wrong', 't'], ['What to do', 'd'],
+      ['Marked', function (i) { return i.where === 'record' ? 'For the record (completed, no change needed)' : i.where === 'waiting' ? 'Waiting on ' + i.mark.r + ' (' + i.mark.by + ')' : i.where === 'checking' ? 'Marked fixed (' + i.mark.by + ')' : (i.note || ''); }]];
+  } else if (STATE.tab === 'billing' && DATA.canSeeBilling) {
+    label = 'billing-invoices';
+    rows = billingInvoices(J);
+    cols = [['Invoice', function (x) { return x.v.no; }], ['Invoice date', function (x) { return fmtDate(x.v.d); }],
+      ['Job no', function (x) { return x.job ? x.job.no : ''; }], ['Job', function (x) { return x.job ? x.job.name : ''; }],
+      ['Claim no', function (x) { return x.job ? x.job.claim : ''; }], ['Billed to', function (x) { return x.v.ins; }],
+      ['Project manager', function (x) { return x.job ? x.job.manager : ''; }],
+      ['Invoiced (ex GST)', function (x) { return x.v.t; }], ['Outstanding (ex GST)', function (x) { return x.v.o; }]];
+  } else {
+    rows = J.filter(function (j) { return j.open && (!STATE.oldFilter || j.band === STATE.oldFilter); });
+    label = (STATE.kind === 'claim' ? 'claims-' : 'private-') + (STATE.oldFilter ? 'open-' + STATE.oldFilter : 'open-jobs');
+    cols = [['Job no', 'no'], ['Job', 'name'], ['Claim no', 'claim'], ['Client', 'client'], ['Address', 'address'], ['Insurer', 'insurer'],
+      ['Project manager', 'manager'], ['Team', 'team'], ['Status', 'status'], ['Job type', 'type'],
+      ['Major loss', function (j) { return j.majorLoss ? 'Yes' : 'No'; }],
+      ['Created', function (j) { return fmtDate(j.created); }], ['Due', function (j) { return fmtDate(j.due); }],
+      ['Days open', function (j) { return j.days == null ? '' : j.days; }], ['Age', function (j) { return ageName[j.band] || ''; }]];
+  }
+  var cell = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var csv = [cols.map(function (c) { return cell(c[0]); }).join(',')].concat(rows.map(function (r) {
+    return cols.map(function (c) { return cell(typeof c[1] === 'function' ? c[1](r) : r[c[1]]); }).join(',');
+  })).join('\r\n');
+  var blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = label + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+});
+/* ---------- feedback (saved to the Feedback tab for Alli and DP) ---------- */
+$('feedback').addEventListener('click', function () {
+  $('fbMsg').value = '';
+  $('fbForm').querySelector('input[name=fb]').checked = true;
+  $('fbDlg').showModal();
+});
+$('fbDlg').addEventListener('close', function () {
+  if ($('fbDlg').returnValue !== 'ok') return;
+  var msg = $('fbMsg').value.trim();
+  if (!msg) { toast('Nothing was sent: the message was empty.', true); return; }
+  var type = $('fbForm').querySelector('input[name=fb]:checked').value;
+  var f = activeFilters();
+  var where = (STATE.tab === 'fix' ? 'To do > ' + catOf(STATE.cat).title : STATE.tab === 'billing' ? 'Billing' : 'Overview') +
+    ' (' + (STATE.kind === 'claim' ? 'Insurance' : 'Private') + ')' + (f.length ? ', filters: ' + f.join(', ') : '');
+  google.script.run
+    .withSuccessHandler(function () { toast('Thanks! Your feedback has been sent to Alli and DP.'); })
+    .withFailureHandler(function (e) { toast('That didn\'t send: ' + e.message, true); })
+    .claimsFeedback({ type: type, message: msg, where: where });
+});
+$('refresh').addEventListener('click', function () {
+  var b = this; b.disabled = true; b.textContent = 'Refreshing…';
+  google.script.run.withSuccessHandler(function (d) { setData(d); b.disabled = false; b.textContent = 'Refresh'; toast('Up to date.'); })
+    .withFailureHandler(function (e) { b.disabled = false; b.textContent = 'Refresh'; toast('Refresh failed: ' + e.message, true); })
+    .claimsRefreshNow();
+});
+$('notice').hidden = false; $('notice').textContent = 'Loading the latest from WorkGuru…';
+google.script.run.withSuccessHandler(setData).withFailureHandler(function (e) { $('notice').hidden = false; $('notice').textContent = 'Couldn\'t load the dashboard: ' + e.message; }).getClaimsData();
+// pick up the 15-minute refresh while the page is left open
+setInterval(function () { google.script.run.withSuccessHandler(setData).getClaimsData(); }, 15 * 60 * 1000);
+
+</script>
+</body>
+</html>
