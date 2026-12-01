@@ -80,7 +80,7 @@
     if (box) {
       var only = box.getAttribute('data-team');
       box.innerHTML = (C.updates || []).filter(function (u) { return !only || u.team === only || u.team === 'All staff'; }).map(function (u) {
-        return '<article class="update"><span class="pill">' + esc(u.date) + ' · ' + esc(u.team) + '</span><b>' + esc(u.title) + '</b><span>' + esc(u.text) + '</span></article>';
+        return '<article class="update"><span class="pill">' + esc(u.date) + ' · ' + esc(u.team) + '</span><b>' + esc(u.title) + '</b><span>' + esc(u.text) + '</span>' + (u.link ? '<a class="ulink" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkText || 'Open') + ' &rarr;</a>' : '') + '</article>';
       }).join('');
     }
 

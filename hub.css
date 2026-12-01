@@ -23,7 +23,7 @@ img{display:block}
 .topbar{background:var(--nav);border-bottom:1px solid var(--border);position:relative;z-index:3}
 .topbar .wrap{min-height:76px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:36px;flex-wrap:wrap}
-.brand img.pdash{width:34px;height:34px}
+.brand img.pdash{width:42px;height:42px;box-sizing:border-box;padding:7px;border:2px solid var(--text);border-radius:50%;display:block}
 .tabs{display:flex;gap:26px;align-self:stretch;flex-wrap:wrap}
 .tabs a{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;padding-top:3px;min-height:44px;transition:color .15s}
 .tabs a:hover{color:var(--red)}
@@ -47,8 +47,10 @@ img{display:block}
 .pagehead .wrap{padding-top:48px;padding-bottom:88px;display:flex;flex-direction:column;gap:18px}
 .pagehead h1{margin:0;font-size:48px;font-weight:700;letter-spacing:-.02em}
 .pagehead p{margin:0;color:#CACAC6;font-size:16px}
-.crumb{font-size:13px;color:#A3A39F;text-decoration:none}
-.crumb:hover{color:#fff}
+.crumb{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:600;text-decoration:none;transition:background .15s,border-color .15s}
+.crumb:hover{background:rgba(255,255,255,.18);border-color:#fff;color:#fff}
+.update .ulink{font-size:13px;font-weight:600;color:var(--tint-ink);text-decoration:none;margin-top:2px}
+.update .ulink:hover{text-decoration:underline}
 
 /* content */
 main.wrap{margin-top:-56px;position:relative;z-index:1;padding-bottom:72px;display:flex;flex-direction:column;gap:48px}

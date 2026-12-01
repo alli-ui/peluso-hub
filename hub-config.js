@@ -1,7 +1,7 @@
 // ============================================================
 // PELUSO GROUP HUB — settings
 // This is the only file you need to edit day to day.
-// Change a link, save, and upload the folder again.
+// Change something, then "Commit changes" on GitHub. It goes live in about a minute.
 // ============================================================
 
 window.HUB_CONFIG = {
@@ -36,9 +36,15 @@ window.HUB_CONFIG = {
 
   // Company updates on the home page. Newest first.
   // team: "All staff", "Construction" or "Insurance"
+  // Optional: link (a web address) and linkText (the button words).
   updates: [
-    { date: "Sat 12 Dec", team: "All staff",    title: "Christmas party",               text: "[Time and venue]" },
+    { date: "Wed 16 Dec", team: "All staff", title: "Apply for your Christmas shutdown leave",
+      text: "Full-time: apply in Employment Hero by Wed 16 Dec. Taking the full break? Enter Fri 25 Dec to Fri 8 Jan as one request. Casuals: mark the days you're unavailable. Not enough leave? Talk to Alex first.",
+      link: "https://secure.employmenthero.com", linkText: "Apply in Employment Hero" },
+    { date: "Sat 12 Dec", team: "All staff", title: "Christmas party",
+      text: "6:30 pm to midnight at Studio Amaro (Basement Room), 168 Chapel St, Windsor. Changed your plans or dietary needs? Let Lakisha know." },
     { date: "Thu 17 Dec", team: "Construction", title: "Monthly Construction Workshop", text: "[Time, place, agenda link]" },
-    { date: "24 Dec – 11 Jan", team: "All staff", title: "Christmas break",            text: "Office closed from Thursday 24 December. Back Monday 11 January." }
+    { date: "24 Dec – 11 Jan", team: "All staff", title: "Christmas shutdown",
+      text: "Office closes at 1:00 pm Thursday 24 December and reopens Monday 11 January. Pay day stays the same: paid Tuesday 29 December." }
   ]
 };
