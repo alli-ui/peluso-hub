@@ -1,0 +1,117 @@
+// Peluso Group Hub — shared page script (header, Day/Night, links, sign-in name)
+(function () {
+  var C = window.HUB_CONFIG || { links: {}, management: [], updates: [] };
+
+  // ---- Day / Night (remembered on this device) ----
+  function getTheme() {
+    try { var t = localStorage.getItem('hub-theme'); if (t) return t; } catch (e) {}
+    return (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('hub-theme', t); } catch (e) {}
+    var logo = document.querySelectorAll('[data-logo]');
+    logo.forEach(function (img) { img.src = 'assets/' + (img.getAttribute('data-logo') === 'p' ? 'p-' : 'pg-') + (t === 'night' ? 'white' : 'black') + '.png'; });
+    var btn = document.getElementById('themeBtn');
+    if (btn) {
+      btn.innerHTML = (t === 'night' ? ICON.sun : ICON.moon) + '<span>' + (t === 'night' ? 'Day' : 'Night') + '</span>';
+      btn.setAttribute('aria-label', t === 'night' ? 'Switch to day mode' : 'Switch to night mode');
+    }
+  }
+  document.documentElement.setAttribute('data-theme', getTheme());
+
+  var ICON = {
+    sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>'
+  };
+
+  var PAGES = [
+    ['index.html', 'Home', 'home'],
+    ['construction.html', 'Construction', 'construction'],
+    ['insurance.html', 'Insurance', 'insurance'],
+    ['org-chart.html', 'Org chart', 'org'],
+    ['management.html', ICON.lock + 'Management', 'management']
+  ];
+
+  function header(current) {
+    var tabs = PAGES.map(function (p) {
+      return '<a href="' + p[0] + '"' + (p[2] === current ? ' aria-current="page"' : '') + (p[2] === 'management' ? ' data-mgmt hidden' : '') + '>' + p[1] + '</a>';
+    }).join('');
+    return '<header class="topbar"><div class="wrap">' +
+      '<div class="brand"><a href="index.html"><img data-logo="p" src="assets/p-black.png" alt="Peluso Group Hub home" class="pdash"></a>' +
+      '<nav class="tabs" aria-label="Main">' + tabs + '</nav></div>' +
+      '<div class="me"><button type="button" class="toggle" id="themeBtn"></button>' +
+      '<span class="avatar" id="avatar" title="">·</span></div>' +
+      '</div></header>';
+  }
+  function footer() {
+    return '<footer class="foot"><div class="wrap"><span><img data-logo="p" src="assets/p-black.png" alt="">Peluso Group staff only</span>' +
+      '<span>Peluso Group · Master Menders · Peluso Build</span></div></footer>';
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var current = document.body.getAttribute('data-page');
+    document.body.insertAdjacentHTML('afterbegin', header(current));
+    document.body.insertAdjacentHTML('beforeend', footer());
+    setTheme(document.documentElement.getAttribute('data-theme'));
+    document.getElementById('themeBtn').addEventListener('click', function () {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night');
+    });
+
+    // fill in links from hub-config.js
+    document.querySelectorAll('[data-link]').forEach(function (a) {
+      var url = (C.links || {})[a.getAttribute('data-link')];
+      if (url) {
+        a.href = url;
+        if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
+      } else {
+        a.classList.add('soon'); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true');
+        var b = a.querySelector('.btn'); if (b) { b.classList.add('soon'); b.innerHTML = 'Coming soon'; }
+        if (a.classList.contains('btn')) a.innerHTML = 'Coming soon';
+        var s = a.querySelector('small'); if (s) s.textContent = 'Coming soon';
+      }
+    });
+    document.querySelectorAll('[data-arrow]').forEach(function (el) { if (!el.classList.contains('soon')) el.insertAdjacentHTML('beforeend', ICON.arrow); });
+
+    // company updates
+    var box = document.getElementById('updates');
+    if (box) {
+      var only = box.getAttribute('data-team');
+      box.innerHTML = (C.updates || []).filter(function (u) { return !only || u.team === only || u.team === 'All staff'; }).map(function (u) {
+        return '<article class="update"><span class="pill">' + esc(u.date) + ' · ' + esc(u.team) + '</span><b>' + esc(u.title) + '</b><span>' + esc(u.text) + '</span></article>';
+      }).join('');
+    }
+
+    // greeting date
+    var d = document.getElementById('today');
+    if (d) d.textContent = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    // who is signed in (Cloudflare Access adds this address once the lock is on)
+    fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (me) { if (me && me.email) whoAmI(me); else whoAmI(null); })
+      .catch(function () { whoAmI(null); });
+  });
+
+  function whoAmI(me) {
+    var email = me && me.email ? String(me.email).toLowerCase() : '';
+    var name = (me && me.name) || (email ? email.split('@')[0] : '');
+    var first = name ? name.split(/[ .]/)[0] : '';
+    first = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
+    var av = document.getElementById('avatar');
+    if (av) { av.textContent = first ? first.charAt(0) : '·'; av.title = email || 'Signed in'; av.setAttribute('aria-label', email ? 'Signed in as ' + email : 'Signed in'); }
+    var hi = document.getElementById('hello');
+    if (hi) {
+      var h = new Date().getHours();
+      var part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      hi.textContent = part + (first ? ', ' + first + '.' : '.');
+    }
+    var isMgmt = email && (C.management || []).map(function (e) { return e.toLowerCase(); }).indexOf(email) > -1;
+    // Before the lock is switched on there is no email, so show the tab while testing.
+    if (isMgmt || !email) document.querySelectorAll('[data-mgmt]').forEach(function (t) { t.hidden = false; });
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+})();
