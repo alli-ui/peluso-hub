@@ -12,6 +12,10 @@
 //   dash:feedback  Feedback button messages (kept to the last 500)
 
 const MAX_LOG = 5000, MAX_FEEDBACK = 500;
+// Who sees the Flags tab and can reply & resolve (WorkGuru names, or emails).
+const LEADERS = ['joanne rodwell', 'steven micallef', 'dante peluso', 'alli bichara', 'allison bichara',
+  'dante@pelusogroup.com.au', 'alli@pelusogroup.com.au', 'smicallef@mastermenders.com'];
+function isLeader(email, name) { return LEADERS.indexOf(String(email).toLowerCase()) !== -1 || LEADERS.indexOf(String(name || '').toLowerCase()) !== -1; }
 
 export async function onRequestPost(ctx) {
   const { request, env, params } = ctx;
@@ -50,6 +54,7 @@ async function data(env, email) {
     invoices: [], marks, requests: meta.requests || [],
     refreshedAt: meta.refreshedAt || 0, historyFrom: meta.historyFrom || '', lastError: meta.lastError || '',
     canSeeBilling: false, access: null, viewer: email, viewerName: names[email] || nameFromEmail(email),
+    isLeader: isLeader(email, names[email]),
     overdue: meta.overdue || 60, approaching: meta.approaching || 45
   };
   // jobs is already JSON text: splice it in rather than parsing ~1 MB on every page load.
@@ -57,18 +62,24 @@ async function data(env, email) {
   return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
-/** Done / Waiting on / Undo. The name comes from the sign-in, so nobody can tick as someone else. */
+/** Done / Waiting on / Flag / Resolve / Undo, for one job's items at once. The name comes from the sign-in, so nobody can tick as someone else. */
 async function mark(env, email, m) {
-  const action = { fixed: 1, waiting: 1, undo: 1, done: 1 }[m.action] ? m.action : '';
-  const key = String(m.key || '').slice(0, 300);
-  if (!action || !key) throw new Error('Something went wrong with that button. Please refresh the page and try again.');
+  const action = { fixed: 1, waiting: 1, undo: 1, done: 1, flag: 1, resolved: 1 }[m.action] ? m.action : '';
+  const items = (Array.isArray(m.items) ? m.items : [m]).filter(x => x && x.key).slice(0, 30);
+  if (!action || !items.length) throw new Error('Something went wrong with that button. Please refresh the page and try again.');
   const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
   const by = (meta.names || {})[email] || nameFromEmail(email);
-  const marks = JSON.parse((await env.HUB.get('dash:marks')) || '{}');
-  const entry = { a: action, r: action === 'waiting' ? String(m.reason || '').slice(0, 60) : '', by, at: Date.now() };
-  marks[key] = entry;   // an "undo" is kept too, so it also overrides a tick from the old sheet
-  const log = JSON.parse((await env.HUB.get('dash:log')) || '[]');
-  log.push({ at: entry.at, key, no: String(m.no || '').slice(0, 60), name: String(m.name || '').slice(0, 200), cat: String(m.cat || ''), a: action, r: entry.r, by, email });
+  if (action === 'resolved' && !isLeader(email, by)) throw new Error('Only the team leaders can resolve flags.');
+  const reason = action === 'waiting' ? String(m.reason || '').slice(0, 60) : (action === 'flag' || action === 'resolved') ? String(m.reason || '').slice(0, 300) : '';
+  if (action === 'flag' && !reason) throw new Error('Please add a short note so the team leader knows what it\'s about.');
+  const [marksStr, logStr] = await Promise.all([env.HUB.get('dash:marks'), env.HUB.get('dash:log')]);
+  const marks = JSON.parse(marksStr || '{}'), log = JSON.parse(logStr || '[]');
+  const at = Date.now();
+  items.forEach(it => {
+    const key = String(it.key).slice(0, 300);
+    marks[key] = { a: action, r: reason, by, at };   // an "undo" is kept too, so it also overrides a tick from the old sheet
+    log.push({ at, key, no: String(it.no || '').slice(0, 60), name: String(it.name || '').slice(0, 200), cat: String(it.cat || ''), a: action, r: reason, by, email });
+  });
   await Promise.all([env.HUB.put('dash:marks', JSON.stringify(marks)), env.HUB.put('dash:log', JSON.stringify(log.slice(-MAX_LOG)))]);
   return json({ marks: mergeMarks(meta.sheetMarks || {}, marks), requests: meta.requests || [] });
 }
