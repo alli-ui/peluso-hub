@@ -31,12 +31,6 @@
 .person.big .av{width:58px;height:58px;font-size:18px}
 .person.big b{font-size:19px}
 .person.big small{font-size:13.5px}
-button.person{all:unset;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 22px 18px 18px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);width:340px;box-sizing:border-box;border:1px solid var(--border)}
-button.person .av{width:58px;height:58px;font-size:18px}
-button.person b{display:block;font-size:19px;color:var(--text)}
-button.person small{display:block;font-size:13.5px;color:var(--muted)}
-button.person:hover{border-color:var(--text)}
-button.person .more{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);padding-left:14px}
 .person.asst{align-self:center}
 .leader{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 22px 20px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--border);width:340px;box-sizing:border-box}
 .leader .eb{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
@@ -78,7 +72,20 @@ body.wide main.wrap{max-width:none;padding-left:32px;padding-right:32px}
 .pair{display:flex;align-items:center}
 .pair .link{display:block;width:22px;border-top:2px solid var(--border)}
 .tree .person{text-align:left}
-button.person{font:inherit;text-align:left;cursor:pointer;width:auto}
+.rowgrp .person,.tree>li>ul>li>ul>li>.withside>.sidebox .person{width:210px;box-sizing:border-box;min-width:0}
+.tree li>.person{min-width:210px;box-sizing:border-box}
+.rowgrp{display:flex;gap:14px;position:relative;padding-top:20px}
+.rowgrp.down{padding-bottom:20px}
+.rowgrp::before{content:"";position:absolute;top:0;left:100px;right:100px;border-top:2px solid var(--border)}
+.rowgrp.down::after{content:"";position:absolute;bottom:0;left:100px;right:100px;border-top:2px solid var(--border)}
+.rowgrp.single::before,.rowgrp.single.down::after{display:none}
+.rowgrp .cell{position:relative}
+.rowgrp .cell::before{content:"";position:absolute;left:50%;top:-20px;height:20px;border-left:2px solid var(--border)}
+.rowgrp.down .cell::after{content:"";position:absolute;left:50%;bottom:-20px;height:20px;border-left:2px solid var(--border)}
+.tree li:has(> .rowgrp.down) > ul{padding-top:24px}
+button.person{font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid transparent;margin:0}
+button.person:hover{border-color:var(--text)}
+.person.flat{border:1px solid var(--border)}
 button.person:hover{border-color:var(--text)}
 .leader[data-person],.dept .lead[data-person]{cursor:pointer}
 .dept .lead[data-person]:hover{box-shadow:0 0 0 1px var(--text)}
@@ -276,23 +283,25 @@ function P(a) { return { i: a[0], n: a[1], t: a[2], c: a[3], q: a[4] }; }
 function grp(d, title) { var g = d.groups.filter(function (x) { return x[0] === title; })[0]; return { g: title, people: g[1].map(P) }; }
 function TREE() {
   var ins = DEPTS[0], pre = DEPTS[1], con = DEPTS[2], fin = DEPTS[3];
-  var jr = grp(ins, 'Insurance team leader').people[0], lp = grp(ins, 'Insurance assistant').people[0];
+  var one = function (d, t) { return grp(d, t).people[0]; };
+  var all = function (d, titles) { return titles.reduce(function (a, t) { return a.concat(grp(d, t).people); }, []); };
   return { lead: TOP, side: TOP_ASSIST, kids: [{ lead: OPS, side: OPS_ASSIST, kids: [
-    { dept: ins, kids: [ { p: jr, kids: [grp(ins, 'Claims officers'), grp(ins, 'Data analyst')] }, { p: lp }, grp(ins, 'Building assessors') ] },
-    { dept: pre, kids: [grp(pre, 'Estimating'), grp(pre, 'Project assistants')] },
-    { dept: con, kids: [ { pair: [{ p: grp(con, 'Project manager').people[0] }, grp(con, 'Supervisors')],
-        kids: [ Object.assign(grp(con, 'Senior foremen'), { kids: [grp(con, 'On the tools'), grp(con, 'Apprentice')] }) ] } ] },
-    { dept: fin, kids: [grp(fin, 'Accounts')] }
+    { dept: ins, side: one(ins, 'Insurance assistant'), kids: [
+      { p: one(ins, 'Insurance team leader'), kids: [{ row: all(ins, ['Claims officers', 'Data analyst']) }] },
+      { p: one(ins, 'Building assessors') } ] },
+    { dept: pre, kids: [{ row: all(pre, ['Estimating', 'Project assistants']) }] },
+    { dept: con, kids: [{ row: all(con, ['Project manager', 'Supervisors']), down: true,
+        kids: [{ row: all(con, ['Senior foremen']), down: true, kids: [{ row: all(con, ['On the tools', 'Apprentice']) }] }] }] },
+    { dept: fin, kids: [{ row: all(fin, ['Accounts']) }] }
   ] }] };
 }
 function nodeHtml(n) {
   if (n.lead) return '<div class="withside">' + leaderStatic(n.lead) + (n.side ? '<div class="sidebox"><i></i>' + card(n.side) + '</div>' : '') + '</div>';
   if (n.dept) { var hit = S.q && ANSWERS[S.q][0] === n.dept.id && ANSWERS[S.q][2];
-    return '<div class="dhead" style="--dc:' + n.dept.dc + '"><span class="dname">' + n.dept.name + '</span>' + card(Object.assign({}, n.dept.lead, { q: hit ? S.q : null })) + '</div>'; }
-  if (n.pair) return '<div class="pair">' + n.pair.map(nodeHtml).join('<i class="link"></i>') + '</div>';
-  if (n.p) return card(n.p);
-  var wide = n.people.length > 2;
-  return '<div class="gbox"><h3>' + n.g + '</h3><div class="gpeople' + (wide ? ' two' : '') + '">' + n.people.map(function (x) { return card(x, true); }).join('') + '</div></div>';
+    return '<div class="withside"><div class="dhead" style="--dc:' + n.dept.dc + '"><span class="dname">' + n.dept.name + '</span>' + card(Object.assign({}, n.dept.lead, { q: hit ? S.q : null })) + '</div>' +
+      (n.side ? '<div class="sidebox"><i></i>' + card(n.side) + '</div>' : '') + '</div>'; }
+  if (n.row) return '<div class="rowgrp' + (n.row.length > 1 ? '' : ' single') + (n.down ? ' down' : '') + '">' + n.row.map(function (x) { return '<div class="cell">' + card(x) + '</div>'; }).join('') + '</div>';
+  return card(n.p);
 }
 function treeHtml(n) {
   var hit = n.dept && S.q && ANSWERS[S.q][0] === n.dept.id;
