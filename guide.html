@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkGuru Guide · Peluso Group Hub</title>
+<link rel="icon" href="assets/p-black.png">
+<link rel="stylesheet" href="hub.css">
+<script src="hub-config.js"></script>
+<script src="hub.js"></script>
+<style>
+.g-layout{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:start}
+@media (max-width:960px){.g-layout{grid-template-columns:1fr}.g-toc{position:static!important}}
+.g-toc{position:sticky;top:20px;padding:20px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.g-toc b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.g-toc a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;color:var(--body)}
+.g-toc a:hover{background:var(--chip);color:var(--text)}
+.g-toc a span{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--tint-ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.g-main{display:flex;flex-direction:column;gap:32px;min-width:0}
+.g-sec{padding:30px 32px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:20px;scroll-margin-top:20px}
+@media (max-width:700px){.g-sec{padding:22px 20px}}
+.g-sec>header{display:flex;gap:16px;align-items:flex-start}
+.g-num{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.g-sec h2{margin:0;font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.g-sec header p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.5}
+.g-sec h3{margin:6px 0 0;font-size:17px;font-weight:700;color:var(--text)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{padding:18px;border-radius:12px;border:1px solid var(--border);background:var(--page);display:flex;flex-direction:column;gap:6px}
+.card .code{font:700 26px/1 Inter,sans-serif;color:var(--text);letter-spacing:-.01em}
+.card .code em{font-style:normal;color:var(--red)}
+.card b{font-size:15px;color:var(--text)}
+.card span{font-size:14px;color:var(--muted);line-height:1.45}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:14px;padding:16px 18px;border-radius:12px;border:1px solid var(--border);background:var(--page)}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--page);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;font-size:15px;color:var(--text)}
+.steps span{display:block;font-size:14px;color:var(--muted);line-height:1.5;margin-top:3px}
+.steps span.ex{display:inline;margin:0;color:var(--text)}
+.note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--tint);color:var(--tint-ink);font-size:14px;line-height:1.5}
+.note svg{flex:none;margin-top:2px}
+.note.plain{background:var(--chip);color:var(--body)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.who{grid-template-columns:1fr}}
+.who>div{padding:20px;border-radius:12px;border:2px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.who>div.you{border-color:var(--text)}
+.who>div.acc{border-style:dashed}
+.who h3{margin:0;display:flex;align-items:center;gap:8px}
+.st{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;background:var(--page)}
+.st b{font-size:14px;color:var(--text)}
+.st span{font-size:13px;color:var(--muted);line-height:1.45}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--chip);color:var(--body);border:1px solid var(--border)}
+.video{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.video-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);font-size:13px;color:var(--muted)}
+.video-foot a{font-weight:600;color:var(--tint-ink);text-decoration:none}
+.video-foot a:hover{text-decoration:underline}
+details.vwrap summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:8px;background:var(--text);color:var(--page);font-size:14px;font-weight:600}
+details.vwrap summary::-webkit-details-marker{display:none}
+details.vwrap[open] summary{margin-bottom:14px}
+.copybox{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--page)}
+.copybox small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.copybox p{margin:0;font-size:14px;color:var(--text);line-height:1.45}
+.copy{flex:none;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 13px Inter,sans-serif;cursor:pointer}
+.copy:hover{border-color:var(--text)}
+.copy.done{background:var(--text);color:var(--page)}
+.ex{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:2px 7px;border-radius:6px;color:var(--text)}
+.help{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:26px 30px;border-radius:14px;background:#000;color:#fff}
+.help h2{margin:0;font-size:22px;color:#fff}
+.help p{margin:4px 0 0;color:#CACAC6;font-size:15px}
+</style>
+</head>
+<body data-page="insurance">
+<section class="pagehead"><div class="wrap"><a class="crumb" href="insurance.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Insurance</a><h1>WorkGuru Guide</h1><div class="redline"></div><p>How we set up and look after jobs in WorkGuru. One step at a time.</p></div></section>
+
+<main class="wrap">
+<div class="g-layout">
+<nav class="g-toc" aria-label="On this page">
+  <b>On this page</b>
+  <a href="#numbers"><span>1</span>Job numbers</a>
+  <a href="#new-claim"><span>2</span>Open a new claim</a>
+  <a href="#make-safe"><span>3</span>Make safe and POs</a>
+  <a href="#statuses"><span>4</span>Statuses</a>
+  <a href="#reports"><span>5</span>Report titles</a>
+  <a href="#in4mo"><span>6</span>in4mo notes</a>
+  <a href="#help"><span>?</span>Need help</a>
+</nav>
+
+<div class="g-main">
+
+<!-- 1 -->
+<section class="g-sec" id="numbers">
+  <header><div class="g-num">1</div><div><h2>Job numbers</h2><p>Every job gets a letter, then the claim's number. <b>No dash</b> after the letter.</p></div></header>
+  <div class="cards">
+    <div class="card"><div class="code"><em>A</em>1234</div><b>Assessment</b><span>The building assessment for the claim.</span></div>
+    <div class="card"><div class="code"><em>MS</em>1234</div><b>Make safe / restoration</b><span>Emergency work to make the home safe, dry and secure.</span></div>
+    <div class="card"><div class="code"><em>R</em>1234</div><b>Repairs</b><span>The actual building work.</span></div>
+    <div class="card"><div class="code"><em>J</em>1234</div><b>Private job</b><span>Not through an insurer.</span></div>
+  </div>
+  <div class="note plain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span><b>The number stays the same for the whole claim.</b> Only the letter changes. If the assessment is <span class="ex">A1234</span>, the repairs are <span class="ex">R1234</span>. Never reuse a number from a different claim.</span></div>
+
+  <h3>Terri Scheer claims</h3>
+  <div class="cards">
+    <div class="card"><div class="code">R1234<em>-B</em></div><b>Building</b><span>The building part of the claim.</span></div>
+    <div class="card"><div class="code">R1234<em>-C</em></div><b>Contents</b><span>The contents part of the claim.</span></div>
+  </div>
+
+  <h3>Variations</h3>
+  <p style="margin:0;font-size:14px;color:var(--muted)">Add <b>-V1</b> on the end. The next one is -V2, then -V3.</p>
+  <div class="tagrow"><span class="tag">R1234-V1</span><span class="tag">R1234-C-V1</span><span class="tag">A1234-V1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="g-sec" id="new-claim">
+  <header><div class="g-num">2</div><div><h2>Open a new claim</h2><p>Every claim lives in a <b>project group</b>. All its jobs (A, MS, R) go inside that group.</p></div></header>
+  <div class="who">
+    <div class="you"><h3>Brand new claim?</h3><span style="font-size:14px;color:var(--muted)">Make the <b>project group first</b>, then create the job inside it.</span></div>
+    <div><h3>Claim already exists?</h3><span style="font-size:14px;color:var(--muted)">Don't make a new group. <b>Add the new job to the claim's group.</b></span></div>
+  </div>
+  <ol class="steps">
+    <li><div><b>Check the claim isn't already in WorkGuru</b><span>Search the claim number or the client's name. If it's there, use that claim's group and number.</span></div></li>
+    <li><div><b>Make the project group (new claims only)</b><span>One group per claim.</span></div></li>
+    <li><div><b>Create the job inside the group</b><span>Use the right letter and the claim's number, e.g. <span class="ex">A1234</span>.</span></div></li>
+    <li><div><b>Fill in the insurer and the claim number</b><span>The dashboard checks these. A job without them shows up on your To do list.</span></div></li>
+    <li><div><b>Put a staff member on the job</b><span>Every job needs someone looking after it.</span></div></li>
+    <li><div><b>Assign the assessor</b><span>For assessment (A) jobs.</span></div></li>
+  </ol>
+  <div class="note plain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Same steps for Terri Scheer and Sedgwick claims.</span></div>
+  <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch Lakisha's video (4 min)</summary>
+    <div class="video"><iframe data-src="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/preview" title="How to open a new claim in WorkGuru" allow="autoplay; fullscreen" loading="lazy"></iframe>
+    <div class="video-foot"><span>Recorded before the job numbers and some names changed. Follow the steps above where they're different.</span><a href="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/view" target="_blank" rel="noopener">Open in Drive</a></div></div>
+  </details>
+</section>
+
+<!-- 3 -->
+<section class="g-sec" id="make-safe">
+  <header><div class="g-num">3</div><div><h2>Make safe job and purchase order</h2><p>Open the MS job, then send the purchase order to the trade.</p></div></header>
+  <ol class="steps">
+    <li><div><b>Create the MS job in the claim's group</b><span>Same number as the claim, e.g. <span class="ex">MS1234</span>.</span></div></li>
+    <li><div><b>Fill in the insurer, claim number and staff member</b><span>Same as any new job.</span></div></li>
+    <li><div><b>Raise the purchase order on the MS job</b><span>So the trade's cost lands on the right job.</span></div></li>
+    <li><div><b>Send the purchase order to the trade</b></div></li>
+  </ol>
+  <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch Lakisha's video</summary>
+    <div class="video"><iframe data-src="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/preview" title="How to open a make safe project and send a purchase order" allow="autoplay; fullscreen" loading="lazy"></iframe>
+    <div class="video-foot"><span>Recorded before the job numbers and some names changed. Follow the steps above where they're different.</span><a href="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/view" target="_blank" rel="noopener">Open in Drive</a></div></div>
+  </details>
+</section>
+
+<!-- 4 -->
+<section class="g-sec" id="statuses">
+  <header><div class="g-num">4</div><div><h2>Statuses</h2><p>The status tells everyone where the job is up to. Keep it right and the dashboard stays right.</p></div></header>
+  <div class="who">
+    <div class="you">
+      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>You set these</h3>
+      <div class="st"><b>BA Complete</b><span>The building assessment is done.</span></div>
+      <div class="st"><b>Make Safe Complete</b><span>The make safe work is done.</span></div>
+      <div class="st"><b>Ready for Invoice</b><span>The work is done and it's ready for Accounts to bill.</span></div>
+      <div class="st"><b>Final Invoice Check</b><span>The last invoice needs checking before it goes out.</span></div>
+    </div>
+    <div class="acc">
+      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only Accounts sets these</h3>
+      <div class="st"><b>Invoiced</b><span>Coco Sun sets this once the invoice has gone out.</span></div>
+      <div class="st"><b>Completed</b><span>Coco Sun sets this when the job is fully closed.</span></div>
+      <div class="note" style="margin-top:4px"><span>Please don't set Invoiced or Completed yourself, even if it looks finished.</span></div>
+    </div>
+  </div>
+  <h3>Waiting statuses</h3>
+  <p style="margin:0;font-size:14px;color:var(--muted)">Use one of these when the job is stuck on someone else.</p>
+  <div class="tagrow"><span class="tag">Awaiting Insurer</span><span class="tag">Awaiting Response</span><span class="tag">Waiting To Start</span><span class="tag">Restoration Pending</span><span class="tag">On Hold</span></div>
+  <div class="note plain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><b>Still being confirmed:</b> exactly when each status should change. We're waiting on Alex and will update this box.</span></div>
+</section>
+
+<!-- 5 -->
+<section class="g-sec" id="reports">
+  <header><div class="g-num">5</div><div><h2>Make safe report titles</h2><p>Use these exact titles when you upload a make safe or restoration report to WorkGuru.</p></div></header>
+  <div class="copybox"><div><small>Not converted yet</small><p>TRADE MAKE SAFE REPORTS &amp; QUOTES - DO NOT SEND TO INSURANCE COMPANY</p></div><button class="copy" type="button">Copy</button></div>
+  <div class="copybox"><div><small>Converted</small><p>MASTER MENDERS MAKE SAFE REPORTS &amp; QUOTES - SENT TO INSURANCE COMPANY</p></div><button class="copy" type="button">Copy</button></div>
+</section>
+
+<!-- 6 -->
+<section class="g-sec" id="in4mo">
+  <header><div class="g-num">6</div><div><h2>in4mo chat notes</h2><p>Copy and paste these into the in4mo chat.</p></div></header>
+  <div class="copybox"><div><small>Scope of works sent to the owner</small><p>Hi Team, SOW has been sent to IO to sign. Once we receive the signed SOW a building supervisor will be allocated shortly for the repairs. Thanks</p></div><button class="copy" type="button">Copy</button></div>
+  <div class="copybox"><div><small>Owner signed it</small><p>Hi Team, IO just signed and returned the SOW. A building supervisor will be allocated shortly for the repairs. Thanks</p></div><button class="copy" type="button">Copy</button></div>
+</section>
+
+<section class="help" id="help">
+  <div><h2>Not covered here?</h2><p>Ask Dante or Alex. If it keeps coming up, we'll add it to this guide.</p></div>
+  <a class="btn" href="dashboard.html">Back to the dashboard</a>
+</section>
+
+</div>
+</div>
+</main>
+<script>
+// Load a video only when its box is opened (keeps the page fast)
+document.querySelectorAll('details.vwrap').forEach(function (d) {
+  d.addEventListener('toggle', function () {
+    var f = d.querySelector('iframe[data-src]');
+    if (d.open && f && !f.src) f.src = f.getAttribute('data-src');
+  });
+});
+// Copy buttons
+document.querySelectorAll('.copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentNode.querySelector('p').textContent;
+    var done = function () { b.textContent = 'Copied'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, done); else done();
+  });
+});
+</script>
+</body>
+</html>

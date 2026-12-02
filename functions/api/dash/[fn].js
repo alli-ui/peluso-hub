@@ -10,12 +10,34 @@
 //   dash:marks     ticks made in the hub: { "<job key>|<category>": { a, r, by, at } }
 //   dash:log       every tick, newest last (kept to the last 5000)
 //   dash:feedback  Feedback button messages (kept to the last 500)
+//   dash:settings  Settings tab (Alli and DP): who can open it, Flags, View as, Management, departments
 
 const MAX_LOG = 5000, MAX_FEEDBACK = 500;
-// Who sees the Flags tab and can reply & resolve (WorkGuru names, or emails).
-const LEADERS = ['joanne rodwell', 'steven micallef', 'dante peluso', 'alli bichara', 'allison bichara',
-  'dante@pelusogroup.com.au', 'alli@pelusogroup.com.au', 'smicallef@mastermenders.com'];
-function isLeader(email, name) { return LEADERS.indexOf(String(email).toLowerCase()) !== -1 || LEADERS.indexOf(String(name || '').toLowerCase()) !== -1; }
+// Always allowed to open Settings and use View as, whatever the Settings say (so nobody gets locked out).
+const ADMINS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'];
+// Starting Settings. Once saved in the Settings tab, the saved copy is used instead.
+// Each entry is a work email, a full name as it is in WorkGuru, or a first name on its own.
+const DEFAULTS = {
+  access: [],   // empty = every staff member with a work Google account
+  flags: ['Joanne Rodwell', 'Steven Micallef', 'dante@pelusogroup.com.au', 'alli@pelusogroup.com.au', 'smicallef@mastermenders.com'],
+  viewAs: ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'],
+  management: ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au', 'smicallef@mastermenders.com', 'Steven Micallef', 'Steven Peluso', 'Alex', 'Sam'],
+  depts: {}     // { "WorkGuru name": "Insurance" } overrides the Teams tab of the dashboard sheet
+};
+function onList(list, email, name) {
+  email = String(email || '').toLowerCase(); name = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return (list || []).some(x => {
+    x = String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!x) return false;
+    if (x === email || x === name) return true;
+    return x.indexOf(' ') === -1 && x.indexOf('@') === -1 && name.split(' ')[0] === x;   // first name only
+  });
+}
+async function getSettings(env) {
+  const saved = JSON.parse((await env.HUB.get('dash:settings')) || 'null');
+  return Object.assign({}, DEFAULTS, saved || {});
+}
+function isAdmin(email) { return ADMINS.indexOf(String(email).toLowerCase()) !== -1; }
 
 export async function onRequestPost(ctx) {
   const { request, env, params } = ctx;
@@ -28,12 +50,18 @@ export async function onRequestPost(ctx) {
     }
     if (!who.email) return json({ error: 'Please sign in with your work Google account.' }, 401);
     if (!allowed(who.email)) return json({ error: 'Only Peluso Group staff can open this.' }, 403);
+    const settings = await getSettings(env);
+    const meta0 = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
+    const myName = (meta0.names || {})[who.email] || nameFromEmail(who.email);
+    if (settings.access.length && !isAdmin(who.email) && !onList(settings.access, who.email, myName))
+      return json({ error: 'You don\'t have access to the dashboard yet. Ask Alli or Dante.' }, 403);
     const args = await request.json().catch(() => []);
     const arg = Array.isArray(args) ? args[0] : args;
     switch (params.fn) {
       case 'getClaimsData':
-      case 'claimsRefreshNow': return await data(env, who.email);
-      case 'claimsMark': return await mark(env, who.email, arg || {});
+      case 'claimsRefreshNow': return await data(env, who.email, settings);
+      case 'claimsMark': return await mark(env, who.email, arg || {}, settings);
+      case 'saveSettings': return await saveSettings(env, who.email, arg || {});
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
       default: return json({ error: 'Unknown request.' }, 404);
     }
@@ -45,7 +73,7 @@ export async function onRequestPost(ctx) {
 function allowed(email) { return /@(pelusogroup\.com\.au|mastermenders\.com|pelusobuildinggroup\.com)$/i.test(email); }
 
 /** Page data, in the same shape the Apps Script page used, so the screens work unchanged. */
-async function data(env, email) {
+async function data(env, email, settings) {
   const [jobs, metaStr, marksStr] = await Promise.all([env.HUB.get('dash:jobs'), env.HUB.get('dash:meta'), env.HUB.get('dash:marks')]);
   const meta = metaStr ? JSON.parse(metaStr) : {};
   const marks = mergeMarks(meta.sheetMarks || {}, marksStr ? JSON.parse(marksStr) : {});
@@ -54,22 +82,29 @@ async function data(env, email) {
     invoices: [], marks, requests: meta.requests || [],
     refreshedAt: meta.refreshedAt || 0, historyFrom: meta.historyFrom || '', lastError: meta.lastError || '',
     canSeeBilling: false, access: null, viewer: email, viewerName: names[email] || nameFromEmail(email),
-    isLeader: isLeader(email, names[email]),
+    isLeader: onList(settings.flags, email, names[email]) || isAdmin(email),
+    isManagement: onList(settings.management, email, names[email]) || isAdmin(email),
+    depts: settings.depts || {},
     overdue: meta.overdue || 60, approaching: meta.approaching || 45
   };
+  if (isAdmin(email) || onList(settings.viewAs, email, names[email])) {
+    rest.canViewAs = true;
+    rest.staff = Object.keys(names).map(e => ({ email: e, name: names[e] })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  if (isAdmin(email)) rest.settings = settings;
   // jobs is already JSON text: splice it in rather than parsing ~1 MB on every page load.
   const body = '{"jobs":' + (jobs || '[]') + ',' + JSON.stringify(rest).slice(1);
   return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 /** Done / Waiting on / Flag / Resolve / Undo, for one job's items at once. The name comes from the sign-in, so nobody can tick as someone else. */
-async function mark(env, email, m) {
+async function mark(env, email, m, settings) {
   const action = { fixed: 1, waiting: 1, undo: 1, done: 1, flag: 1, resolved: 1 }[m.action] ? m.action : '';
-  const items = (Array.isArray(m.items) ? m.items : [m]).filter(x => x && x.key).slice(0, 30);
+  const items = (Array.isArray(m.items) ? m.items : [m]).filter(x => x && x.key).slice(0, 60);
   if (!action || !items.length) throw new Error('Something went wrong with that button. Please refresh the page and try again.');
   const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
   const by = (meta.names || {})[email] || nameFromEmail(email);
-  if (action === 'resolved' && !isLeader(email, by)) throw new Error('Only the team leaders can resolve flags.');
+  if (action === 'resolved' && !onList(settings.flags, email, by) && !isAdmin(email)) throw new Error('Only the team leaders can resolve flags.');
   const reason = action === 'waiting' ? String(m.reason || '').slice(0, 60) : (action === 'flag' || action === 'resolved') ? String(m.reason || '').slice(0, 300) : '';
   if (action === 'flag' && !reason) throw new Error('Please add a short note so the team leader knows what it\'s about.');
   const [marksStr, logStr] = await Promise.all([env.HUB.get('dash:marks'), env.HUB.get('dash:log')]);
@@ -82,6 +117,18 @@ async function mark(env, email, m) {
   });
   await Promise.all([env.HUB.put('dash:marks', JSON.stringify(marks)), env.HUB.put('dash:log', JSON.stringify(log.slice(-MAX_LOG)))]);
   return json({ marks: mergeMarks(meta.sheetMarks || {}, marks), requests: meta.requests || [] });
+}
+
+/** Settings tab: Alli and DP only. */
+async function saveSettings(env, email, s) {
+  if (!isAdmin(email)) throw new Error('Only Alli and Dante can change the settings.');
+  const list = v => (Array.isArray(v) ? v : String(v || '').split(/[\n,]/)).map(x => String(x).trim()).filter(Boolean).slice(0, 200);
+  const depts = {};
+  Object.keys(s.depts || {}).slice(0, 300).forEach(k => { const v = String(s.depts[k] || '').trim(); if (v) depts[String(k).slice(0, 80)] = v.slice(0, 40); });
+  const clean = { access: list(s.access), flags: list(s.flags), viewAs: list(s.viewAs), management: list(s.management), depts,
+    savedBy: email, savedAt: Date.now() };
+  await env.HUB.put('dash:settings', JSON.stringify(clean));
+  return json({ settings: Object.assign({}, DEFAULTS, clean) });
 }
 
 async function feedback(env, email, f) {

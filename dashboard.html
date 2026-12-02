@@ -63,7 +63,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .about h2 { margin: 0 0 4px; font: 700 14px var(--font-display); }
 .dash .about p { margin: 0; color: var(--muted); max-width: 920px; }
 .dash .about p b { color: var(--fg); }
-.dash .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.dash .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .dash .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; text-align: left; }
 .dash button.tile { cursor: pointer; }
 .dash button.tile:hover { border-color: var(--fg); }
@@ -140,6 +140,21 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .cat .cs { font-size: 12px; color: var(--muted); }
 .dash .cat.zero .cn { color: var(--muted); }
 .dash .cat .cr { font-size: 11px; color: var(--muted); }
+.dash .tagc { display: inline-block; margin: 0 6px 2px 0; padding: 1px 8px; border-radius: 999px; font: 600 11px var(--font-body); background: var(--grid); color: var(--fg); white-space: nowrap; vertical-align: 1px; }
+.dash .tagc.here { background: var(--fg); color: var(--bg); }
+.dash .issue + .issue { margin-top: 8px; }
+.dash .viewas { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 10px 14px; border-radius: var(--radius); background: var(--fg); color: var(--bg); font-size: 14px; }
+.dash .viewas .btn { background: var(--bg); color: var(--fg); border-color: var(--bg); }
+.dash .meta select { font: 600 13px var(--font-body); height: 36px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; }
+.dash .draft { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; border: 1px dashed currentColor; font: 600 12px var(--font-body); color: var(--muted); vertical-align: 3px; }
+.dash .sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.dash .sets label { display: grid; gap: 6px; font: 600 13px var(--font-body); color: var(--fg); }
+.dash .sets small { font-weight: 400; color: var(--muted); }
+.dash .sets textarea { background: var(--panel); color: var(--fg); min-height: 150px; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 14px var(--font-body); resize: vertical; }
+.dash .dept { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 20px; }
+.dash .dept label { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.dash .dept select { font: 13px var(--font-body); background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.dash .acts .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .dash .recpill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--grid); color: var(--muted); font: 600 11px var(--font-body); white-space: nowrap; }
 .dash dialog textarea { background: var(--panel); color: var(--fg); width: 100%; min-height: 110px; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 14px var(--font-body); resize: vertical; }
 .dash .info { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; background: color-mix(in srgb, var(--accent) 5%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line)); border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; }
@@ -201,6 +216,11 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .guide-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
 .dash .guide-cols div { display: grid; gap: 3px; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
 .dash .guide-cols b { font-size: 12px; color: var(--muted); }
+.dash .guidebtn { display:flex; justify-content:space-between; align-items:center; gap:16px; text-decoration:none; color:inherit; }
+.dash .guidebtn b { display:block; font-size:15px; }
+.dash .guidebtn small { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
+.dash .guidebtn .go { flex:none; font-weight:600; font-size:13px; padding:8px 14px; border-radius:8px; border:1px solid var(--line); }
+.dash .guidebtn:hover .go { border-color: currentColor; }
 .dash .guide p { margin: 10px 0 0; font-size: 13px; }
 .dash .flagnote { color: var(--accent); }
 .dash .tabs .count.soft { background: rgba(255,255,255,.18); }
@@ -219,6 +239,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
       <span>Data from <b id="from">–</b></span>
       <span>Updated <b id="updated">–</b></span>
       <button class="btn ghost" id="theme" type="button" hidden>Theme</button>
+      <select id="viewAs" hidden aria-label="View the dashboard as someone else"><option value="">View as…</option></select>
       <button class="btn ghost" id="feedback" type="button" title="Tell Alli and DP about a problem or an idea">Feedback</button>
       <button class="btn" id="refresh" type="button" title="Load the latest data (WorkGuru is read every 15 minutes)">Reload</button>
     </div>
@@ -229,7 +250,9 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
     <button role="tab" aria-selected="false" data-tab="done">Done <span class="count soft" id="doneCount">0</span></button>
     <button role="tab" aria-selected="false" data-tab="flags" id="flagsTab" hidden>Flags <span class="count" id="flagCount" hidden>0</span></button>
     <button role="tab" aria-selected="false" data-tab="billing" id="billingTab" hidden>Management</button>
+    <button role="tab" aria-selected="false" data-tab="settings" id="settingsTab" hidden>Settings</button>
   </nav>
+  <div class="viewas" id="viewAsBar" hidden><span id="viewAsTxt"></span><button class="btn sm" id="viewAsExit" type="button">Stop viewing as</button></div>
 </div></section>
 
 <section class="filters" aria-label="Filters">
@@ -260,14 +283,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
       <h2>About this dashboard</h2>
       <p>This dashboard shows where our jobs are at, using live WorkGuru data (refreshed every 15 minutes, records from <b class="fromTxt">April 2026</b>). Use the filters to view by team, staff member or insurer. Jobs that need attention are listed under the <b>To do</b> tab.</p>
     </div>
-    <section class="guide" aria-label="How WorkGuru statuses work">
-    <h2>How we use WorkGuru statuses</h2>
-    <div class="guide-cols">
-      <div><b>Staff set</b><span>BA Complete · Make Safe Complete · Ready for Invoice · Final Invoice Check</span></div>
-      <div><b>Only Accounts sets</b><span>Invoiced · Completed</span></div>
-    </div>
-    <p>So when this list says a job is ready to close, set it to <b>Final Invoice Check</b>, not Completed. Accounts takes it from there.</p>
-  </section>
+    <a class="guide guidebtn" href="guide.html"><span><b>WorkGuru Guide</b><small>Job numbers, statuses and how to open a claim. Only Accounts sets Invoiced and Completed.</small></span><span class="go">Open guide &rarr;</span></a>
     <div class="tiles" id="tiles" style="margin-top:20px"></div>
     <div class="grid2" style="margin-top:20px">
       <div class="card"><h2>Open jobs by age</h2><button class="clear" type="button" hidden></button><p class="sub">How long each open job has been open, counted from the day it was created in WorkGuru.</p><div id="cAge"></div></div>
@@ -295,19 +311,8 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
       <h2>About this list</h2>
       <p>This list highlights jobs where WorkGuru data indicates action may be required. It is a support tool only and draws solely on information recorded in WorkGuru. It does not reflect correspondence, insurer portals or other systems. <b>Staff members remain responsible for the full management of their claims, including any matters not shown here.</b></p>
     </div>
-    <section class="guide" aria-label="How WorkGuru statuses work">
-    <h2>How we use WorkGuru statuses</h2>
-    <div class="guide-cols">
-      <div><b>Staff set</b><span>BA Complete · Make Safe Complete · Ready for Invoice · Final Invoice Check</span></div>
-      <div><b>Only Accounts sets</b><span>Invoiced · Completed</span></div>
-    </div>
-    <p>So when this list says a job is ready to close, set it to <b>Final Invoice Check</b>, not Completed. Accounts takes it from there.</p>
-  </section>
+    <a class="guide guidebtn" href="guide.html"><span><b>WorkGuru Guide</b><small>Job numbers, statuses and how to open a claim. Only Accounts sets Invoiced and Completed.</small></span><span class="go">Open guide &rarr;</span></a>
     <div class="card" style="margin-top:20px">
-      <div class="grpsw" role="group" aria-label="Whose list">
-        <button type="button" data-grp="staff" aria-pressed="true">Staff</button>
-        <button type="button" data-grp="accounts" aria-pressed="false">Accounts</button>
-      </div>
       <h2>Choose a category</h2><button class="clear" type="button" hidden></button>
       <p class="sub">Each category explains what it covers and what to do. Click a job number to copy it and open WorkGuru.</p>
       <div class="cats" id="cats"></div>
@@ -322,7 +327,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <div id="tab-done" class="tabpanel" hidden>
     <div class="about">
       <h2>About this tab</h2>
-      <p>Everything ticked Done or Waiting on, with who did it and when. Ticked items drop off once WorkGuru shows the fix. If WorkGuru still shows the problem after 6 hours, the job goes back on the To do list with a note. Waiting on hides a job for 2 weeks. Clicked the wrong one? Use Undo.</p>
+      <p>Everything ticked Done or Waiting on, with who did it and when. Ticked items drop off once WorkGuru shows the fix. If WorkGuru still shows the problem after 6 hours, the job goes back on the To do list with a note. Waiting on hides a job for 1 week. Clicked the wrong one? Use Undo.</p>
     </div>
     <div class="card" style="margin-top:20px">
       <h2>Ticked done, waiting for WorkGuru to catch up (<span id="checkN">0</span>)</h2>
@@ -338,7 +343,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <div id="tab-flags" class="tabpanel" hidden>
     <div class="about">
       <h2>About Flags</h2>
-      <p>Jobs the team has raised with the team leader. Only Joanne, Steven Micallef, Dante and Alli see this tab. Reply and resolve: the staff member sees your reply on the job for 2 weeks.</p>
+      <p>Jobs the team has raised with the team leader. Only the people on the Flags list in Settings see this tab. Reply and resolve: the staff member sees your reply on the job for 2 weeks.</p>
     </div>
     <div class="card" style="margin-top:20px">
       <h2>Open flags</h2>
@@ -353,6 +358,17 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <!-- MANAGEMENT (only sent to people on the Billing viewers list) -->
   <div id="tab-billing" class="tabpanel" hidden>
     <div class="about">
+      <h2>Management to do <span class="draft">Draft, being checked with Finance</span></h2>
+      <p>Money checks that used to sit on the staff To do list. Management only. These rules are still being checked with Finance, so treat this as a first look.</p>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Choose a category</h2>
+      <div class="cats" id="mCats"></div>
+      <div class="info" id="mCatInfo"></div>
+      <div class="tablewrap"><table id="tMgmt"></table></div>
+    </div>
+    <div id="billOld" hidden>
+    <div class="about" style="margin-top:20px">
       <h2>About Management</h2>
       <p>Management only. Invoice figures come from WorkGuru invoices and are <b>ex GST</b> (draft and voided invoices are left out), counted in the month of the invoice date. The margin report also uses each job's actual cost in WorkGuru (labour + purchases).</p>
     </div>
@@ -385,6 +401,30 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
       <p class="split" id="mExcl"></p>
       <div class="tablewrap" style="margin-top:12px"><table id="tMargin"></table></div>
     </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS (Alli and DP) -->
+  <div id="tab-settings" class="tabpanel" hidden>
+    <div class="about">
+      <h2>Settings</h2>
+      <p>Only Alli and Dante see this tab. One person per line: a work email (best), their full name as it is in WorkGuru, or just a first name. Changes apply the next time someone opens or reloads the page. Alli and Dante can always open everything, so nobody gets locked out.</p>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Who can see what</h2>
+      <div class="sets">
+        <label>Who can open the dashboard<small>Leave empty for all staff with a work Google account.</small><textarea id="sAccess"></textarea></label>
+        <label>Flags tab<small>See flags and reply &amp; resolve.</small><textarea id="sFlags"></textarea></label>
+        <label>Management tab<small>See the Management to do list.</small><textarea id="sMgmt"></textarea></label>
+        <label>View as<small>Can look at the dashboard as someone else.</small><textarea id="sViewAs"></textarea></label>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Departments</h2>
+      <p class="sub">Which department each staff member's jobs count under. Starts from the Teams tab of the dashboard sheet.</p>
+      <div class="dept" id="sDepts"></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:12px;align-items:center"><button class="btn" id="sSave" type="button">Save settings</button><span class="sub" id="sSaved"></span></div>
   </div>
 </main>
 
@@ -397,7 +437,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
     <label class="opt"><input type="radio" name="w" value="Trade or report"> Trade or report</label>
     <label class="opt"><input type="radio" name="w" value="Other"> Other</label>
     <input type="text" id="waitOther" placeholder="Who or what? (for Other)" maxlength="50">
-    <p style="margin:6px 0 0">It will be hidden from the list for 2 weeks. Your name and the reason are recorded.</p>
+    <p style="margin:6px 0 0">It will be hidden from the list for 1 week. Your name and the reason are recorded.</p>
     <div class="row">
       <button class="btn ghost" value="cancel" type="submit">Cancel</button>
       <button class="btn" value="ok" type="submit">Save</button>
@@ -482,7 +522,7 @@ var google = { script: { run: (function makeRun(h) {
 })({}) } };
 var DATA = { jobs: [], marks: {}, requests: [] };
 var STATE = { tab: 'overview', group: 'staff', kind: 'claim', showAllOld: false, showAllFix: false, sort: {}, cat: null };
-var FIX_CHECK_HOURS = 6, WAIT_DAYS = 14;
+var FIX_CHECK_HOURS = 6, WAIT_DAYS = 7;
 var WG_URL = 'https://app.workguru.io/App/Projects/Index';
 var AGE = [
   { key: 'new', label: '0–30 days', color: 'var(--age-new)' },
@@ -499,38 +539,32 @@ var CATS = [
     todo: 'Check the final reports are in and any hire equipment has been returned, then set the job to Final Invoice Check. Accounts marks it Completed.' },
   { c: 'overdue', g: 'staff', title: 'Overdue or stuck', short: 'Open more than 60 days',
     what: 'Jobs open more than 60 days, oldest first. Jobs at a waiting status (Awaiting Insurer, Awaiting Response, On Hold, Waiting To Start, Restoration Pending) and jobs already with Accounts aren\'t counted here.',
-    todo: 'Move the job forward. If it\'s held up by someone else, click "Waiting on…". It\'s hidden for 2 weeks and the reason is recorded.' },
+    todo: 'Move the job forward. If it\'s held up by someone else, click "Waiting on…". It\'s hidden for 1 week and the reason is recorded.' },
   { c: 'held', g: 'staff', title: 'Waiting a long time', short: 'Waiting status, 60+ days',
     what: 'Jobs at a waiting status (Awaiting Insurer, Awaiting Response, On Hold, Waiting To Start, Restoration Pending) that have been open more than 60 days.',
-    todo: 'Check in with whoever it\'s waiting on, or update the status. Click "Waiting on…" to hide it for 2 weeks.' },
-  { c: 'costs', g: 'staff', title: 'Costs higher than billed', short: 'Supplier costs above invoiced',
-    what: 'Jobs where supplier costs are more than the amount invoiced (small differences are ignored). Jobs still in progress are left out unless they\'re a Make Safe or Assessment.',
-    todo: 'Check whether a variation or another invoice is needed. If the costs can\'t be recovered, add a note in WorkGuru saying why.' },
-  { c: 'duplicate', g: 'staff', title: 'Possible duplicate or empty job', short: 'Duplicates, empty jobs, reused numbers',
-    what: 'Two open jobs of the same type on one claim, jobs with nothing quoted, costed or invoiced after 60 days, and job numbers used on more than one job.',
-    todo: 'Check whether the job is needed. Move any purchase orders to the correct job and close the spare. Give reused numbers a new number (older closed jobs keep theirs).' },
-  { c: 'details', g: 'staff', title: 'Missing or wrong details', short: 'Staff member, insurer, claim no, costs',
-    what: 'Jobs missing a staff member, insurer, claim number or project group, invoiced jobs with no costs recorded, or where the job number doesn\'t match the type of job.',
-    todo: 'Fill in or correct the details in WorkGuru. The job drops off this list at the next refresh.' },
+    todo: 'Check in with whoever it\'s waiting on, or update the status. Click "Waiting on…" to hide it for 1 week.' },
+  { c: 'jobno', g: 'staff', title: 'Job number problems', short: 'Wrong letter, or number used twice',
+    what: 'Open jobs whose number starts with the wrong letter (A = Assessment, MS = Make Safe, R = Repairs), and job numbers used on more than one job, including completed ones.',
+    todo: 'Fix the number or the job name in WorkGuru so each job number is used once. The WorkGuru Guide shows how numbers work.' },
+  { c: 'duplicate', g: 'staff', title: 'Possible duplicate or empty job', short: 'Two of the same job, or empty',
+    what: 'Two open jobs of the same type on one claim, and jobs with nothing quoted, costed or invoiced after 60 days.',
+    todo: 'Check whether the job is needed. Move any purchase orders to the correct job and close the spare one.' },
+  { c: 'details', g: 'staff', title: 'Missing details', short: 'Staff member, insurer, claim no, group',
+    what: 'Open jobs missing a staff member, insurer, claim number or project group.',
+    todo: 'Fill in the details in WorkGuru. The job drops off this list at the next refresh.' },
   { c: 'requests', g: 'staff', title: 'Management requests', short: 'Asked for by management',
     what: 'Jobs or tasks management has asked the team to look at.',
     todo: 'Do what\'s asked, then click Done. Your name and the date are recorded.' },
-  { c: 'acc_invoice', g: 'accounts', title: 'Ready for Invoice', short: 'Waiting for an invoice',
-    what: 'Jobs staff have set to Ready for Invoice, with no invoice raised yet.',
-    todo: 'Raise the invoice, then set the job to Invoiced.' },
-  { c: 'acc_final', g: 'accounts', title: 'Final Invoice Check', short: 'Check, then mark Completed',
-    what: 'Jobs staff have set to Final Invoice Check.',
-    todo: 'Check all invoices are in and correct, then mark the job Completed.' },
-  { c: 'acc_open', g: 'accounts', title: 'Invoiced, claim still open', short: 'Invoiced or Cash Settled, 60+ days',
-    what: 'Jobs at Invoiced or Cash Settled that have been open more than 60 days. Some stay open on purpose while the claim is still open in In4mo, because a make safe, continued hire or revisit may follow.',
-    todo: 'Check the claim in In4mo. If it\'s finished, mark the job Completed in WorkGuru. If it\'s still open, click "Still open" and it\'s hidden for 2 weeks.' },
-  { c: 'acc_noinv', g: 'accounts', title: 'Not invoiced', short: 'No invoice found',
-    what: 'Jobs set to Invoiced where no invoice exists, and completed jobs with costs but no invoice.',
-    todo: 'Raise the invoice or correct the status. If the work isn\'t billable, add a note in WorkGuru saying why.' }
+  { c: 'm_costs', g: 'mgmt', title: 'Costs higher than billed', short: 'Supplier costs above invoiced',
+    what: 'Jobs where supplier costs are more than the amount invoiced (small differences are ignored). Repairs still in progress are left out (progress claims), unless the job is with Accounts.',
+    todo: 'Check whether a variation or another invoice is needed. If the costs can\'t be recovered, add a note in WorkGuru saying why.' },
+  { c: 'm_nocost', g: 'mgmt', title: 'Invoiced but no costs', short: 'Margin would read 100%',
+    what: 'Invoiced jobs (completed, or with Accounts) that have no labour or purchase costs recorded.',
+    todo: 'Add the labour and purchase costs in WorkGuru so the margin is right, or note why there are none.' }
 ];
 var ALLCAT = { c: 'all', title: 'All categories', short: 'Everything in one list',
-  what: 'Every job with something to look at, one row per job with all its problems listed. Completed jobs shown for information are at the end.',
-  todo: 'Pick a category to see what to do for that type, or work down the list. Done ticks off every problem on that job.' };
+  what: 'Every job with something to look at. One row per job, with each problem tagged.',
+  todo: 'Pick a category to see what to do for that type, or work down the list. Done ticks off every problem on that job, in every category.' };
 function catOf(c) { if (c === 'all') return ALLCAT; for (var i = 0; i < CATS.length; i++) if (CATS[i].c === c) return CATS[i]; return null; }
 function catTitle(c) { var x = catOf(c); return x ? x.title : c; }
 var LEADER = 'Joanne';
@@ -768,7 +802,7 @@ function markMany(list, action, reason) {
   });
   render();
   var msg = action === 'fixed' ? 'Ticked done. It\'s in the Done tab until WorkGuru shows the change.' :
-    action === 'waiting' ? 'Saved: waiting on ' + reason + '. Hidden for 2 weeks (see the Done tab).' :
+    action === 'waiting' ? 'Saved: waiting on ' + reason + '. Hidden for 1 week (see the Done tab).' :
     action === 'flag' ? 'Flagged with ' + LEADER + '.' :
     action === 'resolved' ? 'Resolved. ' + 'The staff member will see your reply on the job.' :
     action === 'done' ? 'Request marked done.' : 'Undone. It\'s back on the list.';
@@ -787,7 +821,6 @@ document.addEventListener('click', function (e) {
   var act = b.getAttribute('data-act');
   if (act === 'fixed' || act === 'done') { askDone(row, act); return; }
   if (act === 'waiting') { askWaiting(row.items); return; }
-  if (act === 'stillopen') { markMany(row.items, 'waiting', 'Claim still open in In4mo'); return; }
   if (act === 'flag') { askFlag(row.items); return; }
   if (act === 'resolve') { askResolve(row.items); return; }
   if (act === 'undo') { markMany(row.items, 'undo'); return; }
@@ -854,6 +887,18 @@ $('waitDlg').addEventListener('close', function () {
 });
 
 function inGroup(i) { var c = catOf(i.c); return c && c.g === STATE.group; }
+function itemJob(i) { return i.req ? 'req|' + i.key : (i.job.key || i.job.no); }
+/* Rows for a category: every job with a problem in it, showing ALL of that job's problems (tagged). */
+function rowsFor(list, cat) {
+  var keys = {};
+  list.forEach(function (i) { if (cat === 'all' || i.c === cat) keys[itemJob(i)] = 1; });
+  return jobRows(list.filter(function (i) { return keys[itemJob(i)]; }));
+}
+function issuesHtml(r, cat) {
+  return r.items.map(function (i) {
+    return '<span class="issue"><span class="tagc' + (i.c === cat ? ' here' : '') + '">' + esc(catTitle(i.c)) + '</span><b>' + esc(i.t) + '</b><span class="fix">' + esc(i.d) + '</span>' + (i.note ? '<span class="note">' + esc(i.note) + '</span>' : '') + '</span>';
+  }).join('');
+}
 function jobRows(items) {
   // one row per job: all its problems together, one set of buttons
   var by = {}, out = [];
@@ -871,6 +916,13 @@ function jobRows(items) {
   });
 }
 function rowIdx(r) { ROWS.push(r); return ROWS.length - 1; }
+function actsHtml(r) {
+  var k = rowIdx(r), dis = STATE.viewAs ? ' disabled title="You\'re viewing as someone else"' : '';
+  if (r.items[0].c === 'requests') return '<span class="acts"><button class="btn sm" type="button" data-act="done" data-r="' + k + '"' + dis + '>Done</button></span>';
+  return '<span class="acts"><button class="btn sm" type="button" data-act="fixed" data-r="' + k + '"' + (dis || ' title="I\'ve fixed this in WorkGuru"') + '>Done</button>' +
+    '<button class="btn ghost sm" type="button" data-act="waiting" data-r="' + k + '"' + (dis || ' title="It\'s held up by someone else"') + '>Waiting on…</button>' +
+    (r.flag ? '' : '<button class="btn ghost sm flagbtn" type="button" data-act="flag" data-r="' + k + '"' + (dis || ' title="Raise this with ' + LEADER + '"') + '>Flag</button>') + '</span>';
+}
 function renderFix(J) {
   var all = fixItems(J);
   ITEMS = all; ROWS = [];
@@ -890,8 +942,7 @@ function renderFix(J) {
   $('cats').innerHTML = [ALLCAT].concat(cats).map(function (c) {
     var n = jobsIn(c.c), r = recByCat[c.c] || 0;
     return '<button type="button" class="cat' + (n ? '' : ' zero') + '" data-cat="' + c.c + '" aria-pressed="' + (STATE.cat === c.c) + '">' +
-      '<span class="ct">' + esc(c.title) + '</span><span class="cn">' + n + '</span><span class="cs">' + (c.c === 'all' ? esc(n + ' jobs, ' + list.length + ' problems') : esc(c.short)) + '</span>' +
-      (r ? '<span class="cr">+ ' + r + ' older, for information only</span>' : '') + '</button>';
+      '<span class="ct">' + esc(c.title) + '</span><span class="cn">' + n + '</span><span class="cs">' + (c.c === 'all' ? esc(n === 1 ? '1 job' : n + ' jobs') : esc(c.short)) + '</span></button>';
   }).join('');
   $('cats').querySelectorAll('[data-cat]').forEach(function (b) {
     b.addEventListener('click', function () { STATE.cat = b.getAttribute('data-cat'); STATE.showAllFix = false; render(); });
@@ -899,40 +950,46 @@ function renderFix(J) {
   var cat = catOf(STATE.cat) || ALLCAT;
   $('catInfo').innerHTML = '<div><h3>What this means</h3><p>' + esc(cat.what) + '</p></div><div><h3>What to do</h3><p>' + esc(cat.todo) + '</p></div>';
 
-  var inCat = function (i) { return STATE.cat === 'all' || i.c === STATE.cat; };
-  var rows = jobRows(list.filter(inCat));
-  if (!STATE.sort.fix) rows.sort(function (a, b) {
-    if (STATE.cat === 'costs') { var fa = a.job.open ? 1 : 0, fb = b.job.open ? 1 : 0; if (fa !== fb) return fa - fb; }
-    return b.days - a.days;
-  });
-  rows = rows.concat(jobRows(recs.filter(inCat)).map(function (r) { r.rec = true; return r; }));
+  var rows = rowsFor(list, STATE.cat);
+  if (!STATE.sort.fix) rows.sort(function (a, b) { return b.days - a.days; });
   var shown = STATE.showAllFix ? rows : rows.slice(0, 50);
   var isReq = STATE.cat === 'requests';
-  table($('tFix'), (STATE.cat === 'all' ? [{ h: 'Category', f: 'cat' }] : []).concat([
+  table($('tFix'), ([]).concat([
     { h: 'Staff member', f: 'manager' },
     { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.no ? jobBtn(r.no) : '<span class="empty">General</span>'; } },
     { h: 'Job', f: 'name' }, { h: 'Status', f: 'status' },
     { h: 'Age', f: 'days', num: true, html: function (r) { return r.job.band ? agePill(r.job) : ''; } },
     { h: isReq ? 'Request' : 'What\'s wrong', f: 'what', html: function (r) {
-      return r.items.map(function (i) { return '<span class="issue"><b>' + esc(i.t) + '</b><span class="fix">' + esc(i.d) + '</span>' + (i.note ? '<span class="note">' + esc(i.note) + '</span>' : '') + '</span>'; }).join('') +
+      return issuesHtml(r, STATE.cat) +
         (r.flag ? '<span class="note flagnote">Flagged with ' + LEADER + ' by ' + esc(r.flag.flag.by) + ': ' + esc(r.flag.flag.r) + '</span>' : '');
     } },
     { h: '', f: '', html: function (r) {
-      if (r.rec) return '<span class="recpill" title="Completed job: nothing to change, shown for information">For information</span>';
-      var k = rowIdx(r);
-      if (r.items[0].c === 'requests') return '<span class="acts"><button class="btn sm" type="button" data-act="done" data-r="' + k + '">Done</button></span>';
-      var stillOpen = r.items.some(function (i) { return i.c === 'acc_open'; });
-      return '<span class="acts"><button class="btn sm" type="button" data-act="fixed" data-r="' + k + '" title="I\'ve fixed this in WorkGuru">Done</button>' +
-        (stillOpen ? '<button class="btn ghost sm" type="button" data-act="stillopen" data-r="' + k + '" title="The claim is still open in In4mo">Still open</button>'
-          : '<button class="btn ghost sm" type="button" data-act="waiting" data-r="' + k + '" title="It\'s held up by someone else">Waiting on…</button>') +
-        (r.flag ? '' : '<button class="btn ghost sm flagbtn" type="button" data-act="flag" data-r="' + k + '" title="Raise this with ' + LEADER + '">Flag</button>') + '</span>';
+      return actsHtml(r);
     } }
   ]), shown, 'fix');
   $('fixMore').hidden = rows.length <= 50;
   $('fixMore').textContent = STATE.showAllFix ? 'Show first 50' : 'Show all ' + rows.length;
   renderDone(all);
   renderFlags(all);
+  renderMgmt(all);
   return jobsN;
+}
+function renderMgmt(all) {
+  if (!roleOf('management')) return;
+  var list = all.filter(function (i) { return i.where === 'list' && catOf(i.c) && catOf(i.c).g === 'mgmt'; });
+  var cats = CATS.filter(function (c) { return c.g === 'mgmt'; });
+  if (!STATE.mcat) STATE.mcat = cats[0].c;
+  $('mCats').innerHTML = cats.map(function (c) {
+    var n = uniq(list.filter(function (i) { return i.c === c.c; }).map(itemJob)).length;
+    return '<button type="button" class="cat' + (n ? '' : ' zero') + '" data-mcat="' + c.c + '" aria-pressed="' + (STATE.mcat === c.c) + '"><span class="ct">' + esc(c.title) + '</span><span class="cn">' + n + '</span><span class="cs">' + esc(c.short) + '</span></button>';
+  }).join('');
+  $('mCats').querySelectorAll('[data-mcat]').forEach(function (b) { b.addEventListener('click', function () { STATE.mcat = b.getAttribute('data-mcat'); render(); }); });
+  var cat = catOf(STATE.mcat);
+  $('mCatInfo').innerHTML = '<div><h3>What this means</h3><p>' + esc(cat.what) + '</p></div><div><h3>What to do</h3><p>' + esc(cat.todo) + '</p></div>';
+  var rows = rowsFor(list, STATE.mcat).sort(function (a, b) { return b.days - a.days; });
+  table($('tMgmt'), [{ h: 'Staff member', f: 'manager' }, { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return jobBtn(r.no); } },
+    { h: 'Job', f: 'name' }, { h: 'Status', f: 'status' }, { h: 'What\'s wrong', f: 'what', html: function (r) { return issuesHtml(r, STATE.mcat); } },
+    { h: '', f: '', html: function (r) { return actsHtml(r); } }], rows, 'mgmt');
 }
 function renderDone(all) {
   var cols = function (extra) {
@@ -951,10 +1008,10 @@ function renderDone(all) {
 function renderFlags(all) {
   var open = jobRows(all.filter(function (i) { return i.flag; }));
   var done = jobRows(all.filter(function (i) { return i.mark && i.mark.a === 'resolved' && Date.now() - i.mark.at < 14 * 864e5; }));
-  $('flagsTab').hidden = !DATA.isLeader;
+  $('flagsTab').hidden = !roleOf('flags');
   $('flagCount').textContent = open.length;
   $('flagCount').hidden = !open.length;
-  if (!DATA.isLeader) return;
+  if (!roleOf('flags')) return;
   table($('tFlags'), [{ h: 'Staff member', f: 'manager' }, { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.no ? jobBtn(r.no) : ''; } }, { h: 'Job', f: 'name' },
     { h: 'Status', f: 'status' }, { h: 'Flagged by', f: 'by' }, { h: 'Note', f: 'r' }, { h: 'When', f: 'when', html: function (r) { return fmtTime(r.when); } },
     { h: '', f: '', html: function (r) { return '<button class="btn sm" type="button" data-act="resolve" data-r="' + rowIdx(r) + '">Reply &amp; resolve</button>'; } }], open, 'flags');
@@ -990,6 +1047,7 @@ function render() {
   var thisMonth = new Date().toISOString().slice(0, 7);
   var newThisMonth = J.filter(function (j) { return monthKey(j.created) === thisMonth && j.type !== 'Variation' && j.type !== 'Timesheets'; }).length;
   var claims = uniq(open.map(function (j) { return j.claim; })).length;
+  var invOpen = open.filter(function (j) { return /^(invoiced|cash settled)$/i.test(j.status || ''); }).length;
   var fixN = renderFix(J);
   var isClaim = STATE.kind === 'claim';
 
@@ -998,7 +1056,8 @@ function render() {
     (isClaim ? tile('Open claims', claims, 'Claims with at least one open job') : '') +
     tile('<span class="sw" style="background:var(--age-app)"></span>Approaching 60', app, DATA.approaching + '–' + DATA.overdue + ' days old', 'warm', 'approaching') +
     tile('<span class="sw" style="background:var(--age-over)"></span>Over 60 days', over, 'Older than ' + DATA.overdue + ' days', 'hot', 'over') +
-    tile('To do', fixN, 'Items to look at. Click to see them', '', 'fix') +
+    tile('To do', fixN, 'Jobs to look at. Click to see them', '', 'fix') +
+    tile('Invoiced, not closed', invOpen, 'At Invoiced or Cash Settled, still open') +
     tile('New this month', newThisMonth, (isClaim ? 'Claim jobs' : 'Private jobs') + ' created in ' + monthLabel(thisMonth));
   $('tiles').querySelectorAll('[data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1240,16 +1299,89 @@ document.addEventListener('click', function (ev) {
 
 /* Day / Night comes from the hub header. */
 
+/* ---------- departments, roles, View as, Settings ---------- */
+function applyDepts() {
+  var dp = (DATA.settings && DATA.settings.depts) || DATA.depts || {};
+  DATA.jobs.forEach(function (j) { if (j.team0 === undefined) j.team0 = j.team; j.team = dp[j.manager] || j.team0; });
+}
+function onList(list, email, name) {
+  email = String(email || '').toLowerCase(); name = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return (list || []).some(function (x) {
+    x = String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!x) return false;
+    if (x === email || x === name) return true;
+    return x.indexOf(' ') === -1 && x.indexOf('@') === -1 && name.split(' ')[0] === x;
+  });
+}
+var ADMINS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'];
+function roleOf(r) {
+  var v = STATE.viewAs;
+  if (!v) return r === 'flags' ? !!DATA.isLeader : r === 'management' ? !!DATA.isManagement : r === 'settings' ? !!DATA.settings : false;
+  if (r === 'settings') return false;
+  var st = DATA.settings || {};
+  if (ADMINS.indexOf(v.email) !== -1) return true;
+  return onList(r === 'flags' ? st.flags : st.management, v.email, v.name);
+}
+function applyRoles() {
+  $('billingTab').hidden = !roleOf('management');
+  $('settingsTab').hidden = !roleOf('settings');
+  $('flagsTab').hidden = !roleOf('flags');
+  if (($('billingTab').hidden && STATE.tab === 'billing') || ($('settingsTab').hidden && STATE.tab === 'settings') || ($('flagsTab').hidden && STATE.tab === 'flags')) showTab('overview');
+  var bar = $('viewAsBar'), v = STATE.viewAs;
+  bar.hidden = !v;
+  if (v) $('viewAsTxt').textContent = 'Viewing as ' + v.name + '. This is what they see. Buttons are switched off so nothing is ticked in their name.';
+}
+function setupViewAs() {
+  var sel = $('viewAs');
+  sel.hidden = !DATA.canViewAs;
+  if (!DATA.canViewAs || sel.options.length > 1) return;
+  (DATA.staff || []).forEach(function (p) { var o = document.createElement('option'); o.value = p.email; o.textContent = p.name; sel.appendChild(o); });
+}
+$('viewAs').addEventListener('change', function () {
+  var e = this.value, p = (DATA.staff || []).filter(function (x) { return x.email === e; })[0];
+  STATE.viewAs = p ? { email: p.email, name: p.name } : null;
+  clearAll();
+  if (p && kindJobs().some(function (j) { return j.manager === p.name; })) { $('fManager').value = p.name; }
+  applyRoles(); render();
+});
+$('viewAsExit').addEventListener('click', function () { $('viewAs').value = ''; STATE.viewAs = null; clearAll(); applyRoles(); render(); });
+var DEPTS = ['Insurance', 'Construction', 'Other'];
+function fillSettings() {
+  var st = DATA.settings, put = function (id, a) { $(id).value = (a || []).join('\n'); };
+  put('sAccess', st.access); put('sFlags', st.flags); put('sMgmt', st.management); put('sViewAs', st.viewAs);
+  var names = uniq(DATA.jobs.filter(function (j) { return j.open || (st.depts || {})[j.manager]; }).map(function (j) { return j.manager; }));
+  $('sDepts').innerHTML = names.map(function (n) {
+    var j = DATA.jobs.filter(function (x) { return x.manager === n; })[0];
+    var cur = (st.depts || {})[n] || j.team0 || 'Other';
+    var opts = uniq(DEPTS.concat([cur]));
+    return '<label><span>' + esc(n) + '</span><select data-dept="' + esc(n) + '" data-orig="' + esc(j.team0 || 'Other') + '">' + opts.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
+  }).join('');
+  $('sSaved').textContent = st.savedAt ? 'Last saved ' + new Date(st.savedAt).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' by ' + (st.savedBy || '') : 'Not saved yet: showing the starting settings.';
+}
+$('sSave').addEventListener('click', function () {
+  var b = this, lines = function (id) { return $(id).value.split(/\n|,/).map(function (x) { return x.trim(); }).filter(Boolean); };
+  var depts = {};
+  $('sDepts').querySelectorAll('[data-dept]').forEach(function (s) { if (s.value !== s.getAttribute('data-orig')) depts[s.getAttribute('data-dept')] = s.value; });
+  b.disabled = true; b.textContent = 'Saving…';
+  google.script.run
+    .withSuccessHandler(function (r) { b.disabled = false; b.textContent = 'Save settings'; DATA.settings = r.settings; applyDepts(); fillSettings(); setupFilters(); render(); toast('Settings saved.'); })
+    .withFailureHandler(function (e) { b.disabled = false; b.textContent = 'Save settings'; toast('That didn\'t save: ' + e.message, true); })
+    .saveSettings({ access: lines('sAccess'), flags: lines('sFlags'), management: lines('sMgmt'), viewAs: lines('sViewAs'), depts: depts });
+});
+
 /* ---------- data in / refresh ---------- */
 function setData(d) {
   DATA = d; JOB_IDS = null;
   DATA.marks = DATA.marks || {};
+  applyDepts();
   $('from').textContent = fmtDate(DATA.historyFrom) || '–';
   document.querySelectorAll('.fromTxt').forEach(function (el) { el.textContent = monthLong(DATA.historyFrom) || 'April 2026'; });
   $('updated').textContent = DATA.refreshedAt ? new Date(DATA.refreshedAt).toLocaleString('en-AU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not yet';
-  $('billingTab').hidden = !DATA.canSeeBilling;
+  $('billOld').hidden = !DATA.canSeeBilling;
   if (DATA.canSeeBilling) renderAccess();
-  if (!DATA.canSeeBilling && STATE.tab === 'billing') showTab('overview');
+  setupViewAs();
+  applyRoles();
+  if (DATA.settings) fillSettings();
   var n = $('notice');
   if (DATA.lastError) { n.hidden = false; n.textContent = 'The last refresh had a problem, so you may be seeing older figures: ' + DATA.lastError; }
   else if (!DATA.jobs.length) { n.hidden = false; n.textContent = 'No data yet. The first refresh runs within 15 minutes of setup.'; }
