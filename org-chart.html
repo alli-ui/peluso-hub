@@ -3,16 +3,369 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Org chart · Peluso Group Hub</title>
+<title>Peluso Group team · Peluso Group Hub</title>
 <link rel="icon" href="assets/p-black.png">
 <link rel="stylesheet" href="hub.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<style>
+.views{display:inline-flex;padding:4px;border-radius:12px;background:var(--chip);border:1px solid var(--border);gap:2px}
+.views button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+.views button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.mock{font-size:12px;font-weight:600;color:var(--tint-ink);background:var(--tint);padding:4px 10px;border-radius:999px}
+.who-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0 4px;border-top:1px solid var(--border)}
+.who-row .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.chip{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:var(--chip);border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--page);border-color:var(--text)}
+.answer{display:none;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;background:var(--tint);color:var(--tint-ink);font-size:14px}
+.answer.on{display:flex}
+.person{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);min-width:220px}
+.person.flat{box-shadow:none;border:1px solid var(--border);background:var(--page);min-width:0;padding:9px 12px;transition:box-shadow .15s,border-color .15s}
+.person.hit{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,52,47,.18)}
+.av{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.person.flat .av{width:32px;height:32px;font-size:11.5px}
+.person b{display:block;font-size:15px;color:var(--text)}
+.person.flat b{font-size:14px}
+.person small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.person.big{padding:18px 26px 18px 18px;width:340px;box-sizing:border-box;gap:16px;border:1px solid var(--border)}
+.person.big .av{width:58px;height:58px;font-size:18px}
+.person.big b{font-size:19px}
+.person.big small{font-size:13.5px}
+button.person{all:unset;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 22px 18px 18px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);width:340px;box-sizing:border-box;border:1px solid var(--border)}
+button.person .av{width:58px;height:58px;font-size:18px}
+button.person b{display:block;font-size:19px;color:var(--text)}
+button.person small{display:block;font-size:13.5px;color:var(--muted)}
+button.person:hover{border-color:var(--text)}
+button.person .more{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);padding-left:14px}
+.person.asst{align-self:center}
+.leader{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 22px 20px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--border);width:340px;box-sizing:border-box}
+.leader .eb{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.leader .lrow{display:flex;align-items:center;gap:16px}
+.leader .av{width:58px;height:58px;font-size:18px}
+.leader b{display:block;font-size:20px;color:var(--text);letter-spacing:-.01em}
+.leader small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.asst-btn{all:unset;cursor:pointer;position:absolute;right:14px;bottom:-14px;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:11.5px;font-weight:600;color:var(--muted)}
+.asst-btn:hover,.asst-btn.on{color:var(--text);border-color:var(--text)}
+.asst-btn .mini{width:20px;height:20px;border-radius:50%;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.treewrap{overflow-x:auto;padding:6px 4px 20px}
+.tree{width:max-content;margin:0 auto!important}
+.tree,.tree ul{display:flex;justify-content:center;margin:0;padding:0}
+body.wide main.wrap{max-width:none;padding-left:32px;padding-right:32px}
+.gpeople.two .person{min-width:170px}
+.tree ul{padding-top:26px;position:relative}
+.tree li{list-style:none;position:relative;padding:26px 10px 0;display:flex;flex-direction:column;align-items:center}
+.tree>li{padding-top:0}
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:26px;border-top:2px solid var(--border)}
+.tree li::after{right:auto;left:50%;border-left:2px solid var(--border)}
+.tree li:only-child::before,.tree li:only-child::after{display:none}
+.tree li:only-child{padding-top:0}
+.tree li:first-child::before,.tree li:last-child::after{border:0}
+.tree li:last-child::before{border-right:2px solid var(--border);border-radius:0 8px 0 0}
+.tree li:first-child::after{border-radius:8px 0 0 0}
+.tree ul ul::before,.tree>li>ul::before{content:"";position:absolute;top:0;left:50%;height:26px;border-left:2px solid var(--border)}
+.tree li.hit>.dhead{box-shadow:0 0 0 3px var(--red)}
+.withside{position:relative}
+.sidebox{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex;align-items:center}
+.sidebox i{display:block;width:26px;border-top:2px dashed var(--border)}
+.sidebox .person{min-width:0;white-space:nowrap}
+.dhead{display:flex;flex-direction:column;align-items:stretch;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden;min-width:250px;border-top:5px solid var(--dc)}
+.dhead .dname{padding:12px 16px 0;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);text-align:left}
+.dhead .person{box-shadow:none;min-width:0}
+.gbox{border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:12px;min-width:220px;text-align:left}
+.gbox h3{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gpeople{display:flex;flex-direction:column;gap:6px}
+.gpeople.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair{display:flex;align-items:center}
+.pair .link{display:block;width:22px;border-top:2px solid var(--border)}
+.tree .person{text-align:left}
+button.person{font:inherit;text-align:left;cursor:pointer;width:auto}
+button.person:hover{border-color:var(--text)}
+.leader[data-person],.dept .lead[data-person]{cursor:pointer}
+.dept .lead[data-person]:hover{box-shadow:0 0 0 1px var(--text)}
+.treewrap{height:72vh;min-height:520px;overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--page);background-image:radial-gradient(var(--border) 1px,transparent 1px);background-size:22px 22px;padding:30px 40px;cursor:grab}
+.treewrap.grab{cursor:grabbing;user-select:none}
+.zoombar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.zoombar>span:first-child{margin-right:auto}
+.zoombar button{all:unset;cursor:pointer;min-width:34px;height:34px;padding:0 10px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600}
+.zoombar button:hover{border-color:var(--text)}
+#zv{min-width:44px;text-align:center;font-weight:600;color:var(--text)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--surface);box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:51;padding:32px 28px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.drawer .av{width:72px;height:72px;font-size:22px}
+.drawer h2{margin:0;font-size:24px;color:var(--text)}
+.d-close{all:unset;cursor:pointer;position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.d-close:hover{background:var(--chip);color:var(--text)}
+.d-roles{display:flex;flex-direction:column;gap:8px}
+.d-roles div{padding:10px 12px;border-radius:10px;background:var(--page);border:1px solid var(--border)}
+.d-roles b{display:block;font-size:14px;color:var(--text)}
+.d-roles span{display:block;font-size:12.5px;color:var(--muted)}
+.drawer dl{margin:6px 0 0;display:grid;gap:4px}
+.drawer dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.drawer dd{margin:0;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.drawer dd a{color:var(--text);font-weight:600}
+.drawer .copy{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--border)}
+.soon-t{font-size:13px;font-weight:600;color:var(--tint-ink);background:var(--tint);padding:3px 10px;border-radius:999px}
+.trow{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+.trow .aside{justify-self:start}
+@media (max-width:760px){.trow{grid-template-columns:1fr}.trow>span{display:none}.trow .aside{justify-self:center}}
+.line{width:2px;height:22px;background:var(--border);margin:0 auto}
+.row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.bar{height:2px;background:var(--border);margin:0 12.5%}
+.stem{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stem i{display:block;width:2px;height:18px;background:var(--border);margin:0 auto}
+.depts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.depts{grid-template-columns:1fr 1fr}.bar,.stem{display:none}}
+@media (max-width:640px){.depts{grid-template-columns:1fr}}
+.dept{border-radius:14px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s}
+.dept.hit{box-shadow:0 0 0 3px var(--red),var(--shadow)}
+.dept .top{padding:18px 18px 14px;border-top:5px solid var(--dc);display:flex;flex-direction:column;gap:10px}
+.dept h2{margin:0;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1.5px solid var(--text);color:var(--text)}
+.tag.mm{background:var(--text);color:var(--page)}
+.dept p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.dept .lead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--page)}
+.dept .lead b{display:block;font-size:14px;color:var(--text)}
+.dept .lead small{display:block;font-size:12px;color:var(--muted)}
+.dept button.open{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text)}
+.dept button.open:hover{background:var(--chip)}
+.dept button.open svg{transition:transform .2s}
+.dept[data-open="true"] button.open svg{transform:rotate(180deg)}
+.team{display:none;padding:2px 18px 18px;flex-direction:column;border-top:1px solid var(--border)}
+.dept[data-open="true"] .team{display:flex}
+.full .dept button.open{display:none}
+.grp h3{margin:14px 0 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.grp .people{display:flex;flex-direction:column;gap:6px}
+.soon{padding:40px;border-radius:14px;border:1px dashed var(--border);text-align:center;color:var(--muted)}
+.soon b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+[hidden]{display:none!important}
+</style>
 </head>
 <body data-page="org">
-<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>Org chart</h1><div class="redline"></div><p>Who does what across Peluso Group, Master Menders and Peluso Build.</p></div></section>
+<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>Peluso Group team</h1><div class="redline"></div><p>Who leads each department, who's in it, and who to go to.</p></div></section>
+
 <main class="wrap">
-<div class="panel" style="align-items:flex-start"><h3>Coming soon</h3><p style="margin:0;color:var(--muted)">The org chart goes here. Send Alli the latest version and it will be added.</p></div>
+<div class="panel" style="gap:20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <span style="width:150px"></span>
+    <div class="views" role="tablist">
+      <button role="tab" data-view="glance" aria-selected="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Teams at a Glance</button>
+      <button role="tab" data-view="full" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/></svg>Org Chart</button>
+      <button role="tab" data-view="flow" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg>How a Job Moves</button>
+    </div>
+    <span style="width:150px"></span>
+  </div>
+
+  <div id="whoRow" class="who-row">
+    <span class="lbl">Who handles:</span>
+    <button class="chip" data-q="enquiries">New enquiries</button>
+    <button class="chip" data-q="variations">Variations</button>
+    <button class="chip" data-q="makesafe">Make safe</button>
+    <button class="chip" data-q="waterproofing">Waterproofing</button>
+    <button class="chip" data-q="accounts">Accounts / Invoicing</button>
+  </div>
+  <div class="answer" id="answer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg><span id="answerTxt"></span></div>
+
+  <div id="chart"></div>
+  <div id="flow" class="soon" hidden><b>How a job moves</b>Coming soon: how a job travels from enquiry to completed, across every department.</div>
+</div>
 </main>
+<div id="scrim" class="scrim" hidden></div>
+<aside id="drawer" class="drawer" hidden aria-label="Person details">
+  <button class="d-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <span class="av d-av"></span>
+  <h2 class="d-name"></h2>
+  <div class="d-roles"></div>
+  <dl>
+    <dt>Work email</dt><dd class="d-email"></dd>
+    <dt>Phone</dt><dd class="d-phone"></dd>
+  </dl>
+</aside>
+
+<script>
+var TOP = { i: 'SP', n: 'Steven Peluso', t: 'Peluso Group', c: '#000', eb: 'Managing Director' };
+var TOP_ASSIST = { i: 'SH', n: 'Samantha H', t: 'Executive Assistant', c: '#C2185B' };
+var OPS = { i: 'DP', n: 'Dante Peluso', t: 'Operations Manager', c: '#8E1B1F', eb: 'Operations' };
+var OPS_ASSIST = { i: 'AB', n: 'Allison B', t: 'Operations Assistant', c: '#2E3A8C' };
+var DEPTS = [
+  { id: 'insurance', name: 'Insurance', dc: '#000', tags: [['Master Menders', 'mm']],
+    about: 'Runs each claim from allocation to approved scope. Approved repairs go to Construction.',
+    lead: { i: 'SM', n: 'Steve M', t: 'Building & Insurance Manager', c: '#8E1B1F' },
+    groups: [
+      ['Insurance team leader', [['JR', 'Joanne R', 'Insurance Team Leader', '#2E3A8C']]],
+      ['Insurance assistant', [['LP', 'Lakisha P', 'Insurance Assistant', '#2E3A8C']]],
+      ['Claims officers', [['AD', 'Ace D', 'Claims Officer', '#7B3FD1', 'makesafe'], ['KA', 'Kazi A', 'Claims Officer', '#7B3FD1', 'makesafe'], ['MN', 'Maria N', 'Claims Officer', '#7B3FD1', 'makesafe'], ['BP', 'Belinda P', 'Claims Officer', '#7B3FD1', 'makesafe']]],
+      ['Building assessors', [['WH', 'Wendy H', 'Building Assessor', '#C2410C']]],
+      ['Data analyst', [['RH', 'Ritah H', 'Offshore Data Analyst', '#3F3F46']]]
+    ] },
+  { id: 'precon', name: 'Preconstruction', dc: '#15803D', tags: [['Peluso Build', ''], ['Master Menders', 'mm']],
+    about: 'Prices the job, signs the contract and gets it ready to build. Insurance or private.',
+    lead: { i: 'SH', n: 'Samantha H', t: 'Project Coordinator', c: '#C2185B' },
+    groups: [
+      ['Estimating', [['MH', 'Michael H', 'Estimating', '#15803D'], ['LD', 'Lorenze D', 'Estimating', '#15803D']]],
+      ['Project assistants', [['KB', 'Kaizleigh B', 'Selections', '#3F3F46'], ['MR', 'Marie R', 'Architecture / Permits / Variations', '#3F3F46', 'variations']]]
+    ] },
+  { id: 'construction', name: 'Construction', dc: '#8E1B1F', tags: [['Peluso Build', ''], ['Master Menders', 'mm']],
+    about: 'Builds private jobs and insurance repairs.',
+    lead: { i: 'VM', n: 'Vince M', t: 'Construction Manager', c: '#8E1B1F' },
+    groups: [
+      ['Project manager', [['HI', 'Harry I', 'Project Manager', '#2E3A8C']]],
+      ['Supervisors', [['BT', 'Ben T', 'Supervisor', '#7B3FD1'], ['MK', 'Mitch K', 'Supervisor', '#7B3FD1'], ['IP', 'Ivan P', 'Supervisor', '#7B3FD1'], ['MD', 'Marlene D', 'Supervisor', '#7B3FD1']]],
+      ['Senior foremen', [['PP', 'Peter P', 'Senior Foreman / Carpenter / Technical', '#0F766E'], ['SJ', 'Sandon J', 'Senior Foreman / Carpenter / Technical', '#0F766E']]],
+      ['On the tools', [['LL', 'Lee L', 'Head Waterproofer', '#0E7490', 'waterproofing'], ['JH', 'John H', 'Waterproofer / Skilled Technician', '#0E7490', 'waterproofing'], ['RY', 'Rod Y', 'Carpenter', '#0E7490'], ['MN', 'Mateo N', 'Skilled Technician / Multi-trade', '#0E7490']]],
+      ['Apprentice', [['NH', 'Nat H', 'Extra hands on site', '#fff']]]
+    ] },
+  { id: 'finance', name: 'Finance', dc: '#1D4ED8', tags: [['Entire Peluso Group', '']],
+    about: 'Invoicing, supplier bills, payments and closing jobs.',
+    lead: { i: 'AR', n: 'Alex R', t: 'Finance Manager', c: '#1D4ED8' },
+    groups: [
+      ['Accounts', [['CS', 'Coco S', 'Accounts', '#1D4ED8', 'accounts'], ['SS', 'Summer S', 'Accounts', '#1D4ED8', 'accounts'], ['RD', 'Rovelyn D', 'Accounts', '#1D4ED8', 'accounts']]]
+    ] }
+];
+// Who handles: [department, answer, highlight the lead?]
+var ANSWERS = {
+  enquiries: ['precon', 'New enquiries go to Preconstruction, starting with the Project Coordinator.', true],
+  variations: ['precon', 'Variations: give the Project Assistant a task in the chat, with as much detail as possible and a due date.'],
+  makesafe: ['insurance', 'Make safes are run by the claims officers in Insurance.'],
+  waterproofing: ['construction', 'Waterproofing is done by the waterproofers in Construction.'],
+  accounts: ['finance', 'Invoices and supplier bills go to Accounts in Finance.']
+};
+// Work emails we know. Anyone not listed shows "Coming soon".
+var EMAILS = {
+  'Dante Peluso': 'dante@pelusogroup.com.au', 'Allison B': 'alli@pelusogroup.com.au', 'Samantha H': 'samantha@pelusogroup.com.au',
+  'Steve M': 'smicallef@mastermenders.com', 'Joanne R': 'joanne@mastermenders.com', 'Lakisha P': 'lakisha@mastermenders.com',
+  'Marie R': 'marie@pelusogroup.com.au', 'Vince M': 'vince@mastermenders.com', 'Harry I': 'harry@mastermenders.com',
+  'Ben T': 'ben@mastermenders.com', 'Mitch K': 'mitch@mastermenders.com', 'Ivan P': 'ivan@mastermenders.com', 'Marlene D': 'marlene@mastermenders.com',
+  'Peter P': 'petepalmer@mastermenders.com', 'Sandon J': 'sandon@mastermenders.com',
+  'Alex R': 'alex@pelusogroup.com.au', 'Coco S': 'coco@mastermenders.com', 'Summer S': 'summer@mastermenders.com'
+};
+function lookup(name) {
+  var all = [[TOP, 'Peluso Group'], [TOP_ASSIST, 'Peluso Group'], [OPS, 'Operations'], [OPS_ASSIST, 'Operations']];
+  DEPTS.forEach(function (d) { all.push([d.lead, d.name]); d.groups.forEach(function (g) { g[1].forEach(function (x) { all.push([P(x), d.name]); }); }); });
+  var hits = all.filter(function (x) { return x[0].n === name; });
+  return hits.length ? { p: hits[0][0], roles: hits.map(function (x) { return [x[0].t, x[1]]; }) } : null;
+}
+function showPerson(name) {
+  var r = lookup(name); if (!r) return;
+  var e = EMAILS[name], d = document.getElementById('drawer');
+  d.querySelector('.d-av').outerHTML = av(r.p).replace('class="av"', 'class="av d-av"');
+  d.querySelector('.d-name').textContent = r.p.n === 'Steven Peluso' || r.p.n === 'Dante Peluso' ? r.p.n : r.p.n;
+  d.querySelector('.d-roles').innerHTML = r.roles.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>'; }).join('');
+  d.querySelector('.d-email').innerHTML = e ? '<a href="mailto:' + e + '">' + e + '</a><button type="button" class="copy" data-copy="' + e + '">Copy</button>' : '<span class="soon-t">Coming soon</span>';
+  d.querySelector('.d-phone').innerHTML = '<span class="soon-t">Coming soon</span>';
+  d.hidden = false; document.getElementById('scrim').hidden = false;
+  d.querySelector('.d-close').focus();
+}
+function hidePerson() { document.getElementById('drawer').hidden = true; document.getElementById('scrim').hidden = true; }
+var S = { view: 'glance', q: null, open: {}, showAssist: {}, zoom: 1 };
+
+function esc(s) { return String(s).replace(/&/g, '&amp;'); }
+function av(p) { var light = p.c === '#fff'; return '<span class="av" style="background:' + p.c + (light ? ';color:#000;border:1.5px solid #000' : '') + '">' + p.i + '</span>'; }
+function card(p, flat) { return '<button type="button" class="person' + (flat ? ' flat' : '') + (S.q && p.q === S.q ? ' hit' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
+function big(p, key, asst) {
+  var on = !!S.showAssist[key];
+  return '<div class="leader" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
+    '<button class="asst-btn' + (on ? ' on' : '') + '" type="button" data-assist="' + key + '" aria-pressed="' + on + '" title="' + (on ? 'Hide' : 'Show') + ' assistant">' +
+    '<span class="mini" style="background:' + asst.c + '">' + asst.i + '</span><span>' + (on ? 'Hide' : 'Assistant') + '</span></button></div>';
+}
+function leaderStatic(p) { return '<div class="leader" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div></div>'; }
+
+function count(d) { return d.groups.reduce(function (n, g) { return n + g[1].length; }, 1); }
+/* ---------- full org chart (tree) ---------- */
+function P(a) { return { i: a[0], n: a[1], t: a[2], c: a[3], q: a[4] }; }
+function grp(d, title) { var g = d.groups.filter(function (x) { return x[0] === title; })[0]; return { g: title, people: g[1].map(P) }; }
+function TREE() {
+  var ins = DEPTS[0], pre = DEPTS[1], con = DEPTS[2], fin = DEPTS[3];
+  var jr = grp(ins, 'Insurance team leader').people[0], lp = grp(ins, 'Insurance assistant').people[0];
+  return { lead: TOP, side: TOP_ASSIST, kids: [{ lead: OPS, side: OPS_ASSIST, kids: [
+    { dept: ins, kids: [ { p: jr, kids: [grp(ins, 'Claims officers'), grp(ins, 'Data analyst')] }, { p: lp }, grp(ins, 'Building assessors') ] },
+    { dept: pre, kids: [grp(pre, 'Estimating'), grp(pre, 'Project assistants')] },
+    { dept: con, kids: [ { pair: [{ p: grp(con, 'Project manager').people[0] }, grp(con, 'Supervisors')],
+        kids: [ Object.assign(grp(con, 'Senior foremen'), { kids: [grp(con, 'On the tools'), grp(con, 'Apprentice')] }) ] } ] },
+    { dept: fin, kids: [grp(fin, 'Accounts')] }
+  ] }] };
+}
+function nodeHtml(n) {
+  if (n.lead) return '<div class="withside">' + leaderStatic(n.lead) + (n.side ? '<div class="sidebox"><i></i>' + card(n.side) + '</div>' : '') + '</div>';
+  if (n.dept) { var hit = S.q && ANSWERS[S.q][0] === n.dept.id && ANSWERS[S.q][2];
+    return '<div class="dhead" style="--dc:' + n.dept.dc + '"><span class="dname">' + n.dept.name + '</span>' + card(Object.assign({}, n.dept.lead, { q: hit ? S.q : null })) + '</div>'; }
+  if (n.pair) return '<div class="pair">' + n.pair.map(nodeHtml).join('<i class="link"></i>') + '</div>';
+  if (n.p) return card(n.p);
+  var wide = n.people.length > 2;
+  return '<div class="gbox"><h3>' + n.g + '</h3><div class="gpeople' + (wide ? ' two' : '') + '">' + n.people.map(function (x) { return card(x, true); }).join('') + '</div></div>';
+}
+function treeHtml(n) {
+  var hit = n.dept && S.q && ANSWERS[S.q][0] === n.dept.id;
+  return '<li' + (hit ? ' class="hit"' : '') + '>' + nodeHtml(n) + (n.kids && n.kids.length ? '<ul>' + n.kids.map(treeHtml).join('') + '</ul>' : '') + '</li>';
+}
+function wire() {
+  document.querySelectorAll('[data-person]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { if (ev.target.closest('[data-assist]') || document.body.dataset.dragged === '1') return; ev.stopPropagation(); showPerson(el.getAttribute('data-person')); });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function (b) { b.addEventListener('click', function () {
+    var z = b.getAttribute('data-zoom'), tw = document.getElementById('tw');
+    if (z === 'fit') { var tree = tw.querySelector('.tree'); S.zoom = Math.min(1, Math.max(.4, (tw.clientWidth - 20) / (tree.scrollWidth))); }
+    else S.zoom = Math.min(1.4, Math.max(.4, Math.round((S.zoom + (+z) * .1) * 10) / 10));
+    render();
+  }); });
+}
+function pan(el) {
+  var down = false, sx, sy, sl, st, moved;
+  el.addEventListener('mousedown', function (e) { if (e.button) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; sl = el.scrollLeft; st = el.scrollTop; el.classList.add('grab'); });
+  window.addEventListener('mousemove', function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; el.scrollLeft = sl - dx; el.scrollTop = st - dy; });
+  window.addEventListener('mouseup', function () { if (!down) return; down = false; el.classList.remove('grab'); document.body.dataset.dragged = moved ? '1' : ''; setTimeout(function () { document.body.dataset.dragged = ''; }, 0); });
+}
+function render() {
+  var full = S.view === 'full';
+  document.getElementById('flow').hidden = S.view !== 'flow';
+  document.getElementById('chart').hidden = S.view === 'flow';
+  document.getElementById('whoRow').hidden = S.view === 'flow';
+  document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === S.view); });
+  document.querySelectorAll('[data-q]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-q') === S.q); });
+  var ans = S.q && S.view !== 'flow' ? ANSWERS[S.q] : null;
+  document.getElementById('answer').classList.toggle('on', !!ans);
+  document.getElementById('answerTxt').textContent = ans ? ans[1] : '';
+  if (S.view === 'flow') return;
+
+  document.body.classList.toggle('wide', full);
+  if (full) {
+    document.getElementById('chart').innerHTML = '<div class="zoombar"><span>Drag to move around</span><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><span id="zv">' + Math.round(S.zoom * 100) + '%</span><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="fit">Fit</button></div>' +
+      '<div class="treewrap" id="tw"><ul class="tree" style="zoom:' + S.zoom + '">' + treeHtml(TREE()) + '</ul></div>';
+    wire(); pan(document.getElementById('tw'));
+    return;
+    return;
+  }
+  var h = '<div class="trow"><span></span>' + big(TOP, 'top', TOP_ASSIST) + '<div class="aside">' + (S.showAssist.top ? card(TOP_ASSIST) : '') + '</div></div><div class="line"></div>' +
+    '<div class="trow"><span></span>' + big(OPS, 'ops', OPS_ASSIST) + '<div class="aside">' + (S.showAssist.ops ? card(OPS_ASSIST) : '') + '</div></div><div class="line"></div><div class="bar"></div>' +
+    '<div class="stem"><i></i><i></i><i></i><i></i></div><div class="depts' + (full ? ' full' : '') + '">';
+  DEPTS.forEach(function (d) {
+    var hit = ans && ans[0] === d.id;
+    var open = full || S.open[d.id] || (hit && !ans[2]);
+    var leadHit = hit && ans[2];
+    h += '<section class="dept' + (hit ? ' hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
+      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p><div class="lead" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div></div>' +
+      '<button class="open" type="button"><span>See the team · ' + count(d) + ' people</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="team">' +
+      d.groups.map(function (g) { return '<div class="grp"><h3>' + g[0] + '</h3><div class="people">' + g[1].map(function (p) { return card({ i: p[0], n: p[1], t: p[2], c: p[3], q: p[4] }, true); }).join('') + '</div></div>'; }).join('') +
+      '</div></section>';
+  });
+  document.getElementById('chart').innerHTML = h + '</div>';
+  wire();
+  document.querySelectorAll('[data-assist]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-assist'); S.showAssist[k] = !S.showAssist[k]; render(); }); });
+  document.querySelectorAll('.dept button.open').forEach(function (b) {
+    b.addEventListener('click', function () { var sec = b.closest('.dept'), id = sec.getAttribute('data-id'); S.open[id] = sec.getAttribute('data-open') !== 'true'; if (!S.open[id] && S.q && ANSWERS[S.q][0] === id) S.q = null; render(); });
+  });
+}
+document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); render(); }); });
+document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { var q = b.getAttribute('data-q'); S.q = S.q === q ? null : q; render(); }); });
+document.getElementById('scrim').addEventListener('click', hidePerson);
+document.querySelector('.d-close').addEventListener('click', hidePerson);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePerson(); });
+document.getElementById('drawer').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]'); if (!b) return;
+  var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, done); else done();
+});
+render();
+</script>
 </body>
 </html>
