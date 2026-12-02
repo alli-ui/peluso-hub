@@ -9,22 +9,59 @@
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
 <style>
-.g-layout{display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:start}
-@media (max-width:960px){.g-layout{grid-template-columns:1fr}.g-toc{position:static!important}}
-.g-toc{position:sticky;top:20px;padding:20px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
-.g-toc b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.g-toc a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;color:var(--body)}
-.g-toc a:hover{background:var(--chip);color:var(--text)}
-.g-toc a span{width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--tint-ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
-.g-main{display:flex;flex-direction:column;gap:32px;min-width:0}
-.g-sec{padding:30px 32px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:20px;scroll-margin-top:20px}
-@media (max-width:700px){.g-sec{padding:22px 20px}}
+.g-main{display:flex;flex-direction:column;gap:28px;min-width:0}
+.g-sec{padding:30px 32px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px;scroll-margin-top:20px}
+@media (max-width:700px){.g-sec{padding:22px 18px}}
 .g-sec>header{display:flex;gap:16px;align-items:flex-start}
 .g-num{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 .g-sec h2{margin:0;font-size:24px;font-weight:700;color:var(--text);letter-spacing:-.01em}
 .g-sec header p{margin:4px 0 0;font-size:15px;color:var(--muted);line-height:1.5}
-.g-sec h3{margin:6px 0 0;font-size:17px;font-weight:700;color:var(--text)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.g-sec h3{margin:4px 0 0;font-size:17px;font-weight:700;color:var(--text)}
+
+.picker{padding:26px 30px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:16px}
+.picker h2{margin:0;font-size:20px;color:var(--text)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.choice{display:flex;gap:14px;align-items:center;text-align:left;padding:18px;border-radius:12px;border:2px solid var(--border);background:var(--page);cursor:pointer;font:inherit;color:inherit;transition:border-color .15s}
+.choice:hover{border-color:var(--muted)}
+.choice[aria-pressed="true"]{border-color:var(--text);background:var(--surface)}
+.choice .ic{width:44px;height:44px;border-radius:10px;background:var(--tint);color:var(--tint-ink);display:flex;align-items:center;justify-content:center;flex:none}
+.choice[aria-pressed="true"] .ic{background:var(--text);color:var(--page)}
+.choice b{display:block;font-size:16px;color:var(--text)}
+.choice small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.sub-pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--text)}
+.seg{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:10px;background:var(--chip);border:1px solid var(--border)}
+.seg button{border:0;background:transparent;font:600 14px Inter,sans-serif;color:var(--muted);padding:8px 16px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+.rule{display:flex;gap:16px;align-items:flex-start;padding:22px 26px;border-radius:14px;background:#000;color:#fff}
+.rule .ic{width:40px;height:40px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex:none}
+.rule b{display:block;font-size:17px}
+.rule span{display:block;font-size:15px;color:#CACAC6;margin-top:4px;line-height:1.5}
+
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.flow>li{display:grid;grid-template-columns:40px 1fr;gap:14px;position:relative}
+.flow>li:not(:last-child)::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--border)}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;position:relative;z-index:1}
+.step{padding:4px 0 22px}
+.step .st{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step .name{font-size:16px;font-weight:700;color:var(--text);padding:5px 12px;border-radius:8px;border:1px solid var(--border);background:var(--page)}
+.who{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.step p{margin:6px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.step p b{color:var(--text)}
+.flow>li.you .dot{background:var(--red);border-color:var(--red);color:#fff}
+.flow>li.you .name{background:var(--text);color:var(--page);border-color:var(--text)}
+.flow>li.you .who{background:var(--tint);color:var(--tint-ink)}
+.flow>li.you .who::before{content:"You · "}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.side>div{padding:16px;border-radius:12px;border:1px dashed var(--border);display:flex;flex-direction:column;gap:6px}
+.side b{font-size:15px;color:var(--text)}
+.side span{font-size:13px;color:var(--muted);line-height:1.45}
+.pending{font-size:12px;font-weight:600;color:var(--tint-ink);background:var(--tint);padding:3px 9px;border-radius:999px;align-self:flex-start;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
 .card{padding:18px;border-radius:12px;border:1px solid var(--border);background:var(--page);display:flex;flex-direction:column;gap:6px}
 .card .code{font:700 26px/1 Inter,sans-serif;color:var(--text);letter-spacing:-.01em}
 .card .code em{font-style:normal;color:var(--red)}
@@ -35,173 +72,264 @@
 .steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--page);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
 .steps b{display:block;font-size:15px;color:var(--text)}
 .steps span{display:block;font-size:14px;color:var(--muted);line-height:1.5;margin-top:3px}
-.steps span.ex{display:inline;margin:0;color:var(--text)}
-.note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--tint);color:var(--tint-ink);font-size:14px;line-height:1.5}
+.ex{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:2px 7px;border-radius:6px;color:var(--text)}
+.steps span.ex,.two span.ex{display:inline;margin:0}
+.note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;background:var(--chip);color:var(--body);font-size:14px;line-height:1.5}
 .note svg{flex:none;margin-top:2px}
-.note.plain{background:var(--chip);color:var(--body)}
-.who{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:760px){.who{grid-template-columns:1fr}}
-.who>div{padding:20px;border-radius:12px;border:2px solid var(--border);display:flex;flex-direction:column;gap:10px}
-.who>div.you{border-color:var(--text)}
-.who>div.acc{border-style:dashed}
-.who h3{margin:0;display:flex;align-items:center;gap:8px}
-.st{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;background:var(--page)}
-.st b{font-size:14px;color:var(--text)}
-.st span{font-size:13px;color:var(--muted);line-height:1.45}
-.tagrow{display:flex;flex-wrap:wrap;gap:8px}
-.tag{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--chip);color:var(--body);border:1px solid var(--border)}
+.note.red{background:var(--tint);color:var(--tint-ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.two>div{padding:18px;border-radius:12px;border:2px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.two>div.on{border-color:var(--text)}
+.two b{font-size:16px;color:var(--text)}
+.two>div>span{font-size:14px;color:var(--muted);line-height:1.5}
+
+.dict{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.dict>div{padding:16px 18px;border-radius:12px;border:1px solid var(--border);background:var(--page);display:flex;flex-direction:column;gap:6px}
+.dict .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dict b{font-size:15px;color:var(--text)}
+.dict>div>span{font-size:14px;color:var(--muted);line-height:1.45}
+.lock{font-size:12px;font-weight:600;color:var(--tint-ink);background:var(--tint);padding:3px 9px;border-radius:999px;white-space:nowrap}
+
+.copybox{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px;border-radius:10px;border:1px solid var(--border);background:var(--page)}
+.copybox small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.copybox p{margin:0;font-size:14px;color:var(--text);line-height:1.55;white-space:pre-line}
+.copy{flex:none;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 13px Inter,sans-serif;cursor:pointer}
+.copy:hover{border-color:var(--text)}
+.copy.done{background:var(--text);color:var(--page)}
+.vids{display:flex;flex-direction:column;gap:12px}
+details.vwrap summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:8px;background:var(--text);color:var(--page);font-size:14px;font-weight:600}
+details.vwrap summary::-webkit-details-marker{display:none}
+details.vwrap[open] summary{margin-bottom:14px}
 .video{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000}
 .video iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
 .video-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);font-size:13px;color:var(--muted)}
 .video-foot a{font-weight:600;color:var(--tint-ink);text-decoration:none}
-.video-foot a:hover{text-decoration:underline}
-details.vwrap summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:8px;background:var(--text);color:var(--page);font-size:14px;font-weight:600}
-details.vwrap summary::-webkit-details-marker{display:none}
-details.vwrap[open] summary{margin-bottom:14px}
-.copybox{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--page)}
-.copybox small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
-.copybox p{margin:0;font-size:14px;color:var(--text);line-height:1.45}
-.copy{flex:none;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 13px Inter,sans-serif;cursor:pointer}
-.copy:hover{border-color:var(--text)}
-.copy.done{background:var(--text);color:var(--page)}
-.ex{font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:2px 7px;border-radius:6px;color:var(--text)}
 .help{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:26px 30px;border-radius:14px;background:#000;color:#fff}
 .help h2{margin:0;font-size:22px;color:#fff}
 .help p{margin:4px 0 0;color:#CACAC6;font-size:15px}
+[data-for][hidden]{display:none!important}
 </style>
 </head>
 <body data-page="insurance">
-<section class="pagehead"><div class="wrap"><a class="crumb" href="insurance.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Insurance</a><h1>WorkGuru Guide</h1><div class="redline"></div><p>How we set up and look after jobs in WorkGuru. One step at a time.</p><p class="updated" style="font-size:13px;color:#A3A39F">Last updated 2 December 2026</p></div></section>
+<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>WorkGuru Guide</h1><div class="redline"></div><p>Where a job is at, what you do next, and who does the rest.</p><p style="font-size:13px;color:#A3A39F">Last updated 2 December 2026</p></div></section>
 
 <main class="wrap">
-<div class="g-layout">
-<nav class="g-toc" aria-label="On this page">
-  <b>On this page</b>
-  <a href="#numbers"><span>1</span>Job numbers</a>
-  <a href="#new-claim"><span>2</span>Open a new claim</a>
-  <a href="#make-safe"><span>3</span>Make safe and POs</a>
-  <a href="#statuses"><span>4</span>Statuses</a>
-  <a href="#reports"><span>5</span>Report titles</a>
-  <a href="#in4mo"><span>6</span>in4mo notes</a>
-  <a href="#help"><span>?</span>Need help</a>
-</nav>
-
 <div class="g-main">
 
-<!-- 1 -->
-<section class="g-sec" id="numbers">
-  <header><div class="g-num">1</div><div><h2>Job numbers</h2><p>Every job gets a letter, then the claim's number. <b>No dash</b> after the letter.</p></div></header>
-  <div class="cards">
-    <div class="card"><div class="code"><em>A</em>1234</div><b>Assessment</b><span>The building assessment for the claim.</span></div>
-    <div class="card"><div class="code"><em>MS</em>1234</div><b>Make safe / restoration</b><span>Emergency work to make the home safe, dry and secure.</span></div>
-    <div class="card"><div class="code"><em>R</em>1234</div><b>Repairs</b><span>The actual building work.</span></div>
-    <div class="card"><div class="code"><em>J</em>1234</div><b>Private job</b><span>Not through an insurer.</span></div>
+<section class="picker" aria-label="Choose your team">
+  <h2>Which team are you in?</h2>
+  <div class="choices">
+    <button class="choice" type="button" data-team="claims" aria-pressed="true">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
+      <span><b>Claims team</b><small>Claims officers and assessors</small></span>
+    </button>
+    <button class="choice" type="button" data-team="construction" aria-pressed="false">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20M4 20V10l8-6 8 6v10"/><path d="M10 20v-6h4v6"/></svg></span>
+      <span><b>Construction team</b><small>Supervisors, foremen and Steven M</small></span>
+    </button>
   </div>
-  <div class="note plain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span><b>The number stays the same for the whole claim.</b> Only the letter changes. If the assessment is <span class="ex">A1234</span>, the repairs are <span class="ex">R1234</span>. Never reuse a number from a different claim.</span></div>
-
-  <h3>Terri Scheer claims</h3>
-  <div class="cards">
-    <div class="card"><div class="code">R1234<em>-B</em></div><b>Building</b><span>The building part of the claim.</span></div>
-    <div class="card"><div class="code">R1234<em>-C</em></div><b>Contents</b><span>The contents part of the claim.</span></div>
+  <div class="sub-pick" data-for="construction" hidden>
+    Is it an insurance job or a private job?
+    <span class="seg"><button type="button" data-kind="insurance" aria-pressed="true">Insurance job</button><button type="button" data-kind="private" aria-pressed="false">Private job</button></span>
   </div>
-
-  <h3>Variations</h3>
-  <p style="margin:0;font-size:14px;color:var(--muted)">Repairs only. Add <b>-V1</b> on the end of the repair job number. The next one is -V2, then -V3. Assessments don't have variations.</p>
-  <div class="tagrow"><span class="tag">R1234-V1</span><span class="tag">R1234-C-V1</span></div>
 </section>
 
-<!-- 2 -->
-<section class="g-sec" id="new-claim">
-  <header><div class="g-num">2</div><div><h2>Open a new claim</h2><p>Every claim lives in a <b>project group</b>. All its jobs (A, MS, R) go inside that group.</p></div></header>
-  <div class="who">
-    <div class="you"><h3>Brand new claim?</h3><span style="font-size:14px;color:var(--muted)">Make the <b>project group first</b>, then create the job inside it.</span></div>
-    <div><h3>Claim already exists?</h3><span style="font-size:14px;color:var(--muted)">Don't make a new group. <b>Add the new job to the claim's group.</b></span></div>
+<div class="rule">
+  <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+  <div><b>Every milestone: update the insurer <u>and</u> WorkGuru.</b><span>Change the status and add a note with the reason. WorkGuru is how the whole company knows where a claim is at.</span></div>
+</div>
+
+<section class="g-sec" data-for="private" hidden>
+  <header><div class="g-num">J</div><div><h2>Private jobs</h2><p>Jobs that don't go through an insurer. Job numbers start with <span class="ex">J</span>.</p></div></header>
+  <div class="note red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><b>Coming soon.</b> We're still writing the steps for private jobs. For now, ask Dante.</span></div>
+</section>
+
+<section class="g-sec" id="flow" data-for="flow">
+  <header><div class="g-num">1</div><div><h2>How a job moves</h2><p>A job goes down the line, one status at a time. <b>Red is you.</b> Grey is someone else.</p></div></header>
+  <div class="sub-pick" data-for="claims">Which job?
+    <span class="seg"><button type="button" data-job="A" aria-pressed="true">Assessment (A)</button><button type="button" data-job="MS" aria-pressed="false">Make safe (MS)</button><button type="button" data-job="R" aria-pressed="false">Repairs (R)</button></span>
+  </div>
+  <div class="legend"><span><i style="background:var(--red)"></i>You do this</span><span><i style="background:var(--border)"></i>Someone else does it</span></div>
+  <ol class="flow" id="flowList"></ol>
+  <h3>Any time the job is stuck</h3>
+  <div class="side">
+    <div><b>Awaiting Insurer</b><span>Can't go ahead until the insurer approves a quote or scope. Set it back to <b>In Progress</b> once they do.</span></div>
+    <div><b>On Hold</b><span>Always add a note saying why.</span><span class="pending">Being confirmed</span></div>
+    <div><b>Restoration Pending</b><span>Make safe done, waiting on the restoration quote or approval.</span><span class="pending">Being confirmed</span></div>
+  </div>
+</section>
+
+<section class="g-sec" id="numbers" data-for="flow">
+  <header><div class="g-num">2</div><div><h2>Job numbers</h2><p>A letter, then the claim's number. <b>No dash</b> after the letter.</p></div></header>
+  <div class="cards">
+    <div class="card"><div class="code"><em>A</em>1234</div><b>Assessment</b><span>The building assessment.</span></div>
+    <div class="card"><div class="code"><em>MS</em>1234</div><b>Make safe</b><span>Emergency work to make the home safe, dry and secure.</span></div>
+    <div class="card"><div class="code"><em>R</em>1234</div><b>Repairs</b><span>The building work.</span></div>
+  </div>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span><b>Same number for the whole claim.</b> Only the letter changes: <span class="ex">A1234</span>, <span class="ex">MS1234</span>, <span class="ex">R1234</span>. Never reuse a number from another claim.</span></div>
+  <div class="two">
+    <div><b>Terri Scheer claims</b><span><span class="ex">R1234-B</span> building and <span class="ex">R1234-C</span> contents.</span></div>
+    <div><b>Variations (repairs only)</b><span>Add <b>-V1</b>, then -V2, -V3: <span class="ex">R1234-V1</span> or <span class="ex">R1234-C-V1</span>. A new job in the same project group.</span></div>
+  </div>
+</section>
+
+<section class="g-sec" id="new-claim" data-for="claims">
+  <header><div class="g-num">3</div><div><h2>Open a job</h2><p>The claims team opens <b>every</b> insurance job: assessments, make safes <b>and the repair (R) job</b>.</p></div></header>
+  <div class="two">
+    <div class="on"><b>Brand new claim?</b><span>Make the <b>project group first</b>, then create the job inside it.</span></div>
+    <div><b>Claim already in WorkGuru?</b><span>Don't make a new group. <b>Add the job to the claim's group.</b></span></div>
   </div>
   <ol class="steps">
-    <li><div><b>Check the claim isn't already in WorkGuru</b><span>Search the claim number or the client's name. If it's there, use that claim's group and number.</span></div></li>
+    <li><div><b>Search WorkGuru for the claim first</b><span>Claim number or the client's name. If it's there, use that group and number.</span></div></li>
     <li><div><b>Make the project group (new claims only)</b><span>One group per claim.</span></div></li>
-    <li><div><b>Create the job inside the group</b><span>Use the right letter and the claim's number, e.g. <span class="ex">A1234</span>.</span></div></li>
-    <li><div><b>Fill in the insurer and the claim number</b><span>The dashboard checks these. A job without them shows up on your To do list.</span></div></li>
-    <li><div><b>Put a staff member on the job</b><span>Every job needs someone looking after it.</span></div></li>
-    <li><div><b>Assign the assessor</b><span>For assessment (A) jobs.</span></div></li>
+    <li><div><b>Create the job inside the group</b><span>Right letter, the claim's number: <span class="ex">A1234</span>, <span class="ex">MS1234</span> or <span class="ex">R1234</span>.</span></div></li>
+    <li><div><b>Fill in the insurer and the claim number</b><span>A job without them shows up on your To do list.</span></div></li>
+    <li><div><b>Put the right person on the job</b><span>A and MS jobs: the claims officer. R jobs: the supervisor running the repairs.</span></div></li>
+    <li><div><b>A jobs: assign the assessor</b><span>Same steps for Terri Scheer and Sedgwick claims.</span></div></li>
   </ol>
-  <div class="note plain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Same steps for Terri Scheer and Sedgwick claims.</span></div>
-  <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch Lakisha's video (4 min)</summary>
-    <div class="video"><iframe data-src="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/preview" title="How to open a new claim in WorkGuru" allow="autoplay; fullscreen" loading="lazy"></iframe>
-    <div class="video-foot"><span>Recorded before the job numbers and some names changed. Follow the steps above where they're different.</span><a href="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/view" target="_blank" rel="noopener">Open in Drive</a></div></div>
+  <div class="vids">
+  <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch: open a new claim (4 min)</summary>
+    <div class="video"><iframe data-src="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/preview" title="How to open a new claim in WorkGuru" allow="autoplay; fullscreen"></iframe>
+    <div class="video-foot"><span>Recorded before the job numbers changed. Follow the steps above where they're different.</span><a href="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/view" target="_blank" rel="noopener">Open in Drive</a></div></div>
   </details>
-</section>
-
-<!-- 3 -->
-<section class="g-sec" id="make-safe">
-  <header><div class="g-num">3</div><div><h2>Make safe job and purchase order</h2><p>Open the MS job, then send the purchase order to the trade.</p></div></header>
-  <ol class="steps">
-    <li><div><b>Create the MS job in the claim's group</b><span>Same number as the claim, e.g. <span class="ex">MS1234</span>.</span></div></li>
-    <li><div><b>Fill in the insurer, claim number and staff member</b><span>Same as any new job.</span></div></li>
-    <li><div><b>Raise the purchase order on the MS job</b><span>So the trade's cost lands on the right job.</span></div></li>
-    <li><div><b>Send the purchase order to the trade</b></div></li>
-  </ol>
-  <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch Lakisha's video</summary>
-    <div class="video"><iframe data-src="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/preview" title="How to open a make safe project and send a purchase order" allow="autoplay; fullscreen" loading="lazy"></iframe>
-    <div class="video-foot"><span>Recorded before the job numbers and some names changed. Follow the steps above where they're different.</span><a href="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/view" target="_blank" rel="noopener">Open in Drive</a></div></div>
+  <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch: make safe job and purchase order</summary>
+    <div class="video"><iframe data-src="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/preview" title="How to open a make safe project and send a purchase order" allow="autoplay; fullscreen"></iframe>
+    <div class="video-foot"><span>Recorded before the job numbers changed.</span><a href="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/view" target="_blank" rel="noopener">Open in Drive</a></div></div>
   </details>
-</section>
-
-<!-- 4 -->
-<section class="g-sec" id="statuses">
-  <header><div class="g-num">4</div><div><h2>Statuses</h2><p>The status tells everyone where the job is up to. Keep it right and the dashboard stays right.</p></div></header>
-  <div class="who">
-    <div class="you">
-      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>You set these</h3>
-      <div class="st"><b>BA Complete</b><span>The building assessment is done.</span></div>
-      <div class="st"><b>Make Safe Complete</b><span>The make safe work is done.</span></div>
-      <div class="st"><b>Ready for Invoice</b><span>The work is done and it's ready for Accounts to bill.</span></div>
-      <div class="st"><b>Final Invoice Check</b><span>The last invoice needs checking before it goes out.</span></div>
-    </div>
-    <div class="acc">
-      <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only Accounts sets these</h3>
-      <div class="st"><b>Invoiced</b><span>Coco Sun sets this once the invoice has gone out.</span></div>
-      <div class="st"><b>Completed</b><span>Coco Sun sets this when the job is fully closed.</span></div>
-      <div class="note" style="margin-top:4px"><span>Please don't set Invoiced or Completed yourself, even if it looks finished.</span></div>
-    </div>
   </div>
-  <h3>Waiting statuses</h3>
-  <p style="margin:0;font-size:14px;color:var(--muted)">Use one of these when the job is stuck on someone else.</p>
-  <div class="tagrow"><span class="tag">Awaiting Insurer</span><span class="tag">Awaiting Response</span><span class="tag">Waiting To Start</span><span class="tag">Restoration Pending</span><span class="tag">On Hold</span></div>
-  <div class="note plain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span><b>Still being confirmed:</b> exactly when each status should change. We're waiting on Alex and will update this box.</span></div>
 </section>
 
-<!-- 5 -->
-<section class="g-sec" id="reports">
+<section class="g-sec" data-for="cons-ins">
+  <header><div class="g-num">3</div><div><h2>Your repair jobs</h2><p>The claims team opens the repair (R) job for you. You take it from there.</p></div></header>
+  <ol class="steps">
+    <li><div><b>Steven M allocates the job</b><span>He picks the supervisor and dates, and sets it to <b>Waiting To Start</b>.</span></div></li>
+    <li><div><b>Work starts: set it to In Progress</b><span>Add a note when you start.</span></div></li>
+    <li><div><b>Stuck? Say why in a note</b><span>Waiting on the insurer, the owner, a trade or a report. Never leave it without a note.</span></div></li>
+    <li><div><b>Variation needed?</b><span>It's a new job in the same project group: <span class="ex">R1234-V1</span>.</span></div></li>
+    <li><div><b>Work done and all supplier invoices in: Ready for Invoice</b><span>Every purchase order received or cancelled. Coco takes it from there.</span></div></li>
+  </ol>
+</section>
+
+<section class="g-sec" id="sow" data-for="claims">
+  <header><div class="g-num">4</div><div><h2>Approved scope of works emails</h2><p><b>Only</b> for sending the approved scope of works to the owner. Copy, paste, add their name.</p></div></header>
+  <div class="copybox"><div><small>Email 1 · With the approved scope of works</small><p>Dear,
+
+We refer to the above referenced and enclosed copy of the 'Approved Scope of Works' as prepared by your assessor and approved by your Insurer for your files.
+
+In the event that you feel the Approved Scope of Works does not accurately reflect the required repairs, or you have concerns around the pending works, we encourage you to discuss the same with the Project Supervisor at the initial site meeting.
+
+Your file will be allocated to a specific Project Supervisor who will contact you directly to arrange a mutually convenient commencement date for your works shortly.
+
+The Project Supervisor will of course keep you informed on the day-to-day progress as it comes to hand and will be your direct point of contact for the duration of the building works, however the office will remain available to assist with any queries you may have in the interim.
+
+We thank you for entrusting us to undertake the works for you and thank you for providing us with the opportunity to do so.
+
+Thank you and take care.</p></div><button class="copy" type="button">Copy</button></div>
+  <div class="copybox"><div><small>Email 2 · Supervisor pack (with the DocHub link)</small><p>Dear,
+
+I have just sent your Scope of Works for signature via a link from DocHub. Please check your inbox for this email. If you do not see it, please check your spam folder as the link can sometimes be filtered there.
+
+I have also attached additional claim information for your reference.
+
+If you have any questions regarding any of the above, or wish to discuss the matter further, I may be contacted on (03) 9859 7200, or via Email at info@mastermenders.com
+
+Best regards,
+Info Admin</p></div><button class="copy" type="button">Copy</button></div>
+</section>
+
+<section class="g-sec" data-for="claims">
   <header><div class="g-num">5</div><div><h2>Make safe report titles</h2><p>Use these exact titles when you upload a make safe or restoration report to WorkGuru.</p></div></header>
   <div class="copybox"><div><small>Not converted yet</small><p>TRADE MAKE SAFE REPORTS &amp; QUOTES - DO NOT SEND TO INSURANCE COMPANY</p></div><button class="copy" type="button">Copy</button></div>
   <div class="copybox"><div><small>Converted</small><p>MASTER MENDERS MAKE SAFE REPORTS &amp; QUOTES - SENT TO INSURANCE COMPANY</p></div><button class="copy" type="button">Copy</button></div>
 </section>
 
-<!-- 6 -->
-<section class="g-sec" id="in4mo">
-  <header><div class="g-num">6</div><div><h2>in4mo chat notes</h2><p>Copy and paste these into the in4mo chat.</p></div></header>
-  <div class="copybox"><div><small>Scope of works sent to the owner</small><p>Hi Team, SOW has been sent to IO to sign. Once we receive the signed SOW a building supervisor will be allocated shortly for the repairs. Thanks</p></div><button class="copy" type="button">Copy</button></div>
-  <div class="copybox"><div><small>Owner signed it</small><p>Hi Team, IO just signed and returned the SOW. A building supervisor will be allocated shortly for the repairs. Thanks</p></div><button class="copy" type="button">Copy</button></div>
+<section class="g-sec" id="statuses" data-for="flow">
+  <header><div class="g-num"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div><div><h2>Every status, in one place</h2><p>Look one up when you're not sure.</p></div></header>
+  <div class="dict">
+    <div><div class="top"><b>In Progress</b></div><span>Work under way. The default when a job is opened, and again after a progress invoice when more work is coming.</span></div>
+    <div><div class="top"><b>Awaiting Insurer</b></div><span>Can't go ahead until the insurer approves. Back to In Progress once they do.</span></div>
+    <div><div class="top"><b>Waiting To Start</b></div><span>Repair job allocated: supervisor and dates given out. Set by Steven M.</span></div>
+    <div><div class="top"><b>BA Complete</b></div><span>A jobs. Assessment done, waiting for supplier invoices. <b>Not ready to bill yet.</b></span></div>
+    <div><div class="top"><b>Make Safe Complete</b></div><span>MS jobs. Make safe done, waiting for supplier invoices. <b>Not ready to bill yet.</b></span></div>
+    <div><div class="top"><b>Ready for Invoice</b></div><span>Every purchase order is received or cancelled. Coco can invoice.</span></div>
+    <div><div class="top"><b>Invoiced</b><span class="lock">Coco only</span></div><span>Invoice sent. The job stays open in case more work comes.</span></div>
+    <div><div class="top"><b>Final Invoice Check</b></div><span>The job looks ready to close. For invoiced jobs: once the in4mo claim is closed. Coco does a last billing check.</span></div>
+    <div><div class="top"><b>Completed</b><span class="lock">Finance only</span></div><span>All billing done. Finance closes the job and its project group.</span></div>
+    <div><div class="top"><b>On Hold</b><span class="pending">Being confirmed</span></div><span>Always add a note saying why.</span></div>
+    <div><div class="top"><b>Restoration Pending</b><span class="pending">Being confirmed</span></div><span>Make safe done, waiting on the restoration quote or approval.</span></div>
+    <div><div class="top"><b>Cancelled</b><span class="pending">Being confirmed</span></div><span>The job isn't going ahead. Costs can still arrive, so check purchase orders and supplier bills.</span></div>
+  </div>
 </section>
 
-<section class="help" id="help">
+<section class="help">
   <div><h2>Not covered here?</h2><p>Ask Dante or Alex. If it keeps coming up, we'll add it to this guide.</p></div>
-  <a class="btn" href="dashboard.html">Back to the dashboard</a>
+  <a class="btn" href="dashboard.html">Go to the dashboard</a>
 </section>
 
-</div>
 </div>
 </main>
 <script>
-// Load a video only when its box is opened (keeps the page fast)
+// Job flows: [status, who, when, teams that do this step]
+var FLOWS = {
+  A: [
+    ['In Progress', 'Claims officer', 'Open the A job in the claim\'s project group. It starts at In Progress.', ['claims']],
+    ['BA Complete', 'Assessor (sometimes the claims officer)', '<b>When:</b> the assessment is done and the report is in. Supplier invoices may still be coming.', ['claims']],
+    ['Ready for Invoice', 'Claims officer', '<b>When:</b> every purchase order is received or cancelled.', ['claims']],
+    ['Invoiced', 'Coco', 'Coco invoices it. The job stays open.', []],
+    ['Final Invoice Check', 'Claims officer', '<b>When:</b> the claim is closed in in4mo and nothing else is coming.', ['claims']],
+    ['Completed', 'Finance', 'Coco checks the billing, then Finance closes it.', []]
+  ],
+  MS: [
+    ['In Progress', 'Claims officer', 'Open the MS job in the claim\'s project group and send the purchase order to the trade.', ['claims']],
+    ['Make Safe Complete', 'Claims officer', '<b>When:</b> the make safe is done. Supplier invoices may still be coming.', ['claims']],
+    ['Ready for Invoice', 'Claims officer', '<b>When:</b> every purchase order is received or cancelled.', ['claims']],
+    ['Invoiced', 'Coco', 'Coco invoices it. The job stays open.', []],
+    ['Final Invoice Check', 'Claims officer', '<b>When:</b> the claim is closed in in4mo and nothing else is coming.', ['claims']],
+    ['Completed', 'Finance', 'Coco checks the billing, then Finance closes it.', []]
+  ],
+  R: [
+    ['In Progress', 'Claims officer', 'The claims team opens the R job in the claim\'s project group, with the supervisor on it.', ['claims']],
+    ['Waiting To Start', 'Steven M', '<b>When:</b> he allocates the supervisor and dates.', ['construction']],
+    ['In Progress', 'Supervisor', '<b>When:</b> work starts on site.', ['construction']],
+    ['Ready for Invoice', 'Supervisor', '<b>When:</b> the work is done and every purchase order is received or cancelled.', ['construction']],
+    ['Invoiced', 'Coco', 'Coco invoices it. A progress claim with more work to come goes back to In Progress.', []],
+    ['Final Invoice Check', 'Supervisor or claims officer', '<b>When:</b> the claim is closed in in4mo and nothing else is coming.', ['construction', 'claims']],
+    ['Completed', 'Finance', 'Coco checks the billing, then Finance closes it.', []]
+  ]
+};
+var S = { team: 'claims', kind: 'insurance', job: 'A' };
+try { var saved = JSON.parse(localStorage.getItem('wg-guide') || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
+var hash = location.hash.replace('#', '');
+if (hash === 'construction' || hash === 'claims') S.team = hash;
+
+function render() {
+  if (S.team === 'construction') S.job = 'R';
+  var show = {
+    claims: S.team === 'claims',
+    construction: S.team === 'construction',
+    'cons-ins': S.team === 'construction' && S.kind === 'insurance',
+    'private': S.team === 'construction' && S.kind === 'private',
+    flow: !(S.team === 'construction' && S.kind === 'private')
+  };
+  document.querySelectorAll('[data-for]').forEach(function (el) { el.hidden = !show[el.getAttribute('data-for')]; });
+  document.querySelectorAll('[data-team]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-team') === S.team); });
+  document.querySelectorAll('[data-kind]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-kind') === S.kind); });
+  document.querySelectorAll('[data-job]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-job') === S.job); });
+  document.getElementById('flowList').innerHTML = FLOWS[S.job].map(function (s, i) {
+    var you = s[3].indexOf(S.team) !== -1;
+    return '<li class="' + (you ? 'you' : '') + '"><span class="dot">' + (i + 1) + '</span><div class="step"><div class="st"><span class="name">' + s[0] + '</span><span class="who">' + s[1] + '</span></div><p>' + s[2] + '</p></div></li>';
+  }).join('');
+  try { localStorage.setItem('wg-guide', JSON.stringify(S)); } catch (e) {}
+}
+document.querySelectorAll('[data-team]').forEach(function (b) { b.addEventListener('click', function () { S.team = b.getAttribute('data-team'); if (S.team === 'claims') S.job = 'A'; render(); }); });
+document.querySelectorAll('[data-kind]').forEach(function (b) { b.addEventListener('click', function () { S.kind = b.getAttribute('data-kind'); render(); }); });
+document.querySelectorAll('[data-job]').forEach(function (b) { b.addEventListener('click', function () { S.job = b.getAttribute('data-job'); render(); }); });
+render();
+
 document.querySelectorAll('details.vwrap').forEach(function (d) {
-  d.addEventListener('toggle', function () {
-    var f = d.querySelector('iframe[data-src]');
-    if (d.open && f && !f.src) f.src = f.getAttribute('data-src');
-  });
+  d.addEventListener('toggle', function () { var f = d.querySelector('iframe[data-src]'); if (d.open && f && !f.src) f.src = f.getAttribute('data-src'); });
 });
-// Copy buttons
 document.querySelectorAll('.copy').forEach(function (b) {
   b.addEventListener('click', function () {
     var t = b.parentNode.querySelector('p').textContent;
