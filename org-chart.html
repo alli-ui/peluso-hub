@@ -286,8 +286,9 @@ function TREE() {
   var one = function (d, t) { return grp(d, t).people[0]; };
   var all = function (d, titles) { return titles.reduce(function (a, t) { return a.concat(grp(d, t).people); }, []); };
   return { lead: TOP, side: TOP_ASSIST, kids: [{ lead: OPS, side: OPS_ASSIST, kids: [
-    { dept: ins, side: one(ins, 'Insurance assistant'), kids: [
+    { dept: ins, kids: [
       { p: one(ins, 'Insurance team leader'), kids: [{ row: all(ins, ['Claims officers', 'Data analyst']) }] },
+      { p: one(ins, 'Insurance assistant') },
       { p: one(ins, 'Building assessors') } ] },
     { dept: pre, kids: [{ row: all(pre, ['Estimating', 'Project assistants']) }] },
     { dept: con, kids: [{ row: all(con, ['Project manager', 'Supervisors']), down: true,
