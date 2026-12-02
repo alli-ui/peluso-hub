@@ -83,6 +83,8 @@ body.wide main.wrap{max-width:none;padding-left:32px;padding-right:32px}
 .rowgrp .cell::before{content:"";position:absolute;left:50%;top:-20px;height:20px;border-left:2px solid var(--border)}
 .rowgrp.down .cell::after{content:"";position:absolute;left:50%;bottom:-20px;height:20px;border-left:2px solid var(--border)}
 .tree li:has(> .rowgrp.down) > ul{padding-top:24px}
+.rowgrp.downmid{padding-bottom:0}
+.tree li:has(> .rowgrp.downmid) > ul{padding-top:26px}
 button.person{font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid transparent;margin:0}
 button.person:hover{border-color:var(--text)}
 .person.flat{border:1px solid var(--border)}
@@ -287,9 +289,8 @@ function TREE() {
   var all = function (d, titles) { return titles.reduce(function (a, t) { return a.concat(grp(d, t).people); }, []); };
   return { lead: TOP, side: TOP_ASSIST, kids: [{ lead: OPS, side: OPS_ASSIST, kids: [
     { dept: ins, kids: [
-      { p: one(ins, 'Insurance team leader'), kids: [{ row: all(ins, ['Claims officers', 'Data analyst']) }] },
-      { p: one(ins, 'Insurance assistant') },
-      { p: one(ins, 'Building assessors') } ] },
+      { row: [one(ins, 'Insurance assistant'), one(ins, 'Insurance team leader'), one(ins, 'Building assessors')], downMid: true,
+        kids: [{ row: all(ins, ['Claims officers', 'Data analyst']) }] } ] },
     { dept: pre, kids: [{ row: all(pre, ['Estimating', 'Project assistants']) }] },
     { dept: con, kids: [{ row: all(con, ['Project manager', 'Supervisors']), down: true,
         kids: [{ row: all(con, ['Senior foremen']), down: true, kids: [{ row: all(con, ['On the tools', 'Apprentice']) }] }] }] },
@@ -301,7 +302,7 @@ function nodeHtml(n) {
   if (n.dept) { var hit = S.q && ANSWERS[S.q][0] === n.dept.id && ANSWERS[S.q][2];
     return '<div class="withside"><div class="dhead" style="--dc:' + n.dept.dc + '"><span class="dname">' + n.dept.name + '</span>' + card(Object.assign({}, n.dept.lead, { q: hit ? S.q : null })) + '</div>' +
       (n.side ? '<div class="sidebox"><i></i>' + card(n.side) + '</div>' : '') + '</div>'; }
-  if (n.row) return '<div class="rowgrp' + (n.row.length > 1 ? '' : ' single') + (n.down ? ' down' : '') + '">' + n.row.map(function (x) { return '<div class="cell">' + card(x) + '</div>'; }).join('') + '</div>';
+  if (n.row) return '<div class="rowgrp' + (n.row.length > 1 ? '' : ' single') + (n.down ? ' down' : '') + (n.downMid ? ' downmid' : '') + '">' + n.row.map(function (x) { return '<div class="cell">' + card(x) + '</div>'; }).join('') + '</div>';
   return card(n.p);
 }
 function treeHtml(n) {
