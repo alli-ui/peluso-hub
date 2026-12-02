@@ -117,12 +117,12 @@ details.vwrap[open] summary{margin-bottom:14px}
 <main class="wrap">
 <div class="g-main">
 
-<section class="picker" aria-label="Choose your team">
-  <h2>Which team are you in?</h2>
+<section class="picker" aria-label="Choose your department">
+  <h2>Which department are you in?</h2>
   <div class="choices">
     <button class="choice" type="button" data-team="claims" aria-pressed="true">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>
-      <span><b>Claims team</b><small>Claims officers and assessors</small></span>
+      <span><b>Insurance team</b><small>Claims officers and assessors</small></span>
     </button>
     <button class="choice" type="button" data-team="construction" aria-pressed="false">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20M4 20V10l8-6 8 6v10"/><path d="M10 20v-6h4v6"/></svg></span>
@@ -175,7 +175,7 @@ details.vwrap[open] summary{margin-bottom:14px}
 </section>
 
 <section class="g-sec" id="new-claim" data-for="claims">
-  <header><div class="g-num">3</div><div><h2>Open a job</h2><p>The claims team opens <b>every</b> insurance job: assessments, make safes <b>and the repair (R) job</b>.</p></div></header>
+  <header><div class="g-num">3</div><div><h2>Open a job</h2><p>The insurance team opens <b>every</b> insurance job: assessments, make safes <b>and the repair (R) job</b>.</p></div></header>
   <div class="two">
     <div class="on"><b>Brand new claim?</b><span>Make the <b>project group first</b>, then create the job inside it.</span></div>
     <div><b>Claim already in WorkGuru?</b><span>Don't make a new group. <b>Add the job to the claim's group.</b></span></div>
@@ -201,7 +201,7 @@ details.vwrap[open] summary{margin-bottom:14px}
 </section>
 
 <section class="g-sec" data-for="cons-ins">
-  <header><div class="g-num">3</div><div><h2>Your repair jobs</h2><p>The claims team opens the repair (R) job for you. You take it from there.</p></div></header>
+  <header><div class="g-num">3</div><div><h2>Your repair jobs</h2><p>The insurance team opens the repair (R) job for you. You take it from there.</p></div></header>
   <ol class="steps">
     <li><div><b>Steven M allocates the job</b><span>He picks the supervisor and dates, and sets it to <b>Waiting To Start</b>.</span></div></li>
     <li><div><b>Work starts: set it to In Progress</b><span>Add a note when you start.</span></div></li>
@@ -289,7 +289,7 @@ var FLOWS = {
     ['Completed', 'Finance', 'Coco checks the billing, then Finance closes it.', []]
   ],
   R: [
-    ['In Progress', 'Claims officer', 'The claims team opens the R job in the claim\'s project group, with the supervisor on it.', ['claims']],
+    ['In Progress', 'Claims officer', 'The insurance team opens the R job in the claim\'s project group, with the supervisor on it.', ['claims']],
     ['Waiting To Start', 'Steven M', '<b>When:</b> he allocates the supervisor and dates.', ['construction']],
     ['In Progress', 'Supervisor', '<b>When:</b> work starts on site.', ['construction']],
     ['Ready for Invoice', 'Supervisor', '<b>When:</b> the work is done and every purchase order is received or cancelled.', ['construction']],
