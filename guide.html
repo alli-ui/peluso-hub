@@ -117,6 +117,20 @@ details.vwrap[open] summary{margin-bottom:14px}
 .help h2{margin:0;font-size:22px;color:#fff}
 .help p{margin:4px 0 0;color:#CACAC6;font-size:15px}
 [data-for][hidden]{display:none!important}
+.stat{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--text);color:var(--page);font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;vertical-align:1px}
+.stat::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+.stat.wait{background:var(--chip);color:var(--text);border:1px solid var(--border)}
+.stat.wait::before{background:var(--muted)}
+.stat.acc{background:transparent;color:var(--tint-ink);border:1.5px solid var(--red)}
+.stlist{display:flex;flex-direction:column;gap:10px}
+.strow{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--page)}
+@media (max-width:700px){.strow{grid-template-columns:1fr;gap:8px}}
+.strow>.stat{justify-self:start}
+.steps .stat{display:inline-flex;margin:0 2px;font-size:13px;color:var(--page)}
+.steps .stat.wait{color:var(--text)}
+.steps strong{color:var(--text)}
+.strow>div{font-size:14px;color:var(--body);line-height:1.5}
+.strow>div b{color:var(--text)}
 </style>
 </head>
 <body data-page="insurance">
@@ -132,7 +146,7 @@ details.vwrap[open] summary{margin-bottom:14px}
   <a href="#private"><span>J</span>Private jobs</a>
   <a href="#sow"><span>3</span>Scope of works emails</a>
   <a href="#reports"><span>4</span>Report titles</a>
-  <a href="#statuses"><span>5</span>Statuses</a>
+  <a href="#statuses"><span>5</span>Your statuses</a>
   <a href="#help"><span>?</span>Need help</a>
 </nav>
 <div class="g-main">
@@ -174,6 +188,7 @@ details.vwrap[open] summary{margin-bottom:14px}
     <div class="card"><div class="code"><em>R</em>1234</div><b>Repairs</b><span>The building work.</span></div>
   </div>
   <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span><b>Same number for the whole claim.</b> Only the letter changes: <span class="ex">A1234</span>, <span class="ex">MS1234</span>, <span class="ex">R1234</span>. Never reuse a number from another claim.</span></div>
+  <div class="note red" data-for="construction"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20M4 20V10l8-6 8 6v10"/></svg><span>As part of the construction team, <b>the R job is the one that matters most.</b> A and MS are there so you know where the claim started.</span></div>
   <div class="two">
     <div><b>Terri Scheer claims</b><span><span class="ex">R1234-B</span> building and <span class="ex">R1234-C</span> contents.</span></div>
     <div><b>Variations (repairs only)</b><span>Add <b>-V1</b>, then -V2, -V3: <span class="ex">R1234-V1</span> or <span class="ex">R1234-C-V1</span>. A new job in the same project group.</span></div>
@@ -209,11 +224,12 @@ details.vwrap[open] summary{margin-bottom:14px}
 <section class="g-sec" id="repairs" data-for="cons-ins">
   <header><div class="g-num" data-auto>2</div><div><h2>Your repair jobs</h2><p>The insurance team opens the repair (R) job for you. You take it from there.</p></div></header>
   <ol class="steps">
-    <li><div><b>The repairs allocator allocates the job</b><span>They pick the supervisor and dates, and set it to <b>Waiting To Start</b>.</span></div></li>
-    <li><div><b>Work starts: set it to In Progress</b><span>Add a note when you start.</span></div></li>
+    <li><div><b>The Building &amp; Insurance Manager allocates the job</b><span>They pick the supervisor and dates, and set it to <span class="stat wait">Waiting To Start</span>.</span></div></li>
+    <li><div><b>Work starts: set it to <span class="stat">In Progress</span></b><span>Add a note when you start.</span></div></li>
     <li><div><b>Stuck? Say why in a note</b><span>Waiting on the insurer, the owner, a trade or a report. Never leave it without a note.</span></div></li>
     <li><div><b>Variation needed?</b><span>It's a new job in the same project group: <span class="ex">R1234-V1</span>.</span></div></li>
-    <li><div><b>Work done and all supplier invoices in: Ready for Invoice</b><span>Every purchase order received or cancelled. Accounts takes it from there.</span></div></li>
+    <li><div><b>Time to bill: set it to <span class="stat">Ready for Invoice</span></b><span>When the work is done and every purchase order is received or cancelled, <strong>or</strong> when a progress payment is due. Accounts takes it from there.</span></div></li>
+    <li><div><b>Job ready to close: set it to <span class="stat">Final Invoice Check</span></b><span>When you think the job is finished. This lets Accounts know to do the last billing check.</span></div></li>
   </ol>
 </section>
 
@@ -251,21 +267,25 @@ Info Admin</p></div><button class="copy" type="button">Copy</button></div>
 </section>
 
 <section class="g-sec" id="statuses" data-for="flow">
-  <header><div class="g-num" data-auto>5</div><div><h2>Statuses</h2><p>What each one means. Look one up when you're not sure.</p></div></header>
-  <div class="dict">
-    <div><div class="top"><b>In Progress</b></div><span>Work under way. The default when a job is opened, and again after a progress invoice when more work is coming.</span></div>
-    <div><div class="top"><b>Awaiting Insurer</b></div><span>Can't go ahead until the insurer approves. Back to In Progress once they do.</span></div>
-    <div><div class="top"><b>Waiting To Start</b></div><span>Repair job allocated: supervisor and dates given out. Set by the repairs allocator.</span></div>
-    <div><div class="top"><b>BA Complete</b></div><span>A jobs. Assessment done, waiting for supplier invoices. <b>Not ready to bill yet.</b></span></div>
-    <div><div class="top"><b>Make Safe Complete</b></div><span>MS jobs. Make safe done, waiting for supplier invoices. <b>Not ready to bill yet.</b></span></div>
-    <div><div class="top"><b>Ready for Invoice</b></div><span>Every purchase order is received or cancelled. Accounts can invoice.</span></div>
-    <div><div class="top"><b>Invoiced</b><span class="lock">Accounts only</span></div><span>Invoice sent. The job stays open in case more work comes.</span></div>
-    <div><div class="top"><b>Final Invoice Check</b></div><span>The job looks ready to close. For invoiced jobs: once the in4mo claim is closed. Accounts does a last billing check.</span></div>
-    <div><div class="top"><b>Completed</b><span class="lock">Finance only</span></div><span>All billing done. Finance closes the job and its project group.</span></div>
-    <div><div class="top"><b>On Hold</b><span class="pending">Being confirmed</span></div><span>Always add a note saying why.</span></div>
-    <div><div class="top"><b>Restoration Pending</b><span class="pending">Being confirmed</span></div><span>Make safe done, waiting on the restoration quote or approval.</span></div>
-    <div><div class="top"><b>Cancelled</b><span class="pending">Being confirmed</span></div><span>The job isn't going ahead. Costs can still arrive, so check purchase orders and supplier bills.</span></div>
+  <header><div class="g-num" data-auto>5</div><div><h2>Your statuses</h2><p>The statuses your team sets, and when to set each one.</p></div></header>
+  <div class="stlist" data-for="claims">
+    <div class="strow"><span class="stat">In Progress</span><div>When you open the job, and again once the insurer approves.</div></div>
+    <div class="strow"><span class="stat wait">Awaiting Insurer</span><div>The job can't go ahead until the insurer approves a quote or scope.</div></div>
+    <div class="strow"><span class="stat">BA Complete</span><div>The assessment is done and the report is in. Supplier invoices may still be coming. (Assessors)</div></div>
+    <div class="strow"><span class="stat">Make Safe Complete</span><div>The make safe is done. Supplier invoices may still be coming.</div></div>
+    <div class="strow"><span class="stat wait">Restoration Pending</span><div>The make safe is done and you're waiting on the restoration quote or approval. (Insurance Assistant)</div></div>
+    <div class="strow"><span class="stat">Ready for Invoice</span><div>Every purchase order is received or cancelled.</div></div>
+    <div class="strow"><span class="stat">Final Invoice Check</span><div>You think the job is ready to close. This lets Accounts know.</div></div>
+    <div class="strow"><span class="stat wait">On Hold</span><div><span class="pending">TBC</span> Always add a note saying why.</div></div>
   </div>
+  <div class="stlist" data-for="cons-ins">
+    <div class="strow"><span class="stat wait">Waiting To Start</span><div>The Building &amp; Insurance Manager allocates the supervisor and dates.</div></div>
+    <div class="strow"><span class="stat">In Progress</span><div>Work starts on site.</div></div>
+    <div class="strow"><span class="stat">Ready for Invoice</span><div>The work is done and every purchase order is in, <b>or</b> a progress payment is due.</div></div>
+    <div class="strow"><span class="stat">Final Invoice Check</span><div>You think the job is ready to close. This lets Accounts know.</div></div>
+    <div class="strow"><span class="stat wait">On Hold</span><div><span class="pending">TBC</span> Always add a note saying why.</div></div>
+  </div>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>After that, Accounts sets <span class="stat acc">Invoiced</span> and <span class="stat acc">Completed</span>. Please don't set these yourself.</span></div>
 </section>
 
 <section class="help" id="help">
