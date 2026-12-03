@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="hub.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<script src="org-data.js"></script>
 <style>
 .views{display:inline-flex;padding:4px;border-radius:12px;background:var(--chip);border:1px solid var(--border);gap:2px}
 .views button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
@@ -132,6 +133,9 @@ button.person:hover{border-color:var(--text)}
 .shared{max-width:520px;margin:0 auto;display:flex;flex-direction:column}
 .ms{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);border-left:4px solid var(--dc,#000);text-align:left;transition:transform .15s,box-shadow .15s}
 .ms:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--text)}
+.ms .fin{display:inline-block;margin:8px 0 0 8px;padding:1px 8px;border-radius:999px;background:#1D4ED8;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.ms.hit{box-shadow:0 0 0 3px var(--red),var(--shadow)}
+.who-chips{display:contents}
 .ms:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .ms-n{width:32px;height:32px;border-radius:50%;background:var(--dc,#000);color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif}
 .ms b{display:block;font-size:15.5px;color:var(--text)}
@@ -221,11 +225,7 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 
   <div id="whoRow" class="who-row">
     <span class="lbl">Who handles:</span>
-    <button class="chip" data-q="enquiries">New enquiries</button>
-    <button class="chip" data-q="variations">Variations</button>
-    <button class="chip" data-q="makesafe">Make safe</button>
-    <button class="chip" data-q="waterproofing">Waterproofing</button>
-    <button class="chip" data-q="accounts">Accounts / Invoicing</button>
+    <span id="whoChips" class="who-chips"></span>
   </div>
   <div class="answer" id="answer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg><span id="answerTxt"></span></div>
 
@@ -251,68 +251,31 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 </aside>
 
 <script>
-var TOP = { i: 'SP', n: 'Steven Peluso', t: 'Peluso Group', c: '#000', eb: 'Managing Director' };
-var TOP_ASSIST = { i: 'SH', n: 'Samantha H', t: 'Executive Assistant', c: '#C2185B' };
-var OPS = { i: 'DP', n: 'Dante Peluso', t: 'Operations Manager', c: '#8E1B1F', eb: 'Operations' };
-var OPS_ASSIST = { i: 'AB', n: 'Allison B', t: 'Operations Assistant', c: '#2E3A8C' };
-var DEPTS = [
-  { id: 'insurance', name: 'Insurance', dc: '#000', tags: [['Master Menders', 'mm']],
-    about: 'Runs each claim from allocation to approved scope. Approved repairs go to Construction.',
-    lead: { i: 'SM', n: 'Steve M', t: 'Building & Insurance Manager', c: '#8E1B1F' },
-    groups: [
-      ['Insurance team leader', [['JR', 'Joanne R', 'Insurance Team Leader', '#2E3A8C']]],
-      ['Insurance assistant', [['LP', 'Lakisha P', 'Insurance Assistant', '#2E3A8C']]],
-      ['Claims officers', [['AD', 'Ace D', 'Claims Officer', '#7B3FD1', 'makesafe'], ['KA', 'Kazi A', 'Claims Officer', '#7B3FD1', 'makesafe'], ['MN', 'Maria N', 'Claims Officer', '#7B3FD1', 'makesafe'], ['BP', 'Belinda P', 'Claims Officer', '#7B3FD1', 'makesafe']]],
-      ['Building assessors', [['WH', 'Wendy H', 'Building Assessor', '#C2410C']]],
-      ['Data analyst', [['RH', 'Ritah H', 'Offshore Data Analyst', '#3F3F46']]]
-    ] },
-  { id: 'precon', name: 'Preconstruction', dc: '#15803D', tags: [['Peluso Build', ''], ['Master Menders', 'mm']],
-    about: 'Prices the job, signs the contract and gets it ready to build. Insurance or private.',
-    lead: { i: '', n: 'Position open', t: 'Preconstruction Manager', c: 'transparent', vacant: true },
-    groups: [
-      ['Project coordinator', [['SH', 'Samantha H', 'Project Coordinator', '#C2185B', 'enquiries']]],
-      ['Senior estimator', [['MH', 'Michael H', 'Senior Estimator', '#15803D']]],
-      ['Estimating', [['LD', 'Lorenze D', 'Estimating', '#15803D']]],
-      ['Project assistants', [['KB', 'Kaizleigh B', 'Selections', '#3F3F46'], ['MR', 'Marie R', 'Architecture / Permits / Variations', '#3F3F46', 'variations']]]
-    ] },
-  { id: 'construction', name: 'Construction', dc: '#8E1B1F', tags: [['Peluso Build', ''], ['Master Menders', 'mm']],
-    about: 'Builds private jobs and insurance repairs.',
-    lead: { i: 'VM', n: 'Vince M', t: 'Construction Manager', c: '#8E1B1F' },
-    groups: [
-      ['Project manager', [['HI', 'Harry I', 'Project Manager', '#2E3A8C']]],
-      ['Supervisors', [['BT', 'Ben T', 'Supervisor', '#7B3FD1'], ['MK', 'Mitch K', 'Supervisor', '#7B3FD1'], ['IP', 'Ivan P', 'Supervisor', '#7B3FD1'], ['MD', 'Marlene D', 'Supervisor', '#7B3FD1']]],
-      ['Senior foremen', [['PP', 'Peter P', 'Senior Foreman / Carpenter / Technical', '#0F766E'], ['SJ', 'Sandon J', 'Senior Foreman / Carpenter / Technical', '#0F766E']]],
-      ['On the tools', [['LL', 'Lee L', 'Head Waterproofer', '#0E7490', 'waterproofing'], ['JH', 'John H', 'Waterproofer / Skilled Technician', '#0E7490', 'waterproofing'], ['RY', 'Rod Y', 'Carpenter', '#0E7490'], ['MN', 'Mateo N', 'Skilled Technician / Multi-trade', '#0E7490']]],
-      ['Apprentice', [['NH', 'Nat H', 'Extra hands on site', '#fff']]]
-    ] },
-  { id: 'finance', name: 'Finance', dc: '#1D4ED8', tags: [['Entire Peluso Group', '']],
-    about: 'Invoicing, supplier bills, payments and closing jobs.',
-    lead: { i: 'AR', n: 'Alex R', t: 'Finance Manager', c: '#1D4ED8' },
-    groups: [
-      ['Accounts', [['CS', 'Coco S', 'Accounts', '#1D4ED8', 'accounts'], ['SS', 'Summer S', 'Accounts', '#1D4ED8', 'accounts'], ['RD', 'Rovelyn D', 'Accounts', '#1D4ED8', 'accounts']]]
-    ] }
-];
-// Who handles: [department, answer, highlight the lead?]
+// Who handles: the buttons above every tab. Order = the order a job goes.
+// depts: teams to highlight · people: names to highlight (as in org-data.js) · ms: How a Job Moves milestones to highlight (the first one opens)
+var CO = ['Ace D', 'Kazi A', 'Maria N', 'Belinda P'], SUPS = ['Ben T', 'Mitch K', 'Ivan P', 'Marlene D'], ACCTS = ['Coco S', 'Summer S', 'Rovelyn D'];
 var ANSWERS = {
-  enquiries: ['precon', 'New enquiries go to Preconstruction, starting with the Project Coordinator.'],
-  variations: ['precon', 'Variations: give the Project Assistant a task in the chat, with as much detail as possible and a due date.'],
-  makesafe: ['insurance', 'Make safes are run by the claims officers in Insurance.'],
-  waterproofing: ['construction', 'Waterproofing is done by the waterproofers in Construction.'],
-  accounts: ['finance', 'Invoices and supplier bills go to Accounts in Finance.']
+  claim:      { label: 'New insurance claim', depts: ['insurance'], people: ['Joanne R', 'Lakisha P'], ms: ['allocated'],
+                text: 'The Insurance Team Leader or Insurance Assistant allocates it to a claims officer.' },
+  enquiry:    { label: 'New private enquiry', depts: ['precon'], people: ['Samantha H'], ms: ['enquiry'],
+                text: 'New private enquiries go to the Project Coordinator in Preconstruction.' },
+  makesafe:   { label: 'Make safe', depts: ['insurance'], people: CO, ms: ['assess'],
+                text: 'Make safes are run by the claims officers in Insurance.' },
+  repairs:    { label: 'Repairs / R job', depts: ['insurance'], people: ['Steve M'].concat(CO), ms: ['repairs', 'alloc'],
+                text: 'The claims officer opens the R job. The Building & Insurance Manager allocates it.' },
+  sow:        { label: 'Scope of works', depts: ['construction', 'precon'], people: SUPS.concat(['Michael H', 'Lorenze D']), ms: ['sow'],
+                text: 'Supervisors write it for insurance repairs under $50k. The estimators do major ($50k+) and private jobs.' },
+  contracts:  { label: 'Contracts', depts: ['precon'], people: ['Samantha H'], ms: ['contract'],
+                text: 'The Project Coordinator puts contracts together and sends them.' },
+  variations: { label: 'Variations', depts: ['precon'], people: ['Marie R'], ms: [],
+                text: 'Variations: give the Project Assistant a task in the chat, with as much detail as possible and a due date.' },
+  accounts:   { label: 'Invoices and supplier bills', depts: ['finance'], people: ['Alex R'].concat(ACCTS), ms: ['finish'],
+                text: 'Accounts send the invoices. Supplier bills are approved in EzzyBills by the person on the job; bigger bills go up to their manager.' },
+  help:       { label: 'Hub or WorkGuru help', depts: [], people: ['Allison B'], ms: [],
+                text: 'Stuck on the hub or WorkGuru? Ask the Operations Assistant, or press Feedback at the top.' }
 };
-// Work emails we know. Anyone not listed shows "Coming soon".
-var EMAILS = {
-  'Dante Peluso': 'dante@pelusogroup.com.au', 'Allison B': 'alli@pelusogroup.com.au', 'Samantha H': 'samantha@pelusogroup.com.au',
-  'Steve M': 'smicallef@mastermenders.com', 'Joanne R': 'joanne@mastermenders.com', 'Lakisha P': 'lakisha@mastermenders.com',
-  'Marie R': 'marie@pelusogroup.com.au', 'Vince M': 'vince@mastermenders.com', 'Harry I': 'harry@mastermenders.com',
-  'Ben T': 'ben@mastermenders.com', 'Mitch K': 'mitch@mastermenders.com', 'Ivan P': 'ivan@mastermenders.com', 'Marlene D': 'marlene@mastermenders.com',
-  'Peter P': 'petepalmer@mastermenders.com', 'Sandon J': 'sandon@mastermenders.com',
-  'Alex R': 'alex@pelusogroup.com.au', 'Coco S': 'coco@mastermenders.com', 'Summer S': 'summer@mastermenders.com',
-  'Steven Peluso': 'steven@pelusogroup.com.au', 'Ace D': 'ace@mastermenders.com', 'Belinda P': 'belinda@mastermenders.com',
-  'Kaizleigh B': 'kaizleigh@mastermenders.com', 'Kazi A': 'kazi@mastermenders.com', 'Maria N': 'maria@mastermenders.com',
-  'Ritah H': 'ritah@mastermenders.com', 'Michael H': 'michael@pelusogroup.com.au', 'Lorenze D': 'lorenze@mastermenders.com',
-  'Lee L': 'lee@mastermenders.com', 'Rovelyn D': 'rovelyn@mastermenders.com'
-};
+function isHit(name) { return !!(S.q && ANSWERS[S.q].people.indexOf(name) !== -1); }
+function deptHit(id) { return !!(S.q && ANSWERS[S.q].depts.indexOf(id) !== -1); }
 function lookup(name) {
   var all = [[TOP, 'Peluso Group'], [TOP_ASSIST, 'Peluso Group'], [OPS, 'Operations'], [OPS_ASSIST, 'Operations']];
   DEPTS.forEach(function (d) { if (!d.lead.vacant) all.push([d.lead, d.name]); d.groups.forEach(function (g) { g[1].forEach(function (x) { all.push([P(x), d.name]); }); }); });
@@ -335,7 +298,7 @@ var S = { view: 'glance', q: null, open: {}, showAssist: {}, zoom: 1 };
 
 function esc(s) { return String(s).replace(/&/g, '&amp;'); }
 function av(p) { if (p.vacant) return '<span class="av vac" aria-hidden="true"></span>'; var light = p.c === '#fff'; return '<span class="av" style="background:' + p.c + (light ? ';color:#000;border:1.5px solid #000' : '') + '">' + p.i + '</span>'; }
-function card(p, flat) { if (p.vacant) return '<div class="person vacant' + (flat ? ' flat' : '') + '">' + av(p) + '<div><b>' + esc(p.t) + '</b><small>Position open</small></div></div>'; return '<button type="button" class="person' + (flat ? ' flat' : '') + (S.q && p.q === S.q ? ' hit' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
+function card(p, flat) { if (p.vacant) return '<div class="person vacant' + (flat ? ' flat' : '') + '">' + av(p) + '<div><b>' + esc(p.t) + '</b><small>Position open</small></div></div>'; return '<button type="button" class="person' + (flat ? ' flat' : '') + (isHit(p.n) ? ' hit' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
 function big(p, key, asst) {
   var on = !!S.showAssist[key];
   return '<div class="leader" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
@@ -364,14 +327,14 @@ function TREE() {
 }
 function nodeHtml(n) {
   if (n.lead) return '<div class="withside">' + leaderStatic(n.lead) + (n.side ? '<div class="sidebox"><i></i>' + card(n.side) + '</div>' : '') + '</div>';
-  if (n.dept) { var hit = S.q && ANSWERS[S.q][0] === n.dept.id && ANSWERS[S.q][2];
-    return '<div class="withside"><div class="dhead" style="--dc:' + n.dept.dc + '"><span class="dname">' + n.dept.name + '</span>' + card(Object.assign({}, n.dept.lead, { q: hit ? S.q : null })) + '</div>' +
+  if (n.dept) {
+    return '<div class="withside"><div class="dhead" style="--dc:' + n.dept.dc + '"><span class="dname">' + n.dept.name + '</span>' + card(n.dept.lead) + '</div>' +
       (n.side ? '<div class="sidebox"><i></i>' + card(n.side) + '</div>' : '') + '</div>'; }
   if (n.row) return '<div class="rowgrp' + (n.row.length > 1 ? '' : ' single') + (n.down ? ' down' : '') + (n.downMid ? ' downmid' : '') + '">' + n.row.map(function (x) { return '<div class="cell">' + card(x) + '</div>'; }).join('') + '</div>';
   return card(n.p);
 }
 function treeHtml(n) {
-  var hit = n.dept && S.q && ANSWERS[S.q][0] === n.dept.id;
+  var hit = n.dept && deptHit(n.dept.id);
   return '<li' + (hit ? ' class="hit"' : '') + '>' + nodeHtml(n) + (n.kids && n.kids.length ? '<ul>' + n.kids.map(treeHtml).join('') + '</ul>' : '') + '</li>';
 }
 function wire() {
@@ -395,12 +358,11 @@ function render() {
   var full = S.view === 'full';
   document.getElementById('flow').hidden = S.view !== 'flow';
   document.getElementById('chart').hidden = S.view === 'flow';
-  document.getElementById('whoRow').hidden = S.view === 'flow';
-  document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === S.view); });
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === S.view); });
   document.querySelectorAll('[data-q]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-q') === S.q); });
-  var ans = S.q && S.view !== 'flow' ? ANSWERS[S.q] : null;
+  var ans = S.q ? ANSWERS[S.q] : null;
   document.getElementById('answer').classList.toggle('on', !!ans);
-  document.getElementById('answerTxt').textContent = ans ? ans[1] : '';
+  document.getElementById('answerTxt').textContent = ans ? ans.text : '';
   if (S.view === 'flow') { renderFlow(); return; }
 
   document.body.classList.toggle('wide', full);
@@ -415,9 +377,9 @@ function render() {
     '<div class="trow"><span></span>' + big(OPS, 'ops', OPS_ASSIST) + '<div class="aside">' + (S.showAssist.ops ? card(OPS_ASSIST) : '') + '</div></div><div class="line"></div><div class="bar"></div>' +
     '<div class="stem"><i></i><i></i><i></i><i></i></div><div class="depts' + (full ? ' full' : '') + '">';
   DEPTS.forEach(function (d) {
-    var hit = ans && ans[0] === d.id;
-    var open = full || S.open[d.id] || (hit && !ans[2]);
-    var leadHit = hit && ans[2];
+    var hit = deptHit(d.id);
+    var open = full || S.open[d.id] || hit;
+    var leadHit = isHit(d.lead.n);
     h += '<section class="dept' + (hit ? ' hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
       d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
       '<button class="open" type="button"><span>See the team · ' + count(d) + ' people</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="team">' +
@@ -428,11 +390,21 @@ function render() {
   wire();
   document.querySelectorAll('[data-assist]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-assist'); S.showAssist[k] = !S.showAssist[k]; render(); }); });
   document.querySelectorAll('.dept button.open').forEach(function (b) {
-    b.addEventListener('click', function () { var sec = b.closest('.dept'), id = sec.getAttribute('data-id'); S.open[id] = sec.getAttribute('data-open') !== 'true'; if (!S.open[id] && S.q && ANSWERS[S.q][0] === id) S.q = null; render(); });
+    b.addEventListener('click', function () { var sec = b.closest('.dept'), id = sec.getAttribute('data-id'); S.open[id] = sec.getAttribute('data-open') !== 'true'; if (!S.open[id] && deptHit(id)) S.q = null; render(); });
   });
 }
 document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); render(); }); });
-document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { var q = b.getAttribute('data-q'); S.q = S.q === q ? null : q; render(); }); });
+function whoRow() {
+  document.getElementById('whoChips').innerHTML = Object.keys(ANSWERS).map(function (k) { return '<button class="chip" data-q="' + k + '">' + esc(ANSWERS[k].label) + '</button>'; }).join('');
+  document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () {
+    var q = b.getAttribute('data-q'); S.q = S.q === q ? null : q;
+    if (S.q === 'help') S.showAssist.ops = true;   // the Operations Assistant sits beside Operations
+    render();
+    var a = S.q && ANSWERS[S.q];
+    if (a && S.view === 'flow' && a.ms.length) showMilestone(a.ms[0]);
+  }); });
+}
+whoRow();
 /* ---------- How a Job Moves ---------- */
 // Steps, owners and timeframes as agreed Dec 2026. Edit here; the page and side panel update from this list.
 // people: names as they appear in the org chart above (they open the person's card).
@@ -450,9 +422,11 @@ var MILESTONES = [
              { t: 'Claims Officer Desk Guide', d: 'PDF', u: DRIVE('1sPZYZF8y3QgkQi3pvwGc3LhyKcbInTOK') }] },
   { id: 'assess', lane: 'ins', dept: 'insurance', title: 'Make safe and assessment', sum: 'Make the home safe if needed, assess the damage, report to the insurer.',
     who: [['Claims officer', 'Arranges the make safe and keeps the insurer updated', ['Ace D', 'Kazi A', 'Maria N', 'Belinda P']],
-          ['Building assessor', 'Inspects and writes the report', ['Wendy H']]],
+          ['Building assessor', 'Inspects and writes the report', ['Wendy H']],
+          ['Accounts', 'Bill the insurer for the assessment and make safe', ACCTS]],
     steps: ['Make safe needed? The claims officer opens the MS job, books a subcontractor and raises the purchase order.', 'The building assessor inspects the home and sends the report.',
-            'At every milestone, update the insurer and WorkGuru, with the reason.', 'The insurer decides: repairs, cash settlement or decline.'],
+            'At every milestone, update the insurer and WorkGuru, with the reason.', 'The insurer decides: repairs, cash settlement or decline.',
+            'Make safe done: set Make Safe Complete. Assessment done: set BA Complete.', 'Then Accounts chase the supplier invoices and bill the insurer.'], fin: true,
     time: ['Make safe organised within 2 hours, with a purchase order', 'Progress update in in4mo at least weekly'],
     guides: [{ t: 'Video: make safe job and purchase order', d: 'Drive video', u: DRIVE('1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0') },
              { t: 'Purchase Order Workflow', d: 'PDF', u: DRIVE('1m3Fcd8PRanCxtEh-sG-uht_w5wAxkDw7') },
@@ -489,21 +463,32 @@ var MILESTONES = [
     guides: [{ t: 'Contracts guide', d: 'Coming soon' }] },
   { id: 'build', lane: 'all', dept: 'construction', title: 'Repairs and build', sum: 'Signed contract: Construction takes over and does the work.',
     who: [['Construction Manager', 'Allocates the crew', ['Vince M']],
-          ['Project Manager and Supervisors', 'Run the job on site', ['Harry I', 'Ben T', 'Mitch K', 'Ivan P', 'Marlene D']]],
+          ['Project Manager and Supervisors', 'Run the job on site', ['Harry I', 'Ben T', 'Mitch K', 'Ivan P', 'Marlene D']],
+          ['Accounts', 'Bill progress payments', ACCTS]], fin: true,
     steps: ['Construction allocates the crew.', 'Work starts: set the job to In Progress. Running late? Update the end date.', 'Variation needed? New job in the same group, e.g. R1234-V1.',
-            'Work done and every PO received or cancelled (or a progress payment due): set Ready for Invoice.', 'Job ready to close: set Final Invoice Check.'],
+            'Supplier bills come through EzzyBills. Everyone approves their own; bigger bills also go to their manager.',
+            'Work done and every PO received or cancelled (or a progress payment due): set Ready for Invoice. Then Accounts bill it.', 'Job ready to close: set Final Invoice Check.'],
     time: ['Small jobs start within 3 weeks of allocation', 'Major jobs start 6–8 weeks after the permit', 'Project notes at least every 7 days'],
     guides: [{ t: 'WorkGuru Guide: Your repair jobs', d: 'Statuses and end dates', u: 'guide.html?team=construction#repairs' },
-             { t: 'Supervisor Quick Guide', d: 'PDF', u: DRIVE('1yLrCJY3zJ-gPkb5k92Vj_ICrp4tnICuM') }] },
-  { id: 'finish', lane: 'all', dept: 'finance', title: 'Finish and invoice', soon: true, sum: 'Coming soon: invoicing and closing the job with Finance.' }
+             { t: 'Supervisor Quick Guide', d: 'PDF', u: DRIVE('1yLrCJY3zJ-gPkb5k92Vj_ICrp4tnICuM') },
+             { t: 'Approving invoices in EzzyBills', d: 'PDF', u: DRIVE('1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs') }] },
+  { id: 'finish', lane: 'all', dept: 'finance', title: 'Finish and invoice', sum: 'Accounts do the final billing check, send the last invoice and close the job.',
+    who: [['Finance Manager', 'Runs Finance', ['Alex R']], ['Accounts', 'Final check, invoice and close', ACCTS],
+          ['Supervisor', 'Says the job is ready to close', ['Ben T', 'Mitch K', 'Ivan P', 'Marlene D']]],
+    steps: ['The supervisor sets Final Invoice Check when they think the job is finished.', 'Accounts check every PO is received or cancelled, and the supplier bills match the POs.',
+            'Accounts send the final invoice, then set Invoiced and Completed. Only Accounts set these two.', 'Every job in the claim Completed or Cancelled? The project group is closed.'],
+    note: 'Who closes the project group is still to be confirmed with the Finance Manager.',
+    guides: [{ t: 'WorkGuru Guide: Your statuses', d: 'Final Invoice Check and what Accounts do', u: 'guide.html?team=construction#statuses' },
+             { t: 'Approving invoices in EzzyBills', d: 'PDF', u: DRIVE('1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs') }] }
 ];
 var DEPT_OF = { insurance: 'Insurance team', precon: 'Preconstruction', construction: 'Construction team', finance: 'Finance' };
 function deptColor(id) { var d = DEPTS.filter(function (x) { return x.id === id; })[0]; return d ? d.dc : '#000'; }
 function msCard(m, n) {
   var g = (m.guides || []).filter(function (x) { return x.u; }).length;
-  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
+  var hitMs = S.q && ANSWERS[S.q].ms.indexOf(m.id) !== -1;
+  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + (hitMs ? ' hit' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
     '<span class="ms-n">' + n + '</span><span><b>' + esc(m.title) + (m.tbc ? '<span class="tbc">To be confirmed</span>' : '') + '</b><small>' + esc(m.sum) + '</small>' +
-    (m.soon ? '' : '<span class="who">' + DEPT_OF[m.dept] + '</span>') + '</span>' +
+    (m.soon ? '' : '<span class="who">' + DEPT_OF[m.dept] + '</span>' + (m.fin ? '<span class="fin">+ Accounts</span>' : '')) + '</span>' +
     (m.soon ? '' : '<span class="side">' + (g ? '<span class="gcount">' + g + (g === 1 ? ' guide' : ' guides') + '</span>' : '') +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>') + '</button>';
 }
@@ -556,7 +541,11 @@ document.getElementById('drawer').addEventListener('click', function (e) {
   if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, done); else done();
 });
 if (location.hash === '#how-a-job-moves') S.view = 'flow';   // direct link to the How a Job Moves tab
+var QS = new URLSearchParams(location.search);   // links from the team pages: ?dept=insurance or ?person=Joanne R
+if (QS.get('dept')) { S.open[QS.get('dept')] = true; }
 render();
+if (QS.get('dept')) { var dsec = document.querySelector('.dept[data-id="' + QS.get('dept') + '"]'); if (dsec) dsec.scrollIntoView({ block: 'start' }); }
+if (QS.get('person')) showPerson(QS.get('person'));
 </script>
 </body>
 </html>

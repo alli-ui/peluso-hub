@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="hub.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<script src="org-data.js"></script>
 <script src="dept.js"></script>
 </head>
 <body data-page="insurance">
@@ -81,7 +82,7 @@
   </section>
   </div>
   <div class="side-col">
-    <a class="wgbanner" href="guide.html#claims">
+    <a class="wgbanner" href="guide.html?team=claims">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
       <span><b>Still stuck on WorkGuru?</b><small>Statuses, job numbers and next steps</small></span><span class="go">Open guide &rarr;</span>
     </a>
@@ -103,25 +104,34 @@
 </div>
 
 
+<section class="panel" id="myteam" data-dept="insurance">
+  <div class="sec-h"><h3>Your team</h3><span class="tm-acts"><button class="btn ghost2 tm-mine" id="teamMine" type="button" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>View yours</button><a class="muted" href="org-chart.html?dept=insurance">See the full org chart &rarr;</a></span></div>
+  <p class="tm-msg" id="teamMsg" hidden></p>
+  <div id="myteamBody"></div>
+  <p class="tm-sign">We're all one team. Lend a hand when you can <span class="heart" aria-hidden="true">&#9829;</span> <span class="from">Alli</span></p>
+</section>
+
 <section class="panel">
-  <div class="sec-h"><h3>Guides</h3><span class="muted">In the order a claim goes</span></div>
+  <div class="sec-h"><h3>Guides</h3><span class="muted">In the order a claim goes · <a href="org-chart.html#how-a-job-moves">See how a job moves &rarr;</a></span></div>
   <div class="guides">
-    <div class="gstage"><div class="n"><span>1</span>New claim</div>
-      <a href="guide.html#claims"><b>WorkGuru Guide</b><small>Open a job, job numbers, statuses</small></a>
+    <div class="gstage"><div class="n"><span>1</span>Claim allocated</div>
+      <a href="guide.html?team=claims#new-claim"><b>WorkGuru Guide: Open a job</b><small>Project group first, job numbers</small></a>
       <a href="https://drive.google.com/file/d/1ANJtL0LIf9X-mVADVwekL-RXaev4m-12/view" target="_blank" rel="noopener"><b>Claims Officer Quick Guide</b><small>Your KPIs, one page · Nov 2026</small></a>
       <a href="https://drive.google.com/file/d/1sPZYZF8y3QgkQi3pvwGc3LhyKcbInTOK/view" target="_blank" rel="noopener"><b>Claims Officer Desk Guide</b><small>The full detail · Nov 2026</small></a>
     </div>
-    <div class="gstage"><div class="n"><span>2</span>Make safe and POs</div>
+    <div class="gstage"><div class="n"><span>2</span>Make safe and assessment</div>
       <a href="https://drive.google.com/file/d/1m3Fcd8PRanCxtEh-sG-uht_w5wAxkDw7/view" target="_blank" rel="noopener"><b>Purchase Order Workflow</b><small>Tick Billable, who approves · Nov 2026</small></a>
       <a href="https://drive.google.com/file/d/1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0/view" target="_blank" rel="noopener"><b>Video: make safe job and PO</b><small>Older video, job numbers changed</small></a>
+      <a href="guide.html?team=claims#reports"><b>Report titles</b><small>How to name make safe reports</small></a>
     </div>
-    <div class="gstage"><div class="n"><span>3</span>Scope of works</div>
-      <a href="guide.html#sow"><b>Scope of works emails</b><small>Copy-paste templates</small></a>
+    <div class="gstage"><div class="n"><span>3</span>Repairs needed</div>
+      <a href="guide.html?team=claims#r-job"><b>Opening the R job</b><small>Then the Building &amp; Insurance Manager allocates it</small></a>
+      <a href="guide.html?team=claims#sow"><b>Scope of works emails</b><small>Copy-paste templates</small></a>
       <a href="https://docs.google.com/spreadsheets/d/1NlyJdy-7CwzEpK10OAuq-uf83GS2BQmPSDihki89TOU/edit" target="_blank" rel="noopener"><b>Scope of Work Tracker</b><small>Record every SoW you send</small></a>
     </div>
     <div class="gstage"><div class="n"><span>4</span>Invoicing</div>
-      <a href="https://drive.google.com/file/d/1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs/view" target="_blank" rel="noopener"><b>Approving invoices in EzzyBills</b><small>Works done, price matches the PO · Nov 2026</small></a>
-      <a href="guide.html#statuses"><b>Your statuses</b><small>What to set, and what comes next</small></a>
+      <a href="https://drive.google.com/file/d/1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs/view" target="_blank" rel="noopener"><b>Approving invoices in EzzyBills</b><small>Bigger bills go up to your manager · Nov 2026</small></a>
+      <a href="guide.html?team=claims#statuses"><b>Your statuses</b><small>What to set, and what comes next</small></a>
     </div>
   </div>
 </section>

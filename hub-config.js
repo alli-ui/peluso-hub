@@ -41,7 +41,7 @@ window.HUB_CONFIG = {
     teamGuides:         "",
     officerGuide:       "",
     templates:          "",
-    orgChart:           ""   // interactive org chart coming
+    orgChart:           "org-chart.html"
   },
 
   // Who sees the Management tab. Lower case work emails.
@@ -57,6 +57,9 @@ window.HUB_CONFIG = {
   // team: "All staff", "Construction" or "Insurance"
   // Optional: link (a web address) and linkText (the button words).
   updates: [
+    { date: "Mon 7 Dec", team: "All staff", title: "New: the WorkGuru Guide",
+      text: "Job numbers, what each status means and what to do next, for the Insurance and Construction teams. Pick your department at the top. Also new: How a Job Moves in the Org chart.",
+      link: "guide.html", linkText: "Open the guide" },
     { date: "Wed 16 Dec", team: "All staff", title: "Apply for your Christmas shutdown leave",
       text: "Full-time: apply in Employment Hero by Wed 16 Dec. Taking the full break? Enter Fri 25 Dec to Fri 8 Jan as one request. Casuals: mark the days you're unavailable. Not enough leave? Talk to Alex first.",
       link: "https://secure.employmenthero.com", linkText: "Apply in Employment Hero" },

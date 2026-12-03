@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="hub.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<script src="org-data.js"></script>
 <script src="dept.js"></script>
 </head>
 <body data-page="construction">
@@ -103,14 +104,10 @@
   </section>
   </div>
   <div class="side-col">
-    <a class="wgbanner" href="guide.html#construction">
+    <a class="wgbanner" href="guide.html?team=construction">
       <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
       <span><b>Still stuck on WorkGuru?</b><small>Repair statuses, end dates and next steps</small></span><span class="go">Open guide &rarr;</span>
     </a>
-    <section class="panel">
-      <h3>Handover to repairs</h3>
-      <p class="muted">When the Building &amp; Insurance Manager sets the WorkGuru job to <strong>Waiting To Start</strong>, Construction takes over all job updates from that point.</p>
-    </section>
     <section class="panel">
       <div class="sec-h"><h3>Team updates</h3><button class="btn ghost2 team-add" id="tuEdit" type="button" hidden>+ Add update</button></div>
       <form class="tuform" id="tuForm" hidden>
@@ -125,21 +122,33 @@
 </div>
 
 
+<section class="panel" id="myteam" data-dept="construction">
+  <div class="sec-h"><h3>Your team</h3><span class="tm-acts"><button class="btn ghost2 tm-mine" id="teamMine" type="button" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>View yours</button><a class="muted" href="org-chart.html?dept=construction">See the full org chart &rarr;</a></span></div>
+  <p class="tm-msg" id="teamMsg" hidden></p>
+  <div id="myteamBody"></div>
+  <p class="tm-sign">We're all one team. Lend a hand when you can <span class="heart" aria-hidden="true">&#9829;</span> <span class="from">Alli</span></p>
+</section>
+
 <section class="panel">
-  <div class="sec-h"><h3>Guides</h3><span class="muted">In the order a repair goes</span></div>
+  <div class="sec-h"><h3>Guides</h3><span class="muted">In the order a repair goes · <a href="org-chart.html#how-a-job-moves">See how a job moves &rarr;</a></span></div>
   <div class="guides">
     <div class="gstage"><div class="n"><span>1</span>Allocated</div>
-      <a href="guide.html#construction"><b>WorkGuru Guide</b><small>Waiting To Start and the end date (ECD)</small></a>
+      <a href="guide.html?team=construction#repairs"><b>WorkGuru Guide: Your repair jobs</b><small>Waiting To Start and the end date (ECD)</small></a>
       <a href="https://drive.google.com/file/d/1yLrCJY3zJ-gPkb5k92Vj_ICrp4tnICuM/view" target="_blank" rel="noopener"><b>Supervisor Quick Guide</b><small>Your KPIs, one page · Nov 2026</small></a>
     </div>
-    <div class="gstage"><div class="n"><span>2</span>On site</div>
-      <a href="guide.html#repairs"><b>Your repair jobs</b><small>In Progress, notes, variations</small></a>
+    <div class="gstage"><div class="n"><span>2</span>Scope of works</div>
+      <a href="https://docs.google.com/spreadsheets/d/1wqXKtduFoMWJ4OT4jXsVKfw_yCDaFyo0yoRnq2Nan48/edit?usp=drive_link" target="_blank" rel="noopener"><b>FY27 Metro Template</b><small>Metro estimate</small></a>
+      <a href="https://docs.google.com/spreadsheets/d/1HA-KqvQmafUZU6yv0-tBaE-6xbcaV7qhE-e4JrVEsOM/edit?usp=drive_link" target="_blank" rel="noopener"><b>FY27 Regional Template</b><small>Regional estimate</small></a>
+      <a href="https://drive.google.com/drive/folders/1RLYygH40O_8MofQiRh1bQk213fJcSWze" target="_blank" rel="noopener"><b>SOW Drive</b><small>Scope of works folder</small></a>
     </div>
-    <div class="gstage"><div class="n"><span>3</span>Supplier invoices</div>
-      <a href="https://drive.google.com/file/d/1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs/view" target="_blank" rel="noopener"><b>Approving invoices in EzzyBills</b><small>Your approval workflow and limits</small></a>
+    <div class="gstage"><div class="n"><span>3</span>Repairs and build</div>
+      <a href="guide.html?team=construction#repairs"><b>In Progress, notes and variations</b><small>Plus making an R job yourself</small></a>
+      <a href="https://docs.google.com/spreadsheets/d/1kxx1tWQkhZEQjwuaYGxSca46U-HiCLMfQ_ZPSfzEKVc/edit?usp=drive_link" target="_blank" rel="noopener"><b>Variation FY27 Metro Template</b><small>Metro variation</small></a>
+      <a href="https://docs.google.com/spreadsheets/d/1JbFC8pFHyHqPb2gi_Z9STKvZVjqDoiq3SXbjHeJDsh0/edit?usp=drive_link" target="_blank" rel="noopener"><b>Variation FY27 Regional Template</b><small>Regional variation</small></a>
     </div>
     <div class="gstage"><div class="n"><span>4</span>Billing</div>
-      <a href="guide.html#statuses"><b>Your statuses</b><small>Ready for Invoice, progress payments, Final Invoice Check</small></a>
+      <a href="https://drive.google.com/file/d/1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs/view" target="_blank" rel="noopener"><b>Approving invoices in EzzyBills</b><small>Bigger bills go up to your manager · Nov 2026</small></a>
+      <a href="guide.html?team=construction#statuses"><b>Your statuses</b><small>Ready for Invoice, progress payments, Final Invoice Check</small></a>
     </div>
   </div>
 </section>

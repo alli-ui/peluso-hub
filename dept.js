@@ -7,7 +7,7 @@
     return fetch('/api/dash/' + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify([arg || {}]) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); });
   }
-  var preview = '', summaryRequest = 0;
+  var preview = '', summaryRequest = 0, meName = '', showMe = false;
   var CAT_NAMES = { status: 'update the status', open60: 'open 60+ days', dates: 'repair dates', details: 'fix details' };
 
   // ---- Your jobs card ----
@@ -22,6 +22,7 @@
     api('mySummary', { viewAs: preview }).then(function (s) {
       if (request !== summaryRequest) return;
       var first = String(s.name || '').split(' ')[0];
+      meName = s.name || ''; markMe(false);
       var ownTeam = s.team && s.team === box.dataset.team;
       details.hidden = !ownTeam;
       prompt.hidden = Boolean(ownTeam);
@@ -94,6 +95,39 @@
     });
   }
 
+
+  // ---- Your team (from org-data.js, the same list as the Org chart) ----
+  function team() {
+    var box = $('myteam'); if (!box || !window.DEPTS) return;
+    var d = DEPTS.filter(function (x) { return x.id === box.getAttribute('data-dept'); })[0]; if (!d) return;
+    function av(p) { var light = p[3] === '#fff'; return '<span class="tm-av" style="background:' + p[3] + (light ? ';color:#000;box-shadow:inset 0 0 0 1.5px #000' : '') + '">' + esc(p[0]) + '</span>'; }
+    function person(p) { return '<a class="tm-p" data-key="' + esc(nameKey(p[1])) + '" href="org-chart.html?person=' + encodeURIComponent(p[1]) + '">' + av(p) + '<span><b>' + esc(p[1]) + '</b><small>' + esc(p[2]) + '</small></span></a>'; }
+    var L = d.lead, lead = L.vacant ? '<div class="tm-p tm-lead vacant"><span class="tm-av" style="background:transparent;box-shadow:inset 0 0 0 2px var(--muted)"></span><span><b>' + esc(L.t) + '</b><small>Position open</small></span></div>'
+      : '<a class="tm-p tm-lead" href="org-chart.html?person=' + encodeURIComponent(L.n) + '">' + av([L.i, L.n, L.t, L.c]) + '<span><b>' + esc(L.n) + '</b><small>' + esc(L.t) + '</small></span></a>';
+    $('myteamBody').innerHTML = '<div class="tm-top">' + lead + '</div><div class="tm-groups">' + d.groups.map(function (g) {
+      return '<div class="tm-g"><h4>' + esc(g[0]) + '</h4>' + g[1].map(person).join('') + '</div>';
+    }).join('') + '</div>';
+    var btn = $('teamMine');
+    if (btn) btn.addEventListener('click', function () { showMe = !showMe; markMe(true); });
+  }
+  // "Joanne Rodwell" (WorkGuru) and "Joanne R" (org chart) both become "joanne r"
+  function nameKey(n) {
+    var w = String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/);
+    return w[0] + (w.length > 1 ? ' ' + w[w.length - 1].charAt(0) : '');
+  }
+  function markMe(scroll) {
+    var btn = $('teamMine'), msg = $('teamMsg'); if (!btn) return;
+    btn.setAttribute('aria-pressed', showMe);
+    document.querySelectorAll('#myteam .tm-p.me').forEach(function (x) { x.classList.remove('me'); });
+    msg.hidden = true;
+    if (!showMe) return;
+    var key = meName ? nameKey(meName) : '';
+    var hit = key && document.querySelector('#myteam .tm-p[data-key="' + key + '"]');
+    if (hit) { hit.classList.add('me'); if (scroll) hit.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    msg.hidden = false;
+    msg.innerHTML = meName ? 'You\'re not in this team. <a href="org-chart.html">Find yourself on the org chart &rarr;</a>' : 'Still loading who you are. Try again in a second.';
+  }
+
   // ---- Link folders (tap to open, like phone folders) ----
   function folders() {
     function closeFolders() {
@@ -128,5 +162,5 @@
     preview = event.detail ? event.detail.email : '';
     mine();
   });
-  document.addEventListener('DOMContentLoaded', function () { mine(); updates(); folders(); });
+  document.addEventListener('DOMContentLoaded', function () { mine(); updates(); folders(); team(); });
 })();
