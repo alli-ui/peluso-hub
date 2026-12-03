@@ -22,6 +22,9 @@
 .person{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);min-width:220px}
 .person.flat{box-shadow:none;border:1px solid var(--border);background:var(--page);min-width:0;padding:9px 12px;transition:box-shadow .15s,border-color .15s}
 .person.hit{border-color:var(--red);box-shadow:0 0 0 3px rgba(227,52,47,.18)}
+.av.vac{background:transparent!important;border:2px dashed var(--muted);box-sizing:border-box}
+.person.vacant,.lead.vacant{background:transparent!important;box-shadow:none!important;outline:2px dashed var(--border);outline-offset:-2px;cursor:default}
+.person.vacant b,.lead.vacant b{color:var(--muted)!important}
 .av{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
 .person.flat .av{width:32px;height:32px;font-size:11.5px}
 .person b{display:block;font-size:15px;color:var(--text)}
@@ -209,9 +212,11 @@ var DEPTS = [
     ] },
   { id: 'precon', name: 'Preconstruction', dc: '#15803D', tags: [['Peluso Build', ''], ['Master Menders', 'mm']],
     about: 'Prices the job, signs the contract and gets it ready to build. Insurance or private.',
-    lead: { i: 'SH', n: 'Samantha H', t: 'Project Coordinator', c: '#C2185B' },
+    lead: { i: '', n: 'Position open', t: 'Preconstruction Manager', c: 'transparent', vacant: true },
     groups: [
-      ['Estimating', [['MH', 'Michael H', 'Estimating', '#15803D'], ['LD', 'Lorenze D', 'Estimating', '#15803D']]],
+      ['Project coordinator', [['SH', 'Samantha H', 'Project Coordinator', '#C2185B', 'enquiries']]],
+      ['Senior estimator', [['MH', 'Michael H', 'Senior Estimator', '#15803D']]],
+      ['Estimating', [['LD', 'Lorenze D', 'Estimating', '#15803D']]],
       ['Project assistants', [['KB', 'Kaizleigh B', 'Selections', '#3F3F46'], ['MR', 'Marie R', 'Architecture / Permits / Variations', '#3F3F46', 'variations']]]
     ] },
   { id: 'construction', name: 'Construction', dc: '#8E1B1F', tags: [['Peluso Build', ''], ['Master Menders', 'mm']],
@@ -233,7 +238,7 @@ var DEPTS = [
 ];
 // Who handles: [department, answer, highlight the lead?]
 var ANSWERS = {
-  enquiries: ['precon', 'New enquiries go to Preconstruction, starting with the Project Coordinator.', true],
+  enquiries: ['precon', 'New enquiries go to Preconstruction, starting with the Project Coordinator.'],
   variations: ['precon', 'Variations: give the Project Assistant a task in the chat, with as much detail as possible and a due date.'],
   makesafe: ['insurance', 'Make safes are run by the claims officers in Insurance.'],
   waterproofing: ['construction', 'Waterproofing is done by the waterproofers in Construction.'],
@@ -254,7 +259,7 @@ var EMAILS = {
 };
 function lookup(name) {
   var all = [[TOP, 'Peluso Group'], [TOP_ASSIST, 'Peluso Group'], [OPS, 'Operations'], [OPS_ASSIST, 'Operations']];
-  DEPTS.forEach(function (d) { all.push([d.lead, d.name]); d.groups.forEach(function (g) { g[1].forEach(function (x) { all.push([P(x), d.name]); }); }); });
+  DEPTS.forEach(function (d) { if (!d.lead.vacant) all.push([d.lead, d.name]); d.groups.forEach(function (g) { g[1].forEach(function (x) { all.push([P(x), d.name]); }); }); });
   var hits = all.filter(function (x) { return x[0].n === name; });
   return hits.length ? { p: hits[0][0], roles: hits.map(function (x) { return [x[0].t, x[1]]; }) } : null;
 }
@@ -273,8 +278,8 @@ function hidePerson() { document.getElementById('drawer').hidden = true; documen
 var S = { view: 'glance', q: null, open: {}, showAssist: {}, zoom: 1 };
 
 function esc(s) { return String(s).replace(/&/g, '&amp;'); }
-function av(p) { var light = p.c === '#fff'; return '<span class="av" style="background:' + p.c + (light ? ';color:#000;border:1.5px solid #000' : '') + '">' + p.i + '</span>'; }
-function card(p, flat) { return '<button type="button" class="person' + (flat ? ' flat' : '') + (S.q && p.q === S.q ? ' hit' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
+function av(p) { if (p.vacant) return '<span class="av vac" aria-hidden="true"></span>'; var light = p.c === '#fff'; return '<span class="av" style="background:' + p.c + (light ? ';color:#000;border:1.5px solid #000' : '') + '">' + p.i + '</span>'; }
+function card(p, flat) { if (p.vacant) return '<div class="person vacant' + (flat ? ' flat' : '') + '">' + av(p) + '<div><b>' + esc(p.t) + '</b><small>Position open</small></div></div>'; return '<button type="button" class="person' + (flat ? ' flat' : '') + (S.q && p.q === S.q ? ' hit' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
 function big(p, key, asst) {
   var on = !!S.showAssist[key];
   return '<div class="leader" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
@@ -283,7 +288,7 @@ function big(p, key, asst) {
 }
 function leaderStatic(p) { return '<div class="leader" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div></div>'; }
 
-function count(d) { return d.groups.reduce(function (n, g) { return n + g[1].length; }, 1); }
+function count(d) { return d.groups.reduce(function (n, g) { return n + g[1].length; }, d.lead.vacant ? 0 : 1); }
 /* ---------- full org chart (tree) ---------- */
 function P(a) { return { i: a[0], n: a[1], t: a[2], c: a[3], q: a[4] }; }
 function grp(d, title) { var g = d.groups.filter(function (x) { return x[0] === title; })[0]; return { g: title, people: g[1].map(P) }; }
@@ -295,7 +300,7 @@ function TREE() {
     { dept: ins, kids: [
       { row: [one(ins, 'Insurance assistant'), one(ins, 'Insurance team leader'), one(ins, 'Building assessors')], downMid: true,
         kids: [{ row: all(ins, ['Claims officers', 'Data analyst']) }] } ] },
-    { dept: pre, kids: [{ row: all(pre, ['Estimating', 'Project assistants']) }] },
+    { dept: pre, kids: [{ row: all(pre, ['Project coordinator', 'Senior estimator']), down: true, kids: [{ row: all(pre, ['Estimating', 'Project assistants']) }] }] },
     { dept: con, kids: [{ row: all(con, ['Project manager', 'Supervisors']), down: true,
         kids: [{ row: all(con, ['Senior foremen']), down: true, kids: [{ row: all(con, ['On the tools', 'Apprentice']) }] }] }] },
     { dept: fin, kids: [{ row: all(fin, ['Accounts']) }] }
@@ -358,7 +363,7 @@ function render() {
     var open = full || S.open[d.id] || (hit && !ans[2]);
     var leadHit = hit && ans[2];
     h += '<section class="dept' + (hit ? ' hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
-      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p><div class="lead" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div></div>' +
+      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
       '<button class="open" type="button"><span>See the team · ' + count(d) + ' people</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="team">' +
       d.groups.map(function (g) { return '<div class="grp"><h3>' + g[0] + '</h3><div class="people">' + g[1].map(function (p) { return card({ i: p[0], n: p[1], t: p[2], c: p[3], q: p[4] }, true); }).join('') + '</div></div>'; }).join('') +
       '</div></section>';
