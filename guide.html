@@ -150,10 +150,15 @@ details.vwrap[open] summary{margin-bottom:14px}
 .steps strong{color:var(--text)}
 .strow>div{font-size:14px;color:var(--body);line-height:1.5}
 .strow>div b{color:var(--text)}
+.note ol.mini,.selfmake ol.mini{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+#r-job{margin-top:16px}
+.selfmake{margin-top:14px}
+details.selfmake summary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.selfmake ol.mini{padding:4px 16px 14px 36px}
 </style>
 </head>
 <body data-page="insurance">
-<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>WorkGuru Guide</h1><div class="redline"></div><p>How we set up and look after jobs in WorkGuru.</p><p style="font-size:13px;color:#A3A39F">Last updated 3 December 2026</p></div></section>
+<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>WorkGuru Guide</h1><div class="redline"></div><p>How we set up and look after jobs in WorkGuru.</p><p style="font-size:13px;color:#A3A39F">Last updated 4 December 2026</p></div></section>
 
 <main class="wrap">
 <div class="g-layout">
@@ -227,9 +232,15 @@ details.vwrap[open] summary{margin-bottom:14px}
     <li><div><b>Make the project group (new claims only)</b><span>One group per claim.</span></div></li>
     <li><div><b>Create the job inside the group</b><span>Right letter, the claim's number: <span class="ex">A1234</span>, <span class="ex">MS1234</span> or <span class="ex">R1234</span>.</span></div></li>
     <li><div><b>Fill in the insurer and the claim number</b><span>A job without them shows up on your To do list.</span></div></li>
-    <li><div><b>Put the right person on the job</b><span>A and MS jobs: the claims officer. R jobs: the supervisor running the repairs.</span></div></li>
+    <li><div><b>Put the right person on the job</b><span>A and MS jobs: the claims officer. R jobs: the <strong>Building &amp; Insurance Manager</strong> (see below).</span></div></li>
     <li><div><b>A jobs: assign the assessor</b><span>Same steps for Terri Scheer and Sedgwick claims.</span></div></li>
   </ol>
+  <div class="note" id="r-job"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg><div><b>Claim needs repairs? You open the R job.</b> It's still your claim. When the Building &amp; Insurance Manager tells you a claim is going to repairs:
+    <ol class="mini">
+      <li>Open the <span class="ex">R1234</span> job in the claim's project group.</li>
+      <li>Put the <b>Building &amp; Insurance Manager as the project manager</b>, so he knows it's been done.</li>
+      <li>He takes it from there: picks the supervisor, fills in the supervisor allocated date, sets <span class="stat wait">Waiting To Start</span> and sets the end date.</li>
+    </ol></div></div>
   <div class="vids">
   <details class="vwrap"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch: open a new claim (4 min)</summary>
     <div class="video"><iframe data-src="https://drive.google.com/file/d/1TStcjEVkL4dK4rvauO-MNbuATR2Kzu0v/preview" title="How to open a new claim in WorkGuru" allow="autoplay; fullscreen"></iframe>
@@ -243,15 +254,23 @@ details.vwrap[open] summary{margin-bottom:14px}
 </section>
 
 <section class="g-sec" id="repairs" data-for="cons-ins">
-  <header><div class="g-num" data-auto>2</div><div><h2>Your repair jobs</h2><p>The insurance team opens the repair (R) job for you. You take it from there.</p></div></header>
+  <header><div class="g-num" data-auto>2</div><div><h2>Your repair jobs</h2><p>The insurance team opens the repair (R) job for you, and the Building &amp; Insurance Manager allocates it. You take it from there.</p></div></header>
   <ol class="steps">
-    <li><div><b>The Building &amp; Insurance Manager allocates the job</b><span>They pick the supervisor and dates, set it to <span class="stat wait">Waiting To Start</span>, and set the <strong>end date to the expected completion date (ECD)</strong>. That's how we know jobs are on time.</span></div></li>
+    <li><div><b>The Building &amp; Insurance Manager allocates the job</b><span>The insurance team puts him on the new R job as project manager. He then hands it to the supervisor, fills in the supervisor allocated date, sets it to <span class="stat wait">Waiting To Start</span>, and sets the <strong>end date to the expected completion date (ECD)</strong>. That's how we know jobs are on time.</span></div></li>
     <li><div><b>Work starts: set it to <span class="stat">In Progress</span></b><span>Add a note when you start. If the job will run past the end date, update the end date.</span></div></li>
     <li><div><b>Stuck? Say why in a note</b><span>Waiting on the insurer, the owner, a trade or a report. Never leave it without a note.</span></div></li>
     <li><div><b>Variation needed?</b><span>It's a new job in the same project group: <span class="ex">R1234-V1</span>.</span></div></li>
     <li><div><b>Time to bill: set it to <span class="stat">Ready for Invoice</span></b><span>When the work is done and every purchase order is received or cancelled, <strong>or</strong> when a progress payment is due. Accounts takes it from there.</span></div></li>
     <li><div><b>Job ready to close: set it to <span class="stat">Final Invoice Check</span></b><span>When you think the job is finished. This lets Accounts know to do the last billing check.</span></div></li>
   </ol>
+  <details class="vwrap selfmake"><summary>No R job yet? Making one yourself</summary>
+    <ol class="mini">
+      <li>Search WorkGuru for the claim number first. The R job may already be there.</li>
+      <li>Open the job <b>inside the claim's project group</b>, numbered <span class="ex">R</span> + the claim's number, e.g. <span class="ex">R1234</span>.</li>
+      <li>Fill in the insurer and the claim number, and put the Building &amp; Insurance Manager as the project manager so he can allocate it.</li>
+      <li>Let the claims officer know you've made it.</li>
+    </ol>
+  </details>
 </section>
 
 <section class="g-sec" id="sow" data-for="claims">
@@ -333,6 +352,8 @@ var S = { team: 'claims', kind: 'insurance' };
 try { var saved = JSON.parse(localStorage.getItem('wg-guide') || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
 var hash = location.hash.replace('#', '');
 if (hash === 'construction' || hash === 'claims') S.team = hash;
+var qTeam = new URLSearchParams(location.search).get('team');   // links from How a Job Moves: guide.html?team=claims#r-job
+if (qTeam === 'construction' || qTeam === 'claims') { S.team = qTeam; S.kind = 'insurance'; }
 
 function render() {
   var show = {
@@ -357,6 +378,7 @@ function render() {
 document.querySelectorAll('[data-team]').forEach(function (b) { b.addEventListener('click', function () { S.team = b.getAttribute('data-team'); render(); }); });
 document.querySelectorAll('[data-kind]').forEach(function (b) { b.addEventListener('click', function () { S.kind = b.getAttribute('data-kind'); render(); }); });
 render();
+if (qTeam && hash) { var target = document.getElementById(hash); if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 50); }
 
 document.querySelectorAll('details.vwrap').forEach(function (d) {
   d.addEventListener('toggle', function () { var f = d.querySelector('iframe[data-src]'); if (d.open && f && !f.src) f.src = f.getAttribute('data-src'); });

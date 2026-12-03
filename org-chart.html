@@ -117,6 +117,57 @@ button.person:hover{border-color:var(--text)}
 .drawer dd a{color:var(--text);font-weight:600}
 .drawer .copy{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--border)}
 .soon-t{font-size:13px;font-weight:600;color:var(--tint-ink);background:var(--tint);padding:3px 10px;border-radius:999px}
+/* ---------- How a Job Moves ---------- */
+.flow-intro{margin:0 0 18px;text-align:center;font-size:14px;color:var(--muted)}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;max-width:900px;margin:0 auto}
+.lane{display:flex;flex-direction:column;align-items:stretch}
+.lane-h{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--chip);border:1px solid var(--border);font:700 15px Inter,sans-serif;color:var(--text)}
+.fl{width:2px;height:22px;background:var(--border);margin:0 auto;flex:none}
+.fl.fill{flex:1;min-height:22px}
+.fl.dash{background:none;border-left:2px dashed var(--border);width:0}
+.join{position:relative;height:34px;max-width:900px;margin:0 auto}
+.join i{position:absolute;background:var(--border)}
+.join .h{top:0;height:2px;left:calc(25% - 10px);right:calc(25% - 10px)}
+.join .v{left:50%;top:0;width:2px;height:100%;margin-left:-1px}
+.shared{max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.ms{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);border-left:4px solid var(--dc,#000);text-align:left;transition:transform .15s,box-shadow .15s}
+.ms:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--text)}
+.ms:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.ms-n{width:32px;height:32px;border-radius:50%;background:var(--dc,#000);color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif}
+.ms b{display:block;font-size:15.5px;color:var(--text)}
+.ms small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+.ms .who{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dc,#000)}
+html[data-theme="night"] .ms .who{color:var(--text)}
+.ms .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--muted)}
+.ms .gcount{font-size:12px;font-weight:600;white-space:nowrap}
+.ms.soonms{background:transparent;box-shadow:none;outline:2px dashed var(--border);outline-offset:-2px;border-left-color:transparent}
+.ms.soonms .ms-n{background:var(--chip);color:var(--muted)}
+.tbc{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--tint);color:var(--tint-ink);font-size:11px;font-weight:700;vertical-align:2px}
+.mdrawer{width:min(460px,94vw)}
+.m-eb{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.mdrawer h2{margin:4px 0 0}
+.m-sum{margin:6px 0 0;font-size:14.5px;color:var(--body);line-height:1.55}
+.m-sec{margin-top:18px}
+.m-sec h3{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.m-role{padding:10px 12px;border-radius:10px;background:var(--page);border:1px solid var(--border);margin-bottom:8px}
+.m-role b{display:block;font-size:14px;color:var(--text)}
+.m-role > span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pchip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--text)}
+.pchip:hover{border-color:var(--text)}
+.drawer .pchip .av{width:22px;height:22px;font-size:9px;border-width:1px}
+.m-steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px;color:var(--body);line-height:1.5}
+.m-steps li::marker{font-weight:700;color:var(--muted)}
+.m-time{display:grid;gap:6px}
+.m-time div{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--body);line-height:1.45}
+.m-time svg{flex:none;margin-top:2px;color:var(--red)}
+.m-note{padding:10px 12px;border-radius:10px;background:var(--tint);color:var(--tint-ink);font-size:13.5px;line-height:1.5}
+.m-guides{display:grid;gap:8px}
+.m-guide{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;border:1px solid var(--border);text-decoration:none;color:var(--text);font-size:14px;font-weight:600}
+.m-guide:hover{border-color:var(--text)}
+.m-guide small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.m-guide.soon-g{border-style:dashed;color:var(--muted);cursor:default}
+@media (max-width:760px){.lanes{grid-template-columns:1fr;gap:0}.join{display:none}.lane.pri{margin-top:18px}.lane.pri .fl.fill{flex:none}}
 .trow{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
 .trow .aside{justify-self:start}
 @media (max-width:760px){.trow{grid-template-columns:1fr}.trow>span{display:none}.trow .aside{justify-self:center}}
@@ -179,7 +230,7 @@ button.person:hover{border-color:var(--text)}
   <div class="answer" id="answer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg><span id="answerTxt"></span></div>
 
   <div id="chart"></div>
-  <div id="flow" class="soon" hidden><b>How a job moves</b>Coming soon: how a job travels from enquiry to completed, across every department.</div>
+  <div id="flow" hidden></div>
 </div>
 </main>
 <div id="scrim" class="scrim" hidden></div>
@@ -192,6 +243,11 @@ button.person:hover{border-color:var(--text)}
     <dt>Work email</dt><dd class="d-email"></dd>
     <dt>Phone</dt><dd class="d-phone"></dd>
   </dl>
+</aside>
+
+<aside id="mdrawer" class="drawer mdrawer" hidden aria-label="Milestone details">
+  <button class="d-close m-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div id="mbody"></div>
 </aside>
 
 <script>
@@ -345,7 +401,7 @@ function render() {
   var ans = S.q && S.view !== 'flow' ? ANSWERS[S.q] : null;
   document.getElementById('answer').classList.toggle('on', !!ans);
   document.getElementById('answerTxt').textContent = ans ? ans[1] : '';
-  if (S.view === 'flow') return;
+  if (S.view === 'flow') { renderFlow(); return; }
 
   document.body.classList.toggle('wide', full);
   if (full) {
@@ -377,6 +433,120 @@ function render() {
 }
 document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); render(); }); });
 document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { var q = b.getAttribute('data-q'); S.q = S.q === q ? null : q; render(); }); });
+/* ---------- How a Job Moves ---------- */
+// Steps, owners and timeframes as agreed Dec 2026. Edit here; the page and side panel update from this list.
+// people: names as they appear in the org chart above (they open the person's card).
+// guides: { t: title, d: what it is, u: link }. No u = shows as "coming soon".
+var DRIVE = function (id) { return 'https://drive.google.com/file/d/' + id + '/view'; };
+var MILESTONES = [
+  { id: 'allocated', lane: 'ins', dept: 'insurance', title: 'Claim allocated', sum: 'Claim comes in, a claims officer takes it and books the assessment.',
+    who: [['Insurance Team Leader or Insurance Assistant', 'Allocates the claim to a claims officer', ['Joanne R', 'Lakisha P']],
+          ['Claims officer', 'Owns the claim from here', ['Ace D', 'Kazi A', 'Maria N', 'Belinda P']]],
+    steps: ['The insurer sends the claim through.', 'The Insurance Team Leader or Insurance Assistant gives it to a claims officer.',
+            'The claims officer opens the job in WorkGuru: project group first, then the A job inside it.', 'The claims officer calls the customer and books the building assessment.'],
+    time: ['Customer contacted and assessment booked within 24 hours'],
+    guides: [{ t: 'WorkGuru Guide: Open a job', d: 'Project group first, then the job', u: 'guide.html?team=claims#new-claim' },
+             { t: 'Claims Officer Quick Guide', d: 'PDF', u: DRIVE('1ANJtL0LIf9X-mVADVwekL-RXaev4m-12') },
+             { t: 'Claims Officer Desk Guide', d: 'PDF', u: DRIVE('1sPZYZF8y3QgkQi3pvwGc3LhyKcbInTOK') }] },
+  { id: 'assess', lane: 'ins', dept: 'insurance', title: 'Make safe and assessment', sum: 'Make the home safe if needed, assess the damage, report to the insurer.',
+    who: [['Claims officer', 'Arranges the make safe and keeps the insurer updated', ['Ace D', 'Kazi A', 'Maria N', 'Belinda P']],
+          ['Building assessor', 'Inspects and writes the report', ['Wendy H']]],
+    steps: ['Make safe needed? The claims officer opens the MS job, books a subcontractor and raises the purchase order.', 'The building assessor inspects the home and sends the report.',
+            'At every milestone, update the insurer and WorkGuru, with the reason.', 'The insurer decides: repairs, cash settlement or decline.'],
+    time: ['Make safe organised within 2 hours, with a purchase order', 'Progress update in in4mo at least weekly'],
+    guides: [{ t: 'Video: make safe job and purchase order', d: 'Drive video', u: DRIVE('1EvrWpnH5XaIPSW3Na3Oy7jYD3wbETDz0') },
+             { t: 'Purchase Order Workflow', d: 'PDF', u: DRIVE('1m3Fcd8PRanCxtEh-sG-uht_w5wAxkDw7') },
+             { t: 'WorkGuru Guide: Report titles', d: 'How to name make safe reports', u: 'guide.html?team=claims#reports' }] },
+  { id: 'repairs', lane: 'ins', dept: 'insurance', title: 'Repairs needed', sum: 'The claim is going to repairs, so the insurance team opens the R job.',
+    who: [['Building & Insurance Manager', 'Tells the claims officer the claim is going to repairs', ['Steve M']],
+          ['Claims officer', 'Opens the R job', ['Ace D', 'Kazi A', 'Maria N', 'Belinda P']]],
+    steps: ['The Building & Insurance Manager tells the claims officer the claim is going to repairs.', 'The claims officer opens the R job inside the claim\'s project group (e.g. R1234).',
+            'The claims officer puts the Building & Insurance Manager on the R job as project manager, so he knows it\'s done.'],
+    note: 'No repairs? Cash settled or declined claims end here. The assessment and make safe still get invoiced.',
+    guides: [{ t: 'WorkGuru Guide: Claim needs repairs', d: 'Opening the R job', u: 'guide.html?team=claims#r-job' }] },
+  { id: 'alloc', lane: 'ins', dept: 'insurance', title: 'Repairs allocated', sum: 'The Building & Insurance Manager hands the R job to a supervisor and sets the dates.',
+    who: [['Building & Insurance Manager', 'Allocates every repair job', ['Steve M']]],
+    steps: ['Picks the supervisor, or the estimators for big jobs.', 'Fills in the supervisor allocated date.', 'Sets the job to Waiting To Start.', 'Sets the end date to the expected completion date (ECD).'],
+    guides: [{ t: 'WorkGuru Guide: Your repair jobs', d: 'For the construction team', u: 'guide.html?team=construction#repairs' }] },
+  { id: 'enquiry', lane: 'pri', dept: 'precon', title: 'Enquiry', tbc: true, sum: 'A private enquiry goes straight to Preconstruction.',
+    who: [['Project Coordinator', 'Takes every new enquiry', ['Samantha H']]],
+    steps: ['The enquiry comes to the Project Coordinator.', 'It goes to the estimators to price.'],
+    note: 'Still being worked out. More steps will be added once the private job process is confirmed.',
+    guides: [{ t: 'Private jobs guide', d: 'Coming soon' }] },
+  { id: 'sow', lane: 'all', dept: 'precon', title: 'Scope of works', sum: 'Who writes it depends on the job. Insurance jobs also get a redacted copy.',
+    who: [['Supervisor', 'Insurance repairs under $50k', ['Ben T', 'Mitch K', 'Ivan P', 'Marlene D']],
+          ['Senior Estimator and Estimating', 'Major jobs ($50k and up) and every private job', ['Michael H', 'Lorenze D']],
+          ['Project assistants', 'Insurance only: make the redacted copy, whoever\'s free', ['Kaizleigh B', 'Marie R', 'Lakisha P']]],
+    steps: ['Insurance repairs under $50k: the supervisor writes the scope.', 'Major jobs ($50k and up) and private jobs: the estimators write it.',
+            'Insurance jobs: a project assistant makes a redacted copy showing the total value only.'],
+    note: 'Under $50k is a small job, $50k and up is a major job. The Building & Insurance Manager decides who writes it, for now.',
+    guides: [{ t: 'Scope of Work Tracker', d: 'Google Sheet', u: 'https://docs.google.com/spreadsheets/d/1NlyJdy-7CwzEpK10OAuq-uf83GS2BQmPSDihki89TOU/edit' },
+             { t: 'Scope of works template', d: 'Coming soon' }, { t: 'How to redact a scope', d: 'Coming soon' }] },
+  { id: 'contract', lane: 'all', dept: 'precon', title: 'Contract', sum: 'The Project Coordinator puts the contract together and sends it for signing.',
+    who: [['Project Coordinator', 'Arranges and sends every contract', ['Samantha H']]],
+    steps: ['Puts together the contract with the scope (redacted for insurance) and a copy of the plans.', 'Brand new rebuild? Adds the drawings too.',
+            'Tells the team when it\'s ready, then sends it.', 'The client signs (and the insurer, on insurance jobs).'],
+    guides: [{ t: 'Contracts guide', d: 'Coming soon' }] },
+  { id: 'build', lane: 'all', dept: 'construction', title: 'Repairs and build', sum: 'Signed contract: Construction takes over and does the work.',
+    who: [['Construction Manager', 'Allocates the crew', ['Vince M']],
+          ['Project Manager and Supervisors', 'Run the job on site', ['Harry I', 'Ben T', 'Mitch K', 'Ivan P', 'Marlene D']]],
+    steps: ['Construction allocates the crew.', 'Work starts: set the job to In Progress. Running late? Update the end date.', 'Variation needed? New job in the same group, e.g. R1234-V1.',
+            'Work done and every PO received or cancelled (or a progress payment due): set Ready for Invoice.', 'Job ready to close: set Final Invoice Check.'],
+    time: ['Small jobs start within 3 weeks of allocation', 'Major jobs start 6–8 weeks after the permit', 'Project notes at least every 7 days'],
+    guides: [{ t: 'WorkGuru Guide: Your repair jobs', d: 'Statuses and end dates', u: 'guide.html?team=construction#repairs' },
+             { t: 'Supervisor Quick Guide', d: 'PDF', u: DRIVE('1yLrCJY3zJ-gPkb5k92Vj_ICrp4tnICuM') }] },
+  { id: 'finish', lane: 'all', dept: 'finance', title: 'Finish and invoice', soon: true, sum: 'Coming soon: invoicing and closing the job with Finance.' }
+];
+var DEPT_OF = { insurance: 'Insurance team', precon: 'Preconstruction', construction: 'Construction team', finance: 'Finance' };
+function deptColor(id) { var d = DEPTS.filter(function (x) { return x.id === id; })[0]; return d ? d.dc : '#000'; }
+function msCard(m, n) {
+  var g = (m.guides || []).filter(function (x) { return x.u; }).length;
+  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
+    '<span class="ms-n">' + n + '</span><span><b>' + esc(m.title) + (m.tbc ? '<span class="tbc">To be confirmed</span>' : '') + '</b><small>' + esc(m.sum) + '</small>' +
+    (m.soon ? '' : '<span class="who">' + DEPT_OF[m.dept] + '</span>') + '</span>' +
+    (m.soon ? '' : '<span class="side">' + (g ? '<span class="gcount">' + g + (g === 1 ? ' guide' : ' guides') + '</span>' : '') +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>') + '</button>';
+}
+function flowHtml() {
+  var ins = MILESTONES.filter(function (m) { return m.lane === 'ins'; }), pri = MILESTONES.filter(function (m) { return m.lane === 'pri'; }), all = MILESTONES.filter(function (m) { return m.lane === 'all'; });
+  var n = 0, line = '<div class="fl"></div>';
+  var insH = ins.map(function (m) { return msCard(m, ++n); }).join(line);
+  var priH = pri.map(function (m) { return msCard(m, 'P'); }).join(line);
+  var allH = all.map(function (m) { return msCard(m, ++n); }).join(line);
+  return '<p class="flow-intro">Click a milestone to see who does it, the steps and the guides.</p>' +
+    '<div class="lanes"><div class="lane ins"><div class="lane-h">Insurance claim <span class="tag mm">Master Menders</span></div>' + line + insH + '<div class="fl fill"></div></div>' +
+    '<div class="lane pri"><div class="lane-h">Private job <span class="tag">Peluso Build</span></div>' + line + priH + '<div class="fl fill dash"></div></div></div>' +
+    '<div class="join"><i class="h"></i><i class="v"></i></div><div class="shared">' + allH + '</div>';
+}
+function pchip(name) { var r = lookup(name); if (!r) return ''; return '<button type="button" class="pchip" data-pchip="' + esc(name) + '">' + av(r.p) + esc(name) + '</button>'; }
+function showMilestone(id) {
+  var m = MILESTONES.filter(function (x) { return x.id === id; })[0]; if (!m) return;
+  var clock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+  var h = '<span class="m-eb">' + (m.lane === 'ins' ? 'Insurance claim · ' : m.lane === 'pri' ? 'Private job · ' : '') + DEPT_OF[m.dept] + '</span>' +
+    '<h2>' + esc(m.title) + (m.tbc ? '<span class="tbc">To be confirmed</span>' : '') + '</h2><p class="m-sum">' + esc(m.sum) + '</p>';
+  h += '<div class="m-sec"><h3>Who</h3>' + m.who.map(function (w) { return '<div class="m-role"><b>' + esc(w[0]) + '</b><span>' + esc(w[1]) + '</span><div class="pchips">' + w[2].map(pchip).join('') + '</div></div>'; }).join('') + '</div>';
+  h += '<div class="m-sec"><h3>Steps</h3><ol class="m-steps">' + m.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>';
+  if (m.time) h += '<div class="m-sec"><h3>Timeframes</h3><div class="m-time">' + m.time.map(function (t) { return '<div>' + clock + '<span>' + esc(t) + '</span></div>'; }).join('') + '</div></div>';
+  if (m.note) h += '<div class="m-sec"><div class="m-note">' + esc(m.note) + '</div></div>';
+  if (m.guides && m.guides.length) h += '<div class="m-sec"><h3>Guides</h3><div class="m-guides">' + m.guides.map(function (g) {
+    if (!g.u) return '<div class="m-guide soon-g"><span>' + esc(g.t) + '<small>Coming soon</small></span></div>';
+    var ext = /^https?:/.test(g.u);
+    return '<a class="m-guide" href="' + g.u + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span>' + esc(g.t) + '<small>' + esc(g.d || '') + '</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>';
+  }).join('') + '</div></div>';
+  document.getElementById('mbody').innerHTML = h;
+  document.querySelectorAll('#mbody [data-pchip]').forEach(function (b) { b.addEventListener('click', function () { hideMilestone(); showPerson(b.getAttribute('data-pchip')); }); });
+  document.getElementById('mdrawer').hidden = false; document.getElementById('scrim').hidden = false;
+  document.querySelector('.m-close').focus();
+}
+function hideMilestone() { document.getElementById('mdrawer').hidden = true; document.getElementById('scrim').hidden = true; }
+document.querySelector('.m-close').addEventListener('click', hideMilestone);
+document.getElementById('scrim').addEventListener('click', hideMilestone);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideMilestone(); });
+function renderFlow() {
+  var f = document.getElementById('flow');
+  f.innerHTML = flowHtml();
+  f.querySelectorAll('[data-ms]').forEach(function (b) { b.addEventListener('click', function () { showMilestone(b.getAttribute('data-ms')); }); });
+}
 document.getElementById('scrim').addEventListener('click', hidePerson);
 document.querySelector('.d-close').addEventListener('click', hidePerson);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePerson(); });
@@ -385,6 +555,7 @@ document.getElementById('drawer').addEventListener('click', function (e) {
   var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, done); else done();
 });
+if (location.hash === '#how-a-job-moves') S.view = 'flow';   // direct link to the How a Job Moves tab
 render();
 </script>
 </body>
