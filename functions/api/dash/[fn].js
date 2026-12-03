@@ -131,7 +131,6 @@ async function mark(env, email, m, settings) {
 
 /** "You have X jobs to look at" for the department pages. Same rules as the dashboard's To do list. */
 const STAFF_CATS = ['status', 'open60', 'dates', 'details'];
-const ALLOCATORS = ['steven micallef'];   // Building & Insurance Manager: also sees every repair-dates problem
 async function mySummary(env, email, departments) {
   const [jobsStr, metaStr, marksStr] = await Promise.all([env.HUB.get('dash:jobs'), env.HUB.get('dash:meta'), env.HUB.get('dash:marks')]);
   const meta = metaStr ? JSON.parse(metaStr) : {};
@@ -140,16 +139,14 @@ async function mySummary(env, email, departments) {
   const name = (meta.names || {})[email] || nameFromEmail(email);
   const me = norm(name);
   let team = Object.entries(departments).find(([manager]) => norm(manager) === me)?.[1];
-  const allocator = ALLOCATORS.indexOf(me) !== -1;
   const now = Date.now(), cats = {};
   let jobs = 0;
   JSON.parse(jobsStr || '[]').forEach(j => {
-    const own = norm(j.manager) === me;
-    if (!team && own && j.team) team = j.team;
+    if (!me || norm(j.manager) !== me) return;
+    if (!team && j.team) team = j.team;
     if (!j.open) return;
     const live = (j.issues || []).filter(i => {
       if (STAFF_CATS.indexOf(i.c) === -1) return false;
-      if (!own && !(allocator && i.c === 'dates')) return false;
       const m = marks[j.key + '|' + i.c];
       if (!m) return true;
       if (m.a === 'done') return false;

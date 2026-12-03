@@ -651,9 +651,7 @@ function matches(j, useFilters) {
   if (j.kind !== STATE.kind) return false;
   if (STATE.mine) {
     var me = norm(STATE.viewAs ? STATE.viewAs.name : DATA.viewerName);
-    var mine = norm(j.manager) === me;
-    if (!mine && ALLOCATORS.indexOf(me) !== -1) mine = (j.issues || []).some(function (x) { return x.c === 'dates'; });
-    if (!mine) return false;
+    if (!me || norm(j.manager) !== me) return false;
   }
   if (!useFilters) return true;
   var t = $('fTeam').value, m = $('fManager').value, ty = $('fType').value, ins = $('fInsurer').value, ml = $('fMajor').value;
@@ -670,8 +668,6 @@ function matches(j, useFilters) {
 function hasFilters() { return STATE.tab === 'fix' || STATE.tab === 'done'; }
 function filtered(useFilters) { return DATA.jobs.filter(function (job) { return matches(job, useFilters); }); }
 function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-// The Building & Insurance Manager also sees every repair-dates problem under "View yours" (they allocate repairs).
-var ALLOCATORS = ['steven micallef'];
 var PERSON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>';
 function updateMine() {
   ['mineBtn', 'overviewMine'].forEach(function (id) {
