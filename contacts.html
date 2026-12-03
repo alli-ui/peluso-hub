@@ -6,8 +6,10 @@
 <title>Contacts · Peluso Group Hub</title>
 <link rel="icon" href="assets/p-black.png">
 <link rel="stylesheet" href="hub.css">
+<link rel="stylesheet" href="contacts.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<script src="contacts.js" defer></script>
 </head>
 <body data-page="contacts">
 <section class="pagehead">
@@ -17,17 +19,46 @@
     <div class="redline"></div>
   </div>
 </section>
-<main class="wrap">
-  <div class="grid-links">
-    <a class="qlink lift" data-link="companyPhoneList">
-      <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 8h4M3 16h4"/><circle cx="13" cy="9" r="2"/><path d="M9.5 16a3.5 3.5 0 0 1 7 0"/></svg></span>
-      <span><b>Company phone listing</b><small>Staff phone numbers and extensions</small></span>
-    </a>
+<main class="wrap contacts">
+  <div class="contact-tabs" role="tablist" aria-label="Contact lists">
+    <button id="employees-tab" type="button" role="tab" aria-controls="employees" aria-selected="true">Employee Directory</button>
+    <button id="trades-tab" type="button" role="tab" aria-controls="trades" aria-selected="false" tabindex="-1">Subcontractor Trades</button>
+  </div>
+  <section id="employees" class="directory" role="tabpanel" aria-labelledby="employees-tab">
+    <div class="directory-head">
+      <h2>Employee Directory</h2>
+      <a class="directory-source" data-link="companyPhoneList">Open company phone listing</a>
+    </div>
+    <div class="directory-controls" id="directoryControls" hidden>
+      <label class="directory-search">
+        <span>Search</span>
+        <input id="directoryQuery" type="search" autocomplete="off" placeholder="Name, role, extension or email">
+      </label>
+      <label>
+        <span>Department</span>
+        <select id="directoryDepartment"><option value="">All departments</option></select>
+      </label>
+      <label>
+        <span>Sort by</span>
+        <select id="directorySort">
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+          <option value="department">Department</option>
+        </select>
+      </label>
+    </div>
+    <p class="directory-status" id="directoryStatus" role="status">Loading the directory…</p>
+    <div id="directoryResults"></div>
+  </section>
+  <section id="trades" class="directory" role="tabpanel" aria-labelledby="trades-tab" hidden>
+    <div class="directory-head"><h2>Subcontractor Trades</h2></div>
+    <div class="grid-links">
     <a class="qlink lift" data-link="tradeContacts">
       <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zm4 0V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-11 0v2h4v-2"/></svg></span>
-      <span><b>Trades</b><small>Subcontractor and specialist contacts</small></span>
+      <span><b>Open subcontractor list</b><small>Subcontractor and specialist contacts</small></span>
     </a>
-  </div>
+    </div>
+  </section>
 </main>
 </body>
 </html>
