@@ -27,6 +27,46 @@
     arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>'
   };
 
+  var identity = null;
+  var preview = null;
+  function setPreview(person) {
+    preview = person;
+    try {
+      if (person) sessionStorage.setItem('hub-view-as', person.email);
+      else sessionStorage.removeItem('hub-view-as');
+    } catch (e) {}
+    var picker = document.getElementById('hubViewAs');
+    var exit = document.getElementById('hubViewAsExit');
+    picker.hidden = Boolean(person);
+    picker.value = person ? person.email : '';
+    exit.hidden = !person;
+    if (person) exit.textContent = 'Viewing as ' + person.name + ' ✕';
+    whoAmI(identity);
+    document.dispatchEvent(new CustomEvent('hub-view-as', { detail: person }));
+  }
+  function setupPreview(me) {
+    if (!me || !['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'].includes(String(me.email).toLowerCase())) return;
+    return fetch('/api/dash/viewAsStaff', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '[]' })
+      .then(function (res) { if (res.ok) return res.json(); })
+      .then(function (data) {
+        if (!data || !data.staff.length) return;
+        var picker = document.getElementById('hubViewAs');
+        var exit = document.getElementById('hubViewAsExit');
+        var staff = data.staff.filter(function (person) { return person.email !== String(me.email).toLowerCase(); });
+        staff.forEach(function (person) { picker.add(new Option(person.name, person.email)); });
+        if (!staff.length) return;
+        picker.hidden = false;
+        picker.addEventListener('change', function () {
+          setPreview(staff.find(function (person) { return person.email === picker.value; }) || null);
+          exit.focus();
+        });
+        exit.addEventListener('click', function () { setPreview(null); picker.focus(); });
+        var saved;
+        try { saved = sessionStorage.getItem('hub-view-as'); } catch (e) {}
+        if (saved) setPreview(staff.find(function (person) { return person.email === saved; }) || null);
+      }).catch(function () {});
+  }
+
   var PAGES = [
     ['index.html', 'Home', 'home'],
     ['construction.html', 'Construction', 'construction'],
@@ -43,6 +83,8 @@
       '<div class="brand"><a href="index.html"><img data-logo="p" src="assets/p-black.png" alt="Peluso Group Hub home" class="pdash"></a>' +
       '<nav class="tabs" aria-label="Main">' + tabs + '</nav></div>' +
       '<div class="me"><button type="button" class="toggle" id="themeBtn"></button>' +
+      '<select class="toggle" id="hubViewAs" aria-label="View the hub as a staff member" hidden><option value="">View as…</option></select>' +
+      '<button class="toggle" id="hubViewAsExit" type="button" title="Return to your own view" hidden></button>' +
       '<span class="avatar" id="avatar" title="">·</span></div>' +
       '</div></header>';
   }
@@ -91,13 +133,13 @@
     // who is signed in (Cloudflare Access adds this address once the lock is on)
     fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (me) { if (me && me.email) whoAmI(me); else whoAmI(null); })
+      .then(function (me) { identity = me; whoAmI(me); return setupPreview(me); })
       .catch(function () { whoAmI(null); });
   });
 
   function whoAmI(me) {
     var email = me && me.email ? String(me.email).toLowerCase() : '';
-    var name = (me && me.name) || (email ? email.split('@')[0] : '');
+    var name = (preview && preview.name) || (me && me.name) || (email ? email.split('@')[0] : '');
     var first = name ? name.split(/[ .]/)[0] : '';
     first = first ? first.charAt(0).toUpperCase() + first.slice(1) : '';
     var av = document.getElementById('avatar');
@@ -108,9 +150,10 @@
       var part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
       hi.textContent = part + (first ? ', ' + first + '.' : '.');
     }
-    var isMgmt = email && (C.management || []).map(function (e) { return e.toLowerCase(); }).indexOf(email) > -1;
+    var roleEmail = preview ? preview.email : email;
+    var isMgmt = roleEmail && (C.management || []).some(function (e) { return e.toLowerCase() === roleEmail; });
     // Before the lock is switched on there is no email, so show the tab while testing.
-    if (isMgmt || !email) document.querySelectorAll('[data-mgmt]').forEach(function (t) { t.hidden = false; });
+    document.querySelectorAll('[data-mgmt]').forEach(function (t) { t.hidden = !isMgmt && Boolean(email); });
   }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

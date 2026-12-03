@@ -7,12 +7,16 @@
     return fetch('/api/dash/' + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify([arg || {}]) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); });
   }
+  var preview = '', summaryRequest = 0;
   var CAT_NAMES = { status: 'update the status', open60: 'open 60+ days', dates: 'repair dates', details: 'fix details' };
 
   // ---- Your jobs card ----
   function mine() {
     var box = $('mine'); if (!box) return;
-    api('mySummary').then(function (s) {
+    var request = ++summaryRequest;
+    box.classList.add('loading');
+    api('mySummary', { viewAs: preview }).then(function (s) {
+      if (request !== summaryRequest) return;
       var first = String(s.name || '').split(' ')[0];
       $('mineCount').textContent = s.jobs;
       $('mineText').textContent = s.jobs === 1 ? 'job for you to look at' : 'jobs for you to look at';
@@ -22,6 +26,10 @@
         (s.jobs ? '' : '<span class="chip ok">All clear. Nice work.</span>');
       box.classList.remove('loading');
     }).catch(function () {
+      if (request !== summaryRequest) return;
+      $('mineCount').textContent = '–';
+      $('mineHi').textContent = '';
+      $('mineChips').textContent = '';
       $('mineText').textContent = 'Open the dashboard to see your list';
       box.classList.remove('loading');
     });
@@ -38,13 +46,13 @@
         return '<article class="update"><span class="pill">' + esc(fmt(u.at)) + ' · ' + esc(team) + '</span><b>' + esc(u.title) + '</b>' +
           (u.text ? '<span>' + esc(u.text) + '</span>' : '') +
           (u.link ? '<a class="ulink" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkText || 'Open') + ' &rarr;</a>' : '') +
-          (r.canEdit ? '<button class="link rm" type="button" data-rm="' + esc(u.id) + '">Remove</button>' : '') + '</article>';
+          (r.canEdit && !preview ? '<button class="link rm" type="button" data-rm="' + esc(u.id) + '">Remove</button>' : '') + '</article>';
       }).join('') + cfg.map(function (u) {
         return '<article class="update"><span class="pill">' + esc(u.date) + ' · ' + esc(u.team) + '</span><b>' + esc(u.title) + '</b><span>' + esc(u.text) + '</span>' +
           (u.link ? '<a class="ulink" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkText || 'Open') + ' &rarr;</a>' : '') + '</article>';
       }).join('');
       box.innerHTML = html || '<p class="muted">No team updates yet. Tips shared in the team chat go here.</p>';
-      $('tuEdit').hidden = !r.canEdit;
+      $('tuEdit').hidden = !r.canEdit || Boolean(preview);
       box.querySelectorAll('[data-rm]').forEach(function (b) {
         b.addEventListener('click', function () {
           if (!confirm('Remove this update?')) return;
@@ -54,9 +62,19 @@
     }
     api('teamUpdates', { team: team }).then(draw).catch(function () { draw({ updates: [] }); });
     var form = $('tuForm');
+    document.addEventListener('hub-view-as', function () {
+      form.hidden = true;
+      $('tuEdit').hidden = true;
+      box.querySelectorAll('[data-rm]').forEach(function (button) { button.hidden = true; });
+      var target = preview;
+      api('teamUpdates', { team: team, viewAs: target }).then(function (result) {
+        if (target === preview) draw(result);
+      }).catch(function () {});
+    });
     $('tuEdit').addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('input').focus(); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (preview) return;
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
       api('teamUpdates', { team: team, action: 'add', title: form.title.value, text: form.text.value, link: form.link.value, linkText: form.linkText.value })
         .then(function (r) { form.reset(); form.hidden = true; draw(r); })
@@ -78,5 +96,9 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); }); });
   }
 
+  document.addEventListener('hub-view-as', function (event) {
+    preview = event.detail ? event.detail.email : '';
+    mine();
+  });
   document.addEventListener('DOMContentLoaded', function () { mine(); updates(); folders(); });
 })();

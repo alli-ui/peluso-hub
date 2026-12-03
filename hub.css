@@ -164,3 +164,10 @@ footer.foot img{width:18px;height:18px}
 .tuform[hidden]{display:none}
 .tuform input,.tuform textarea{width:100%;box-sizing:border-box;min-width:0}
 .folder .pop{top:118px}
+
+/* Shared staff preview and department update controls */
+.me [hidden], .team-add[hidden]{display:none}
+.me .toggle{max-width:100%}
+.team-add{height:34px;padding:0 12px;cursor:pointer;font:600 13px Inter,sans-serif}
+.team-add:hover{background:var(--chip)}
+@media (max-width:520px){.me{flex-wrap:wrap;gap:8px}.sec-h{flex-wrap:wrap}}
