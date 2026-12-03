@@ -33,7 +33,7 @@
     var box = $('tupdates'); if (!box) return;
     var team = box.getAttribute('data-team');
     function draw(r) {
-      var cfg = ((window.HUB_CONFIG || {}).updates || []).filter(function (u) { return u.team === 'All staff' || u.team === team; });
+      var cfg = [];   // company announcements stay on the home page; team updates are the team's own tips
       var html = (r.updates || []).map(function (u) {
         return '<article class="update"><span class="pill">' + esc(fmt(u.at)) + ' · ' + esc(team) + '</span><b>' + esc(u.title) + '</b>' +
           (u.text ? '<span>' + esc(u.text) + '</span>' : '') +
@@ -43,7 +43,7 @@
         return '<article class="update"><span class="pill">' + esc(u.date) + ' · ' + esc(u.team) + '</span><b>' + esc(u.title) + '</b><span>' + esc(u.text) + '</span>' +
           (u.link ? '<a class="ulink" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkText || 'Open') + ' &rarr;</a>' : '') + '</article>';
       }).join('');
-      box.innerHTML = html || '<p class="muted">No updates yet.</p>';
+      box.innerHTML = html || '<p class="muted">No team updates yet. Tips shared in the team chat go here.</p>';
       $('tuEdit').hidden = !r.canEdit;
       box.querySelectorAll('[data-rm]').forEach(function (b) {
         b.addEventListener('click', function () {
