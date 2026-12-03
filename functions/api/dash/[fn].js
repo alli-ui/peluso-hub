@@ -73,7 +73,7 @@ export async function onRequestPost(ctx) {
         if (target && (!isAdmin(who.email) || !allowed(target) || !Object.hasOwn(meta0.names || {}, target)))
           return json({ error: 'This staff preview is unavailable.' }, 403);
         if (target && arg.action) return json({ error: 'Staff preview is read-only.' }, 403);
-        if (params.fn === 'mySummary') return await mySummary(env, target || who.email);
+        if (params.fn === 'mySummary') return await mySummary(env, target || who.email, settings.depts || {});
         return await teamUpdates(env, who.email, arg || {}, Boolean(target));
       }
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
@@ -132,18 +132,21 @@ async function mark(env, email, m, settings) {
 /** "You have X jobs to look at" for the department pages. Same rules as the dashboard's To do list. */
 const STAFF_CATS = ['status', 'open60', 'dates', 'details'];
 const ALLOCATORS = ['steven micallef'];   // Building & Insurance Manager: also sees every repair-dates problem
-async function mySummary(env, email) {
+async function mySummary(env, email, departments) {
   const [jobsStr, metaStr, marksStr] = await Promise.all([env.HUB.get('dash:jobs'), env.HUB.get('dash:meta'), env.HUB.get('dash:marks')]);
   const meta = metaStr ? JSON.parse(metaStr) : {};
   const marks = mergeMarks(meta.sheetMarks || {}, marksStr ? JSON.parse(marksStr) : {});
   const norm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const me = norm((meta.names || {})[email] || nameFromEmail(email));
+  const name = (meta.names || {})[email] || nameFromEmail(email);
+  const me = norm(name);
+  let team = Object.entries(departments).find(([manager]) => norm(manager) === me)?.[1];
   const allocator = ALLOCATORS.indexOf(me) !== -1;
   const now = Date.now(), cats = {};
   let jobs = 0;
   JSON.parse(jobsStr || '[]').forEach(j => {
-    if (!j.open) return;
     const own = norm(j.manager) === me;
+    if (!team && own && j.team) team = j.team;
+    if (!j.open) return;
     const live = (j.issues || []).filter(i => {
       if (STAFF_CATS.indexOf(i.c) === -1) return false;
       if (!own && !(allocator && i.c === 'dates')) return false;
@@ -158,7 +161,7 @@ async function mySummary(env, email) {
     jobs++;
     live.forEach(i => { cats[i.c] = (cats[i.c] || 0) + 1; });
   });
-  return json({ name: (meta.names || {})[email] || nameFromEmail(email), jobs, cats, refreshedAt: meta.refreshedAt || 0 });
+  return json({ name, team: ['Insurance', 'Construction'].includes(team) ? team : '', jobs, cats, refreshedAt: meta.refreshedAt || 0 });
 }
 
 /** Team updates on the department pages. Anyone signed in can read; the editors below can add and remove. */
