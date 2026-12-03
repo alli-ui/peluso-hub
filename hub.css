@@ -133,14 +133,18 @@ footer.foot img{width:18px;height:18px}
 .sec-h h3{margin:0}
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px 12px}
 .folder{position:relative;display:flex;flex-direction:column;align-items:center}
-.folder>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.folder .tiles{width:76px;height:76px;border-radius:20px;background:var(--chip);border:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;box-sizing:border-box;transition:transform .15s}
-.folder>button:hover .tiles{transform:translateY(-2px)}
+.folder>button,.folder>.folder-shortcut{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.folder .tiles{width:76px;height:76px;aspect-ratio:1;flex:none;border-radius:20px;background:var(--chip);border:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:12px;box-sizing:border-box;transition:transform .15s}
+.folder>button:hover .tiles,.folder>.folder-shortcut:hover .tiles{transform:translateY(-2px)}
+.folder>button:focus-visible,.folder>.folder-shortcut:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:8px}
+.folder .tiles i:only-child{grid-area:1/1/-1/-1}
+.folder .tiles i:first-child:nth-last-child(2),.folder .tiles i:nth-child(2):last-child{grid-row:1/-1;aspect-ratio:1;align-self:center}
+.folder .tiles .contacts-icon{background:#e9e2f2;color:#584471;border-radius:13px}
 .folder.open .tiles{border-color:var(--text)}
 .folder .tiles i{border-radius:6px;font-style:normal;font-size:10px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center}
 .folder .fname{font-size:14px;font-weight:600;color:var(--text)}
 .folder .fsub{font-size:12px;color:var(--muted);margin-top:-6px}
-.folder .pop{display:none;position:absolute;top:96px;left:50%;transform:translateX(-50%);z-index:20;min-width:260px;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.folder .pop{display:none;position:absolute;top:96px;left:50%;transform:translateX(calc(-50% + var(--popup-shift, 0px)));z-index:20;width:min(290px,calc(100vw - 36px));padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.18)}
 .folder.open .pop{display:flex;flex-direction:column;gap:4px}
 .pop a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text)}
 .pop a:hover{background:var(--chip)}
