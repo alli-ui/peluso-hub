@@ -26,11 +26,11 @@
       details.hidden = !ownTeam;
       prompt.hidden = Boolean(ownTeam);
       prompt.textContent = s.team ? 'Looking for your team’s dashboard?' : 'Open the dashboard to see your jobs.';
-      link.href = s.team ? 'dashboard.html?team=' + encodeURIComponent(s.team) : 'dashboard.html';
+      link.href = s.team ? 'dashboard.html?team=' + encodeURIComponent(s.team) + '&mine=1' : 'dashboard.html?mine=1';
       link.textContent = s.team ? 'Open ' + s.team + ' dashboard' : 'Open dashboard';
       link.hidden = false;
       $('mineCount').textContent = s.jobs;
-      $('mineText').textContent = s.jobs === 1 ? 'job for you to look at' : 'jobs for you to look at';
+      $('mineText').textContent = s.jobs === 1 ? 'WorkGuru job to look at' : 'WorkGuru jobs to look at';
       $('mineHi').textContent = first ? 'Hi ' + first + ',' : '';
       $('mineChips').innerHTML = Object.keys(CAT_NAMES).filter(function (c) { return s.cats[c]; })
         .map(function (c) { return '<span class="chip">' + s.cats[c] + ' ' + CAT_NAMES[c] + '</span>'; }).join('') ||
@@ -39,7 +39,7 @@
     }).catch(function () {
       if (request !== summaryRequest) return;
       prompt.textContent = 'Open the dashboard to see your jobs.';
-      link.href = 'dashboard.html';
+      link.href = 'dashboard.html?mine=1';
       link.textContent = 'Open dashboard';
       link.hidden = false;
       box.classList.remove('loading');

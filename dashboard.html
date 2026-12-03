@@ -50,7 +50,9 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 14px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .dash .filters label { display: grid; gap: 3px; font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .dash .filters select, .dash .filters input { min-width: 150px; font: 14px var(--font-body); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; text-transform: none; letter-spacing: 0; color: var(--fg); }
-.dash .filters input[type=search] { min-width: 220px; }
+.dash .filters .job-search, .dash #mineBtn { width: 220px; max-width: 100%; }
+.dash .filters #fSearch, .dash #mineBtn { min-width: 0; height: 44px; }
+.dash #mineBtn { justify-content: center; }
 .dash .link { border: 0; background: none; padding: 6px 0; color: var(--accent); font: 600 13px var(--font-body); cursor: pointer; }
 /* Claims / Private switch */
 .dash .kindsw { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 2px; }
@@ -112,12 +114,11 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .filters[hidden] { display: none; }
 .dash .mine { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; box-shadow: none; }
 .dash .mine[aria-pressed="true"] { background: #b62431; color: #fff; border-color: #b62431; }
-.dash .category-all { --category: #eae5f4; --category-selected: #dcd2ee; --category-ink: #4a3c67; }
+.dash .category-all { --category: #dcefe3; --category-selected: #c6e5d1; --category-ink: #25583c; }
 .dash .category-status { --category: #e6effb; --category-selected: #d3e3f8; --category-ink: #294b76; }
 .dash .category-open60 { --category: #fff0dc; --category-selected: #fce2bd; --category-ink: #70461d; }
 .dash .category-dates { --category: #f4e7f1; --category-selected: #ead4e5; --category-ink: #673d5f; }
 .dash .category-details { --category: #e0f0ea; --category-selected: #cce7dc; --category-ink: #28574a; }
-.dash .category-requests { --category: #f5e8e4; --category-selected: #eed8d0; --category-ink: #68463d; }
 .dash .category-variation { --category: #e9edf4; --category-ink: #48556a; }
 .dash .overview-about { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .dash .overview-about > div { flex: 1 1 290px; }
@@ -261,7 +262,6 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
     <button role="tab" aria-selected="false" data-tab="fix">To do <span class="count" id="fixCount">0</span></button>
     <button role="tab" aria-selected="false" data-tab="done">Done <span class="count" id="doneCount">0</span></button>
     <button role="tab" aria-selected="false" data-tab="flags" id="flagsTab" hidden>Flags <span class="count" id="flagCount" hidden>0</span></button>
-    <button role="tab" aria-selected="false" data-tab="billing" id="billingTab" hidden>Management</button>
     <button role="tab" aria-selected="false" data-tab="settings" id="settingsTab" hidden>Settings</button>
   </nav>
 </div></section>
@@ -269,6 +269,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 <section class="filters" id="filters" aria-label="Filters" hidden>
   <label>Showing
     <span class="kindsw" role="group" aria-label="Insurance or private jobs">
+      <button type="button" data-kind="all" id="allKinds" aria-pressed="false" hidden>All jobs</button>
       <button type="button" data-kind="claim" aria-pressed="true">Insurance</button>
       <button type="button" data-kind="private" aria-pressed="false">Private</button>
     </span>
@@ -278,8 +279,8 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <label>Job type <select id="fType"></select></label>
   <label id="lInsurer">Insurer <select id="fInsurer"></select></label>
   <label>Major loss <select id="fMajor"><option value="">All</option><option value="yes">Major loss only</option><option value="no">Not major loss</option></select></label>
-  <label>Search <input id="fSearch" type="search" placeholder="Job no, name, client…"></label>
-  <button class="btn sm mine" id="mineBtn" type="button" aria-pressed="false">View yours</button>
+  <label class="job-search">Search <input id="fSearch" type="search" placeholder="Job no, name, client…"></label>
+  <button class="btn mine" id="mineBtn" type="button" aria-pressed="false">View yours</button>
   <button class="link" id="reset" type="button">Reset</button>
   <button class="btn ghost" id="export" type="button" style="margin-left:auto" title="Download what you're looking at (with your filters) as a CSV that opens in Excel or Google Sheets">Export</button>
 </section>
@@ -358,64 +359,6 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
     <div class="card" style="margin-top:20px">
       <h2>Resolved in the last 2 weeks</h2>
       <div class="tablewrap"><table id="tResolved"></table></div>
-    </div>
-  </div>
-
-  <!-- MANAGEMENT (only sent to people on the Billing viewers list) -->
-  <div id="tab-billing" class="tabpanel" hidden>
-    <div class="about">
-      <h2>Management to do <span class="draft">Draft, being checked with Finance</span></h2>
-      <p>Money checks that used to sit on the staff To do list. Management only. These rules are still being checked with Finance, so treat this as a first look.</p>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <h2>Choose a category</h2>
-      <div class="cats" id="mCats"></div>
-      <div class="info" id="mCatInfo"></div>
-      <div class="tablewrap"><table id="tMgmt"></table></div>
-    </div>
-    <section id="staffReports" hidden>
-    <div class="card" style="margin-top:20px"><h2>Open jobs by staff member</h2><button class="clear" type="button" hidden></button><p class="sub">How many open jobs each staff member has, coloured by age (oldest on the right).</p><div id="ageLegend" class="legend"></div><div id="cManager"></div></div>
-      <div class="card" style="margin-top:20px"><h2>Open major loss jobs by staff member</h2><button class="clear" type="button" hidden></button><p class="sub">Open jobs marked as major loss (the job name says "major loss", or the job no. starts ML or MJ).</p><div id="cMajor"></div></div>
-    <div class="card" style="margin-top:20px">
-      <h2 id="oldTitle">Oldest open jobs</h2><button class="clear" type="button" hidden></button><p class="sub">Click a job number to copy it and open WorkGuru. Click a column heading to sort.</p>
-      <div class="tablewrap"><table id="tOld"></table></div>
-      <button class="link more" id="oldMore" type="button">Show all</button>
-    </div>
-    </section>
-    <div id="billOld" hidden>
-    <div class="about" style="margin-top:20px">
-      <h2>About Management</h2>
-      <p>Management only. Invoice figures come from WorkGuru invoices and are <b>ex GST</b> (draft and voided invoices are left out), counted in the month of the invoice date. The margin report also uses each job's actual cost in WorkGuru (labour + purchases).</p>
-    </div>
-    <p class="notice" id="matchNote" style="margin-top:20px" hidden></p>
-    <div class="card" style="margin-top:20px" id="accessCard">
-      <h2>Who can see this dashboard</h2>
-      <p class="sub">Only people on the Management list see this box. People on the Management list can also open the dashboard. Changes apply the next time someone opens the page. To open it to all staff, add <b>everyone</b> to Dashboard.</p>
-      <div class="rep-ctl">
-        <label>Email <input type="email" id="aEmail" placeholder="name@pelusogroup.com.au" style="min-width:260px"></label>
-        <label>Give access to <select id="aList"><option value="viewers">Dashboard (Overview + To do)</option><option value="billing">Management (adds this tab)</option></select></label>
-        <button class="btn" id="aAdd" type="button">Add</button>
-      </div>
-      <div class="grid2"><div><h3 class="acch">Dashboard</h3><div class="chips" id="aViewers"></div></div><div><h3 class="acch">Management</h3><div class="chips" id="aBilling"></div></div></div>
-    </div>
-    <div class="tiles" id="bTiles" style="margin-top:20px"></div>
-    <div class="card" style="margin-top:20px"><h2>Invoiced by month</h2><button class="clear" type="button" hidden></button><p class="sub">Total invoiced each month, by invoice date.</p><div id="cInvMonth"></div></div>
-    <div class="card" style="margin-top:20px"><h2>Invoiced by staff member</h2><button class="clear" type="button" hidden></button><p class="sub">Average is per claim (all jobs on a claim added together).</p><div class="tablewrap"><table id="tInvMgr"></table></div></div>
-    <div class="card" style="margin-top:20px" id="marginCard">
-      <h2>Completed jobs &amp; margin by supervisor</h2>
-      <p class="sub">Completed jobs with an invoice. Variations are added to their main job (same claim, or same address for private jobs). Margin = (net invoiced − actual cost) ÷ net invoiced. This report has its own filters, covers the Supervisors team (set on the Teams tab of the dashboard sheet) and includes claims and private jobs.</p>
-      <div class="rep-ctl">
-        <label>Supervisor <select id="mPm"></select></label>
-        <label>Jobs <select id="mKind"><option value="">Claims and private</option><option value="claim">Claims only</option><option value="private">Private only</option></select></label>
-        <label>Completed from <input type="date" id="mFrom"></label>
-        <label>to <input type="date" id="mTo"></label>
-        <button class="btn ghost" id="mExport" type="button" style="margin-left:auto">Export this report</button>
-      </div>
-      <div class="tiles" id="mTiles"></div>
-      <p class="split" id="mSplit"></p>
-      <p class="split" id="mExcl"></p>
-      <div class="tablewrap" style="margin-top:12px"><table id="tMargin"></table></div>
-    </div>
     </div>
   </div>
 
@@ -521,8 +464,8 @@ var google = { script: { run: (function makeRun(h) {
     };
   } });
 })({}) } };
-var DATA = { jobs: [], marks: {}, requests: [] };
-var STATE = { tab: 'overview', group: 'staff', kind: 'claim', showAllOld: false, showAllFix: false, sort: {}, cat: null };
+var DATA = { jobs: [], marks: {} };
+var STATE = { tab: 'overview', kind: 'claim', showAllFix: false, sort: {}, cat: 'all' };
 var FIX_CHECK_HOURS = 6, WAIT_DAYS = 7;
 var WG_URL = 'https://app.workguru.io/App/Projects/Index';
 var AGE = [
@@ -532,27 +475,18 @@ var AGE = [
   { key: 'over', label: 'Over 60 days', color: 'var(--age-over)' }
 ];
 var CATS = [
-  { c: 'status', g: 'staff', title: 'Update the status', short: 'Done, but the status hasn\'t moved',
+  { c: 'status', title: 'Update the status', short: 'Done, but the status hasn\'t moved',
     what: 'Assessment and make safe jobs still at In Progress with costs recorded, and jobs that are fully invoiced but still at an early status.',
     todo: 'Assessment done: set BA Complete. Make safe done: set Make Safe Complete. Accounts then chase the supplier invoices. Only set Ready for Invoice yourself when every PO is received or cancelled. Fully invoiced: set Final Invoice Check.', guide: 'guide.html#statuses' },
-  { c: 'open60', g: 'staff', title: 'Open 60+ days', short: 'Oldest first',
+  { c: 'open60', title: 'Open 60+ days', short: 'Oldest first',
     what: 'Jobs open more than 60 days, including ones at a waiting status. Jobs already with Accounts (BA Complete, Make Safe Complete, Ready for Invoice, Invoiced, Final Invoice Check) aren\'t counted.',
     todo: 'Move the job forward, or chase whoever it\'s waiting on and add a note saying why. If it\'s held up by someone else, click "Waiting on…" to hide it for 1 week.', guide: 'guide.html#statuses' },
-  { c: 'dates', g: 'staff', title: 'Repair dates', short: 'No end date, or past it',
+  { c: 'dates', title: 'Repair dates', short: 'No end date, or past it',
     what: 'Repair jobs at Waiting To Start or In Progress with no end date (ECD), or past their end date.',
     todo: 'When the supervisor and dates are allocated, set the end date in WorkGuru to the expected completion date. Past it? Update the end date, or move the job on if the work is finished.', guide: 'guide.html#repairs' },
-  { c: 'details', g: 'staff', title: 'Fix job details', short: 'Missing or wrong details',
+  { c: 'details', title: 'Fix job details', short: 'Missing or wrong details',
     what: 'Missing staff member, insurer, claim number or project group. Wrong job letter, a job number used twice, a possible duplicate or empty job, or a status we no longer use.',
     todo: 'Fix it in WorkGuru. It drops off this list at the next refresh. Every job must sit in its claim\'s project group.', guide: 'guide.html#numbers' },
-  { c: 'requests', g: 'staff', title: 'Management requests', short: 'Asked for by management',
-    what: 'Jobs or tasks management has asked the team to look at.',
-    todo: 'Do what\'s asked, then click Done. Your name and the date are recorded.' },
-  { c: 'm_costs', g: 'mgmt', title: 'Costs higher than billed', short: 'Supplier costs above invoiced',
-    what: 'Jobs where supplier costs are more than the amount invoiced (small differences are ignored). Repairs still in progress are left out (progress claims), unless the job is with Accounts.',
-    todo: 'Check whether a variation or another invoice is needed. If the costs can\'t be recovered, add a note in WorkGuru saying why.' },
-  { c: 'm_nocost', g: 'mgmt', title: 'Invoiced but no costs', short: 'Margin would read 100%',
-    what: 'Invoiced jobs (completed, or with Accounts) that have no labour or purchase costs recorded.',
-    todo: 'Add the labour and purchase costs in WorkGuru so the margin is right, or note why there are none.' }
 ];
 var ALLCAT = { c: 'all', title: 'All categories', short: 'Everything in one list',
   what: 'Every job with something to look at. One row per job, with each problem tagged.',
@@ -566,8 +500,6 @@ function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function fmtDate(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 function fmtTime(ms) { return new Date(ms).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); }
-function money(n) { n = Math.round(n || 0); return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-AU'); }
-function money2(n) { n = n || 0; return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function count(list, keyFn) { var m = {}; list.forEach(function (x) { var k = keyFn(x); if (k == null) return; m[k] = (m[k] || 0) + 1; }); return m; }
 function sortedEntries(m) { return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }); }
 function uniq(arr) { return arr.filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(); }
@@ -631,7 +563,7 @@ function fillSelect(id, values, allLabel) {
   el.innerHTML = '<option value="">' + allLabel + '</option>' + values.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
   if (values.indexOf(cur) !== -1) el.value = cur;
 }
-function kindJobs() { return DATA.jobs.filter(function (j) { return j.kind === STATE.kind; }); }
+function kindJobs() { return DATA.jobs.filter(function (j) { return STATE.kind === 'all' || j.kind === STATE.kind; }); }
 function setupFilters() {
   var J = kindJobs();
   fillSelect('fTeam', uniq(J.map(function (j) { return j.team; }).concat(TEAM_LINK || [])), 'All departments');
@@ -639,8 +571,8 @@ function setupFilters() {
   fillSelect('fType', uniq(J.map(function (j) { return j.type; })), 'All types');
   fillSelect('fInsurer', uniq(J.map(function (j) { return j.insurerGroup; })), 'All insurers');
   $('lInsurer').hidden = STATE.kind !== 'claim';
-  $('insCard').hidden = STATE.kind !== 'claim';
-  $('recTitle').textContent = STATE.kind === 'claim' ? 'New claims received by month' : 'New private jobs by month';
+  $('insCard').hidden = STATE.kind === 'private';
+  $('recTitle').textContent = STATE.kind === 'private' ? 'New private jobs by month' : 'New claims received by month';
 }
 function fillManagers() {
   var t = $('fTeam').value;
@@ -648,7 +580,8 @@ function fillManagers() {
 }
 $('fTeam').addEventListener('change', fillManagers);
 function matches(j, useFilters) {
-  if (j.kind !== STATE.kind) return false;
+  var kind = STATE.kind === 'all' && !useFilters ? 'claim' : STATE.kind;
+  if (kind !== 'all' && j.kind !== kind) return false;
   if (STATE.mine) {
     var me = norm(STATE.viewAs ? STATE.viewAs.name : DATA.viewerName);
     if (!me || norm(j.manager) !== me) return false;
@@ -668,11 +601,9 @@ function matches(j, useFilters) {
 function hasFilters() { return STATE.tab === 'fix' || STATE.tab === 'done'; }
 function filtered(useFilters) { return DATA.jobs.filter(function (job) { return matches(job, useFilters); }); }
 function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-var PERSON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>';
 function updateMine() {
   ['mineBtn', 'overviewMine'].forEach(function (id) {
     $(id).setAttribute('aria-pressed', STATE.mine);
-    $(id).innerHTML = PERSON_ICON + 'View yours';
   });
 }
 function setMine(on) {
@@ -691,7 +622,7 @@ document.querySelectorAll('[data-kind]').forEach(function (b) {
     STATE.kind = b.getAttribute('data-kind');
     document.querySelectorAll('[data-kind]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     ['fTeam', 'fManager', 'fType', 'fInsurer'].forEach(function (id) { $(id).value = ''; });
-    STATE.oldFilter = null; STATE.cat = null;
+    STATE.cat = 'all'; STATE.showAllFix = false;
     setupFilters(); render();
   });
 });
@@ -759,28 +690,21 @@ document.querySelectorAll('.tabs [data-tab]').forEach(function (b) {
   b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); render(); });
 });
 function showTab(name) {
+  if (name === 'fix' && STATE.tab !== name) { STATE.cat = 'all'; STATE.showAllFix = false; }
   STATE.tab = name;
   $('filters').hidden = !hasFilters();
   document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === name); });
   document.querySelectorAll('.tabpanel').forEach(function (p) { p.hidden = p.id !== 'tab-' + name; });
 }
 
-/* ---------- Needs fixing: items, marks and requests ---------- */
-// Every problem on every job becomes one item. Marks (Mark fixed / Waiting on) decide where it shows.
-function fixItems(J, useFilters) {
-  var items = [], now = Date.now(), jobByNo = {};
-  DATA.jobs.forEach(function (j) { var k = normNo(j.no); if (!jobByNo[k] || j.open) jobByNo[k] = j; });
+/* ---------- Needs fixing: items and marks ---------- */
+function fixItems(J) {
+  var items = [], now = Date.now();
   J.forEach(function (j) {
     (j.issues || []).forEach(function (i) {
+      if (!catOf(i.c) || (STATE.mine && !j.open && !i.r)) return;
       items.push(placeItem({ job: j, c: i.c, t: i.t, d: i.d, key: j.key + '|' + i.c, rec: !!i.r }, now));
     });
-  });
-  var anyFilter = STATE.mine || (useFilters && activeFilters().length > 0);
-  (DATA.requests || []).forEach(function (r) {
-    var j = r.no ? jobByNo[normNo(r.no)] : null;
-    if (j ? !matches(j, useFilters) : anyFilter) return;   // general requests show when nothing is filtered
-    items.push(placeItem({ job: j || { no: r.no, name: '', manager: '', status: '', days: null }, c: 'requests',
-      t: r.text, d: 'Requested by ' + (r.by || 'management') + (r.date ? ' on ' + fmtDate(r.date) : ''), key: r.key + '|requests', req: r.key }, now));
   });
   return items;
 }
@@ -818,9 +742,9 @@ function markMany(list, action, reason) {
     action === 'resolved' ? 'Resolved. ' + 'The staff member will see your reply on the job.' :
     action === 'done' ? 'Request marked done.' : 'Undone. It\'s back on the list.';
   google.script.run
-    .withSuccessHandler(function (r) { DATA.marks = r.marks || DATA.marks; DATA.requests = r.requests || DATA.requests; render(); toast(msg); })
+    .withSuccessHandler(function (r) { DATA.marks = r.marks || DATA.marks; render(); toast(msg); })
     .withFailureHandler(function (e) { list.forEach(function (it) { if (prev[it.key]) DATA.marks[it.key] = prev[it.key]; else delete DATA.marks[it.key]; }); render(); toast('That didn\'t save: ' + e.message, true); })
-    .claimsMark({ action: action, reason: reason || '', items: list.map(function (it) { return { key: it.key, cat: it.c, no: it.job.no, name: it.job.name, request: it.req || '' }; }) });
+    .claimsMark({ action: action, reason: reason || '', items: list.map(function (it) { return { key: it.key, cat: it.c, no: it.job.no, name: it.job.name }; }) });
 }
 var ITEMS = [];
 var ROWS = [];
@@ -897,8 +821,7 @@ $('waitDlg').addEventListener('close', function () {
   markMany(items, 'waiting', v);
 });
 
-function inGroup(i) { var c = catOf(i.c); return c && c.g === STATE.group; }
-function itemJob(i) { return i.req ? 'req|' + i.key : (i.job.key || i.job.no); }
+function itemJob(i) { return i.job.key || i.job.no; }
 /* Rows for a category: every job with a problem in it, showing ALL of that job's problems (tagged). */
 function rowsFor(list, cat) {
   var keys = {};
@@ -953,7 +876,7 @@ function jobRows(items) {
   // one row per job: all its problems together, one set of buttons
   var by = {}, out = [];
   items.forEach(function (i) {
-    var k = i.req ? 'req|' + i.key : i.job.key || i.job.no;
+    var k = itemJob(i);
     if (!by[k]) { by[k] = { items: [], job: i.job }; out.push(by[k]); }
     by[k].items.push(i);
   });
@@ -968,26 +891,21 @@ function jobRows(items) {
 function rowIdx(r) { ROWS.push(r); return ROWS.length - 1; }
 function actsHtml(r) {
   var k = rowIdx(r), dis = STATE.viewAs ? ' disabled title="You\'re viewing as someone else"' : '';
-  if (r.items[0].c === 'requests') return '<span class="acts"><button class="btn sm done-action" type="button" data-act="done" data-r="' + k + '"' + dis + '>Done</button></span>';
   return '<span class="acts"><button class="btn sm done-action" type="button" data-act="fixed" data-r="' + k + '"' + (dis || ' title="I\'ve fixed this in WorkGuru"') + '>Done</button>' +
     '<button class="btn ghost sm" type="button" data-act="waiting" data-r="' + k + '"' + (dis || ' title="It\'s held up by someone else"') + '>Waiting on…</button>' +
     (r.flag ? '' : '<button class="btn ghost sm flagbtn" type="button" data-act="flag" data-r="' + k + '"' + (dis || ' title="Raise this with ' + LEADER + '"') + '>Flag</button>') + '</span>';
 }
 function renderFix(J) {
-  var all = fixItems(J, hasFilters());
+  var all = fixItems(J);
   ITEMS = all; ROWS = [];
-  var mine = all.filter(inGroup);
-  var list = mine.filter(function (i) { return i.where === 'list'; });
+  var list = all.filter(function (i) { return i.where === 'list'; });
   var byCat = count(list, function (i) { return i.c; });
-  var staffList = all.filter(function (i) { return i.where === 'list' && catOf(i.c) && catOf(i.c).g === 'staff'; });
-  $('fixCount').textContent = uniq(staffList.map(function (i) { return i.req ? i.key : i.job.key; })).length;
-  document.querySelectorAll('[data-grp]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-grp') === STATE.group); });
-  var cats = CATS.filter(function (c) { return c.g === STATE.group; });
-  if (!STATE.cat || (STATE.cat !== 'all' && !cats.some(function (c) { return c.c === STATE.cat; }))) { var first = cats.filter(function (c) { return byCat[c.c]; })[0]; STATE.cat = first ? first.c : cats[0].c; }
-  var recs = mine.filter(function (i) { return i.where === 'record'; });
+  $('fixCount').textContent = new Set(list.map(itemJob)).size;
+  var cats = CATS;
+  var recs = all.filter(function (i) { return i.where === 'record'; });
   var recByCat = count(recs, function (i) { return i.c; });
   byCat.all = list.length; recByCat.all = recs.length;
-  var jobsIn = function (c) { return uniq(list.filter(function (i) { return c === 'all' || i.c === c; }).map(function (i) { return i.req ? i.key : i.job.key; })).length; };
+  var jobsIn = function (c) { return uniq(list.filter(function (i) { return c === 'all' || i.c === c; }).map(itemJob)).length; };
   $('cats').innerHTML = [ALLCAT].concat(cats).map(function (c) {
     var n = jobsIn(c.c), r = recByCat[c.c] || 0;
     return '<button type="button" class="cat category-' + c.c + (n ? '' : ' zero') + '" data-cat="' + c.c + '" aria-pressed="' + (STATE.cat === c.c) + '">' +
@@ -1002,13 +920,12 @@ function renderFix(J) {
   var rows = rowsFor(list, STATE.cat);
   if (!STATE.sort.fix) rows.sort(function (a, b) { return b.days - a.days; });
   var shown = STATE.showAllFix ? rows : rows.slice(0, 50);
-  var isReq = STATE.cat === 'requests';
   table($('tFix'), ([]).concat([
     { h: 'Staff member', f: 'manager' },
     { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.no ? jobBtn(r.no) : '<span class="empty">General</span>'; } },
     { h: 'Job', f: 'name' }, { h: 'Status', f: 'status' },
     { h: 'Age', f: 'days', num: true, html: function (r) { return r.job.band ? agePill(r.job) : ''; } },
-    { h: isReq ? 'Request' : 'What\'s wrong', f: 'what', html: function (r) {
+    { h: 'What\'s wrong', f: 'what', html: function (r) {
       return issuesHtml(r) +
         (r.flag ? '<span class="note flagnote">Flagged with ' + LEADER + ' by ' + esc(r.flag.flag.by) + ': ' + esc(r.flag.flag.r) + '</span>' : '');
     } },
@@ -1020,24 +937,6 @@ function renderFix(J) {
   $('fixMore').textContent = STATE.showAllFix ? 'Show first 50' : 'Show all ' + rows.length;
   renderDone(all);
   renderFlags(all);
-  renderMgmt(all);
-}
-function renderMgmt(all) {
-  if (!roleOf('management')) return;
-  var list = all.filter(function (i) { return i.where === 'list' && catOf(i.c) && catOf(i.c).g === 'mgmt'; });
-  var cats = CATS.filter(function (c) { return c.g === 'mgmt'; });
-  if (!STATE.mcat) STATE.mcat = cats[0].c;
-  $('mCats').innerHTML = cats.map(function (c) {
-    var n = uniq(list.filter(function (i) { return i.c === c.c; }).map(itemJob)).length;
-    return '<button type="button" class="cat category-' + c.c + (n ? '' : ' zero') + '" data-mcat="' + c.c + '" aria-pressed="' + (STATE.mcat === c.c) + '"><span class="ct">' + esc(c.title) + '</span><span class="cn">' + n + '</span><span class="cs">' + esc(c.short) + '</span></button>';
-  }).join('');
-  $('mCats').querySelectorAll('[data-mcat]').forEach(function (b) { b.addEventListener('click', function () { STATE.mcat = b.getAttribute('data-mcat'); render(); }); });
-  var cat = catOf(STATE.mcat);
-  $('mCatInfo').innerHTML = '<div><h3>What this means</h3><p>' + esc(cat.what) + '</p></div><div><h3>What to do</h3><p>' + esc(cat.todo) + '</p></div>';
-  var rows = rowsFor(list, STATE.mcat).sort(function (a, b) { return b.days - a.days; });
-  table($('tMgmt'), [{ h: 'Staff member', f: 'manager' }, { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return jobBtn(r.no); } },
-    { h: 'Job', f: 'name' }, { h: 'Status', f: 'status' }, { h: 'What\'s wrong', f: 'what', html: function (r) { return issuesHtml(r); } },
-    { h: '', f: '', html: function (r) { return actsHtml(r); } }], rows, 'mgmt');
 }
 function renderDone(all) {
   var cols = function (extra) {
@@ -1066,7 +965,6 @@ function renderFlags(all) {
   table($('tResolved'), [{ h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.no ? jobBtn(r.no) : ''; } }, { h: 'Job', f: 'name' },
     { h: 'Reply', f: 'r' }, { h: 'By', f: 'by' }, { h: 'When', f: 'when', html: function (r) { return fmtTime(r.when); } }], done, 'resolved');
 }
-document.querySelectorAll('[data-grp]').forEach(function (b) { b.addEventListener('click', function () { STATE.group = b.getAttribute('data-grp'); STATE.cat = null; STATE.showAllFix = false; render(); }); });
 $('fixMore').addEventListener('click', function () { STATE.showAllFix = !STATE.showAllFix; render(); });
 
 /* ---------- tiles with rolling numbers ---------- */
@@ -1098,24 +996,19 @@ function render() {
   var claims = uniq(open.map(function (j) { return j.claim; })).length;
   var invOpen = open.filter(function (j) { return /^(invoiced|cash settled)$/i.test(j.status || ''); }).length;
   renderFix(hasFilters() ? filtered(true) : J);
-  var overviewFixN = new Set(fixItems(J, false).filter(function (i) { return i.where === 'list' && catOf(i.c) && catOf(i.c).g === 'staff'; }).map(itemJob)).size;
-  var isClaim = STATE.kind === 'claim';
+  var overviewFixN = new Set(fixItems(J).filter(function (i) { return i.where === 'list'; }).map(itemJob)).size;
+  var isClaim = STATE.kind !== 'private';
 
   $('tiles').innerHTML =
     tile('Open jobs', open.length, isClaim ? 'Claim jobs not completed or cancelled' : 'Private jobs not completed or cancelled') +
     (isClaim ? tile('Open claims', claims, 'Claims with at least one open job') : '') +
-    tile('<span class="sw" style="background:var(--age-app)"></span>Approaching 60', app, DATA.approaching + '–' + DATA.overdue + ' days old', 'warm', roleOf('management') ? 'approaching' : null) +
-    tile('<span class="sw" style="background:var(--age-over)"></span>Over 60 days', over, 'Older than ' + DATA.overdue + ' days', 'hot', roleOf('management') ? 'over' : null) +
+    tile('<span class="sw" style="background:var(--age-app)"></span>Approaching 60', app, DATA.approaching + '–' + DATA.overdue + ' days old', 'warm') +
+    tile('<span class="sw" style="background:var(--age-over)"></span>Over 60 days', over, 'Older than ' + DATA.overdue + ' days', 'hot') +
     tile('To do', overviewFixN, 'Jobs to look at. Click to see them', '', 'fix') +
     tile('Invoiced, not closed', invOpen, 'At Invoiced or Cash Settled, still open') +
     tile('New this month', newThisMonth, (isClaim ? 'Claim jobs' : 'Private jobs') + ' created in ' + monthLabel(thisMonth));
-  $('tiles').querySelectorAll('[data-go]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var g = b.getAttribute('data-go');
-      if (g === 'fix') { showTab('fix'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      STATE.oldFilter = STATE.oldFilter === g ? null : g; showTab('billing'); render();
-      $('oldTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  $('tiles').querySelector('[data-go="fix"]').addEventListener('click', function () {
+    showTab('fix'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   rollNumbers('tiles');
 
@@ -1133,38 +1026,10 @@ function render() {
   // insurer
   if (isClaim) hbars($('cInsurer'), sortedEntries(count(open, function (j) { return j.insurerGroup || '(no insurer)'; })).slice(0, 12).map(function (e) { return { label: e[0], total: e[1] }; }));
 
-  if (roleOf('management')) renderStaffReports(open);
 
-  if (DATA.canSeeBilling) renderBilling(J);
   updateClearButtons();
 }
 /* "Clear filters" button on every chart, shown whenever anything is filtered */
-function renderStaffReports(open) {
-  // manager, stacked by age
-  $('ageLegend').innerHTML = AGE.map(function (a) { return '<span><span class="sw" style="background:' + a.color + '"></span>' + a.label + '</span>'; }).join('');
-  var byMgr = {};
-  open.forEach(function (j) { var m = j.manager || '(no staff member)'; (byMgr[m] = byMgr[m] || []).push(j); });
-  hbars($('cManager'), Object.keys(byMgr).map(function (m) {
-    var c = count(byMgr[m], function (j) { return j.band || 'new'; });
-    return { label: m, total: byMgr[m].length, segs: AGE.map(function (a) { return { n: c[a.key] || 0, color: a.color, label: a.label }; }) };
-  }).sort(function (a, b) { return b.total - a.total; }));
-  // major loss
-  hbars($('cMajor'), sortedEntries(count(open.filter(function (j) { return j.majorLoss; }), function (j) { return j.manager || '(no staff member)'; })).map(function (e) { return { label: e[0], total: e[1] }; }));
-  // oldest open jobs
-  var old = open.filter(function (j) { return j.days !== null && (!STATE.oldFilter || j.band === STATE.oldFilter); })
-    .sort(function (a, b) { return b.days - a.days; });
-  $('oldTitle').textContent = STATE.oldFilter === 'over' ? 'Open jobs over ' + DATA.overdue + ' days' :
-    STATE.oldFilter === 'approaching' ? 'Open jobs approaching ' + DATA.overdue + ' days' : 'Oldest open jobs';
-  var shown = STATE.showAllOld ? old : old.slice(0, 25);
-  table($('tOld'), [
-    { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return jobBtn(r.no); } }, { h: 'Job', f: 'name' }, { h: 'Staff member', f: 'manager' },
-    { h: 'Status', f: 'status' }, { h: 'Created', f: 'created', html: function (r) { return fmtDate(r.created); } },
-    { h: 'Age', f: 'days', num: true, html: agePill }
-  ], shown, 'old');
-  $('oldMore').hidden = old.length <= 25;
-  $('oldMore').textContent = STATE.showAllOld ? 'Show top 25' : 'Show all ' + old.length;
-
-}
 function activeFilters() {
   if (!hasFilters()) return [];
   var out = [];
@@ -1172,13 +1037,12 @@ function activeFilters() {
   if (STATE.kind === 'claim' && $('fInsurer').value) out.push($('fInsurer').value);
   if ($('fMajor').value) out.push($('fMajor').value === 'yes' ? 'Major loss only' : 'Not major loss');
   if ($('fSearch').value.trim()) out.push('"' + $('fSearch').value.trim() + '"');
-  if (STATE.oldFilter) out.push(STATE.oldFilter === 'over' ? 'Over ' + DATA.overdue + ' days' : 'Approaching ' + DATA.overdue);
   return out;
 }
 function clearAll(keepMine, team) {
   STATE.mine = Boolean(keepMine); updateMine();
   ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).value = ''; });
-  $('fSearch').value = ''; STATE.oldFilter = null;
+  $('fSearch').value = '';
   if (team) $('fTeam').value = team;
   fillManagers(); render();
 }
@@ -1191,167 +1055,6 @@ function updateClearButtons() {
   });
 }
 document.addEventListener('click', function (e) { if (e.target.classList && e.target.classList.contains('clear')) clearAll(); });
-
-/* ---------- Billing: invoices only (sent to Billing viewers only) ---------- */
-function billingInvoices(J) {
-  var keys = {};
-  J.forEach(function (j) { keys[j.key] = j; });
-  var anyFilter = activeFilters().length > 0;
-  return (DATA.invoices || []).map(function (v) { return { v: v, job: v.job ? keys[v.job] : null }; })
-    .filter(function (x) { return x.job || (!x.v.job && !anyFilter && STATE.kind === 'claim'); });
-}
-function renderBilling(J) {
-  var rows = billingInvoices(J);
-  var unmatched = (DATA.invoices || []).filter(function (v) { return !v.job; }).length;
-  $('matchNote').hidden = !unmatched;
-  $('matchNote').textContent = 'Heads up: ' + unmatched + ' invoices are still being matched to their jobs. Until they are, they show as "Still being matched", and some staff members\' totals (and the margin report) will read low. This catches up on its own every 15 minutes.';
-  var total = 0, owing = 0, claims = {};
-  rows.forEach(function (x) { total += x.v.t; owing += x.v.o; var c = x.job ? (x.job.claim || x.job.key) : 'inv:' + x.v.no; claims[c] = 1; });
-  var nClaims = Object.keys(claims).length;
-  $('bTiles').innerHTML =
-    tile('Total invoiced', money(total), rows.length + ' invoices, ex GST') +
-    tile(STATE.kind === 'claim' ? 'Average per claim' : 'Average per job', money(nClaims ? total / nClaims : 0), nClaims + (STATE.kind === 'claim' ? ' claims invoiced' : ' jobs invoiced')) +
-    tile('Outstanding', money(owing), 'Invoiced but not yet paid, ex GST', owing > 0 ? 'warm' : '');
-  var ms = months(), byM = {};
-  rows.forEach(function (x) { var k = monthKey(x.v.d); if (k) byM[k] = (byM[k] || 0) + x.v.t; });
-  columns($('cInvMonth'), ms, ms.map(function (k) { return byM[k] || 0; }), { fmt: money, short: function (v) { return v ? '$' + Math.round(v / 1000) + 'k' : ''; } });
-  function group(keyFn) {
-    var m = {};
-    rows.forEach(function (x) {
-      var k = keyFn(x) || 'Still being matched (updates every 15 min)';
-      var g = m[k] = m[k] || { name: k, invoices: 0, invoiced: 0, outstanding: 0, cl: {} };
-      g.invoices++; g.invoiced += x.v.t; g.outstanding += x.v.o; g.cl[x.job ? (x.job.claim || x.job.key) : 'inv:' + x.v.no] = 1;
-    });
-    return Object.keys(m).map(function (k) { var g = m[k]; g.claims = Object.keys(g.cl).length; g.avg = g.invoiced / (g.claims || 1); return g; })
-      .sort(function (a, b) { return (a.name.indexOf('Still being') === 0) - (b.name.indexOf('Still being') === 0) || b.invoiced - a.invoiced; });
-  }
-  var cols = function (h) { return [
-    { h: h, f: 'name' }, { h: STATE.kind === 'claim' ? 'Claims' : 'Jobs', f: 'claims', num: true },
-    { h: 'Invoiced', f: 'invoiced', num: true, html: function (r) { return money2(r.invoiced); } },
-    { h: 'Average', f: 'avg', num: true, html: function (r) { return money(r.avg); } },
-    { h: 'Outstanding', f: 'outstanding', num: true, html: function (r) { return money(r.outstanding); } }]; };
-  renderMargin();
-  table($('tInvMgr'), cols('Staff member'), group(function (x) { return x.job ? x.job.manager : ''; }), 'mgr');
-}
-
-/* ---------- Completed jobs & margin by supervisor (Management tab only) ---------- */
-function isSup(j) { return /supervisor/i.test(j.team || ''); }   // team comes from the Teams tab of the dashboard sheet
-function marginJobs() {
-  var from = $('mFrom').value, to = $('mTo').value, pm = $('mPm').value, kind = $('mKind').value;
-  return DATA.jobs.filter(function (j) {
-    return isSup(j) && !j.open && j.completed && !/cancel|delet/i.test(j.status) && (!pm || j.manager === pm) && (!kind || j.kind === kind) &&
-      (!from || j.completed >= from) && (!to || j.completed <= to);
-  });
-}
-// The job's address: the Project Address field, else the part of the job name after the claim number
-function siteOf(j) {
-  var t = String(j.address || j.name || '').replace(/^.*?\b(H\d{8,10}|\d{8,9})\b\s*[\/\-–:]*\s*/i, '');
-  return t.replace(/[\s\-–]*(variation|varaition|var)\s*\d*\s*$/i, '').trim() || j.name;
-}
-// Variations are added to their main job: same site address, else same project group (claim)
-function marginGroups() {
-  var g = {}, order = [];
-  marginJobs().forEach(function (j) {
-    var site = siteOf(j);
-    var ak = site.toUpperCase().replace(/\b\d{4}\b/g, ' ').replace(/\b(VIC|VICTORIA|VARIATION|VARAITION|VAR)\b/g, ' ')   // street number + street name
-      .split(/[\s,]+/).map(function (t) { return t.replace(/[^A-Z0-9]/g, ''); }).filter(Boolean).slice(0, 3).join('');
-    var k = ak.length >= 6 ? 'a:' + ak : (j.grp ? 'g:' + j.grp : 'n:' + j.no);
-    if (!g[k]) { g[k] = { nos: [], label: site, completed: '', net: 0, cost: 0, kind: j.kind }; order.push(k); }
-    var r = g[k];
-    r.nos.push(String(j.no).trim()); r.net += j.net || 0; r.cost += j.cost || 0;
-    if (j.completed > r.completed) r.completed = j.completed;
-    if (j.kind === 'claim') r.kind = 'claim';
-  });
-  var inc = [], exc = [];
-  order.forEach(function (k) { var r = g[k]; r.no = r.nos.join(', '); r.gp = r.net - r.cost; r.margin = r.net > 0 ? r.gp / r.net * 100 : 0; (r.net > 0 ? inc : exc).push(r); });
-  inc.sort(function (a, b) { return a.completed < b.completed ? 1 : -1; });
-  return { inc: inc, exc: exc };
-}
-function pct(n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; }
-function marginSummary(list) {
-  var net = 0, gp = 0, sum = 0;
-  list.forEach(function (r) { net += r.net; gp += r.gp; sum += r.margin; });
-  return { n: list.length, net: net, gp: gp, avg: list.length ? sum / list.length : 0, weighted: net ? gp / net * 100 : 0 };
-}
-function renderMargin() {
-  fillSelect('mPm', uniq(DATA.jobs.filter(function (j) { return isSup(j) && !j.open && (j.net || 0) > 0; }).map(function (j) { return j.manager; })), 'All supervisors');
-  var res = marginGroups(), s = marginSummary(res.inc);
-  $('mTiles').innerHTML =
-    tile('Average margin per job', pct(s.avg), 'Each job counts equally') +
-    tile('Weighted margin', pct(s.weighted), 'Total gross profit ÷ total invoiced') +
-    tile('Jobs included', s.n, 'Variations combined with their main job') +
-    tile('Total net invoiced', money(s.net), 'Ex GST') +
-    tile('Total gross profit', money(s.gp), 'Net invoiced − actual cost', s.gp < 0 ? 'hot' : '');
-  var c = marginSummary(res.inc.filter(function (r) { return r.kind === 'claim'; })), p = marginSummary(res.inc.filter(function (r) { return r.kind !== 'claim'; }));
-  $('mSplit').textContent = $('mKind').value ? '' : 'Claims: ' + c.n + ' jobs, ' + money(c.net) + ' invoiced, weighted margin ' + pct(c.weighted) +
-    '   ·   Private: ' + p.n + ' jobs, ' + money(p.net) + ' invoiced, weighted margin ' + pct(p.weighted);
-  $('mExcl').textContent = res.exc.length ? 'Left out: ' + res.exc.length + ' completed job' + (res.exc.length > 1 ? 's' : '') + ' with $0 invoiced (' +
-    res.exc.slice(0, 8).map(function (r) { return r.no; }).join('; ') + (res.exc.length > 8 ? '; …' : '') + ').' : '';
-  table($('tMargin'), [
-    { h: 'Job no', f: 'no', cls: 'no', html: function (r) { return r.nos.map(jobBtn).join(' '); } },
-    { h: 'Job', f: 'label' }, { h: 'Type', f: 'kind', html: function (r) { return r.kind === 'claim' ? 'Claim' : 'Private'; } },
-    { h: 'Completed', f: 'completed', html: function (r) { return fmtDate(r.completed); } },
-    { h: 'Net invoiced', f: 'net', num: true, html: function (r) { return money2(r.net); } },
-    { h: 'Actual cost', f: 'cost', num: true, html: function (r) { return money2(r.cost); } },
-    { h: 'Gross profit', f: 'gp', num: true, html: function (r) { return '<span class="' + (r.gp < 0 ? 'neg' : '') + '">' + money2(r.gp) + '</span>'; } },
-    { h: 'Margin', f: 'margin', num: true, html: function (r) { return '<span class="' + (r.margin < 0 ? 'neg' : '') + '">' + pct(r.margin) + '</span>'; } }
-  ], res.inc, 'margin');
-}
-['mPm', 'mKind', 'mFrom', 'mTo'].forEach(function (id) { $(id).addEventListener('change', function () { if (DATA.canSeeBilling) renderMargin(); }); });
-function downloadCsv(label, rows) {
-  var cell = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  var csv = rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
-  var blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = label + '-' + new Date().toISOString().slice(0, 10) + '.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-}
-$('mExport').addEventListener('click', function () {
-  var res = marginGroups(), s = marginSummary(res.inc), pm = $('mPm').value || 'All supervisors';
-  var rows = [['Completed jobs & margin', pm, ($('mFrom').value || 'start') + ' to ' + ($('mTo').value || 'today')],
-    ['Average margin per job', '', pct(s.avg)], ['Weighted margin (total GP ÷ total invoiced)', '', pct(s.weighted)],
-    ['Jobs included (variations combined with their main job)', '', s.n], ['Total net invoiced', '', s.net.toFixed(2)], ['Total gross profit', '', s.gp.toFixed(2)],
-    [$('mExcl').textContent], [],
-    ['Job No', 'Job', 'Type', 'Completed', 'Net Invoiced', 'Actual Cost', 'Gross Profit', 'Margin %']].concat(res.inc.map(function (r) {
-      return [r.no, r.label, r.kind === 'claim' ? 'Claim' : 'Private', fmtDate(r.completed), r.net.toFixed(2), r.cost.toFixed(2), r.gp.toFixed(2), pct(r.margin)];
-    }));
-  downloadCsv('margin-' + pm.toLowerCase().replace(/[^a-z]+/g, '-'), rows);
-});
-
-/* ---------- Access box (Management tab only; changes the Settings tab) ---------- */
-function renderAccess() {
-  var a = DATA.access; if (!a) return;
-  var chip = function (list, e) {
-    var mine = list === 'billing' && e === a.me;
-    return '<span class="chip">' + esc(e === 'everyone' ? 'Everyone at Peluso' : e) +
-      (mine ? '' : '<button type="button" data-unlist="' + list + '" data-email="' + esc(e) + '" title="Remove">✕</button>') + '</span>';
-  };
-  $('aViewers').innerHTML = a.viewers.length ? a.viewers.map(function (e) { return chip('viewers', e); }).join('') : '<span class="empty">Nobody yet.</span>';
-  $('aBilling').innerHTML = a.billing.map(function (e) { return chip('billing', e); }).join('');
-}
-function changeAccess(list, action, email) {
-  var where = list === 'billing' ? 'Management' : 'Dashboard', who = email === 'everyone' ? 'everyone' : email;
-  google.script.run
-    .withSuccessHandler(function (r) { DATA.access = r; renderAccess(); toast(action === 'add' ? 'Added ' + who + ' to ' + where + '.' : 'Removed ' + who + ' from ' + where + '.'); })
-    .withFailureHandler(function (e) { toast(e.message, true); })
-    .claimsAccessChange({ list: list, action: action, email: email });
-}
-$('aAdd').addEventListener('click', function () {
-  var e = $('aEmail').value.trim().toLowerCase();
-  if (!e) { toast('Type an email first.', true); return; }
-  changeAccess($('aList').value, 'add', e);
-  $('aEmail').value = '';
-});
-$('aEmail').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('aAdd').click(); });
-document.addEventListener('click', function (ev) {
-  var b = ev.target.closest && ev.target.closest('[data-unlist]');
-  if (!b) return;
-  var list = b.getAttribute('data-unlist'), e = b.getAttribute('data-email');
-  if (!window.confirm('Remove ' + (e === 'everyone' ? 'everyone' : e) + ' from ' + (list === 'billing' ? 'Management' : 'Dashboard') + '?')) return;
-  changeAccess(list, 'remove', e);
-});
 
 /* Day / Night comes from the hub header. */
 
@@ -1372,23 +1075,22 @@ function onList(list, email, name) {
 var ADMINS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'];
 function roleOf(r) {
   var v = STATE.viewAs;
-  if (!v) return r === 'flags' ? !!DATA.isLeader : r === 'management' ? !!DATA.isManagement : r === 'settings' ? !!DATA.settings : false;
+  if (!v) return r === 'flags' ? !!DATA.isLeader : r === 'settings' && !!DATA.settings;
   if (r === 'settings') return false;
   var st = DATA.settings || {};
   if (ADMINS.indexOf(v.email) !== -1) return true;
-  return onList(r === 'flags' ? st.flags : st.management, v.email, v.name);
+  return onList(st.flags, v.email, v.name);
 }
 function applyRoles() {
-  $('billingTab').hidden = !roleOf('management');
   $('settingsTab').hidden = !roleOf('settings');
   $('flagsTab').hidden = !roleOf('flags');
-  if (($('billingTab').hidden && STATE.tab === 'billing') || ($('settingsTab').hidden && STATE.tab === 'settings') || ($('flagsTab').hidden && STATE.tab === 'flags')) showTab('overview');
-  $('staffReports').hidden = !roleOf('management');
+  if (($('settingsTab').hidden && STATE.tab === 'settings') || ($('flagsTab').hidden && STATE.tab === 'flags')) showTab('overview');
 }
 document.addEventListener('hub-view-as', function (event) {
   STATE.viewAs = event.detail;
   applyRoles();
-  clearAll(Boolean(STATE.viewAs) && !TEAM_LINK, TEAM_LINK);
+  STATE.cat = 'all'; STATE.showAllFix = false;
+  clearAll(PERSONAL_LINK || (Boolean(STATE.viewAs) && !TEAM_LINK), PERSONAL_LINK ? '' : TEAM_LINK);
 });
 var DEPTS = ['Insurance', 'Construction', 'Other'];
 function fillSettings() {
@@ -1415,10 +1117,11 @@ $('sSave').addEventListener('click', function () {
 });
 
 /* ---------- data in / refresh ---------- */
-var WANT_MINE = /[?&]mine=1/.test(location.search);
-var requestedTeam = new URLSearchParams(location.search).get('team');
+var pageOptions = new URLSearchParams(location.search);
+var PERSONAL_LINK = pageOptions.get('mine') === '1';
+var requestedTeam = pageOptions.get('team');
 var TEAM_LINK = ['Insurance', 'Construction'].includes(requestedTeam) ? requestedTeam : '';
-var openTeamLink = Boolean(TEAM_LINK);
+var openTeamLink = Boolean(TEAM_LINK || PERSONAL_LINK);
 function setData(d) {
   DATA = d;
   DATA.marks = DATA.marks || {};
@@ -1426,31 +1129,33 @@ function setData(d) {
   $('from').textContent = fmtDate(DATA.historyFrom) || '–';
   document.querySelectorAll('.fromTxt').forEach(function (el) { el.textContent = monthLong(DATA.historyFrom) || 'April 2026'; });
   $('updated').textContent = DATA.refreshedAt ? new Date(DATA.refreshedAt).toLocaleString('en-AU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'not yet';
-  $('billOld').hidden = !DATA.canSeeBilling;
-  if (DATA.canSeeBilling) renderAccess();
   applyRoles();
-  if (WANT_MINE) { WANT_MINE = false; setTimeout(function () { setMine(true); }, 0); }
   if (DATA.settings) fillSettings();
   var n = $('notice');
   if (DATA.lastError) { n.hidden = false; n.textContent = 'The last refresh had a problem, so you may be seeing older figures: ' + DATA.lastError; }
   else if (!DATA.jobs.length) { n.hidden = false; n.textContent = 'No data yet. The first refresh runs within 15 minutes of setup.'; }
   else n.hidden = true;
-  if (openTeamLink && TEAM_LINK === 'Construction' && DATA.jobs.some(function (j) { return j.team === TEAM_LINK && j.kind === 'private'; })) {
-    STATE.kind = 'private';
+  if (openTeamLink) {
+    if (PERSONAL_LINK) {
+      STATE.kind = 'all';
+      STATE.mine = true;
+      $('allKinds').hidden = false;
+      updateMine();
+    } else if (TEAM_LINK === 'Construction' && DATA.jobs.some(function (j) { return j.team === TEAM_LINK && j.kind === 'private'; })) {
+      STATE.kind = 'private';
+    }
     document.querySelectorAll('[data-kind]').forEach(function (button) {
       button.setAttribute('aria-pressed', button.getAttribute('data-kind') === STATE.kind);
     });
-  }
-  setupFilters();
-  if (openTeamLink) {
-    openTeamLink = false;
-    $('fTeam').value = TEAM_LINK;
-    fillManagers();
+    setupFilters();
+    if (!PERSONAL_LINK) { $('fTeam').value = TEAM_LINK; fillManagers(); }
     showTab('fix');
+    openTeamLink = false;
+  } else {
+    setupFilters();
   }
   render();
 }
-$('oldMore').addEventListener('click', function () { STATE.showAllOld = !STATE.showAllOld; render(); });
 
 /* ---------- export: the current tab, with the current filters ---------- */
 $('export').addEventListener('click', function () {
@@ -1458,22 +1163,14 @@ $('export').addEventListener('click', function () {
   var ageName = { new: '0-30 days', mid: '31-45 days', approaching: 'Approaching (46-60)', over: 'Over 60 days' };
   if (STATE.tab === 'fix') {
     label = 'to-do-' + (catOf(STATE.cat) || ALLCAT).title.toLowerCase().replace(/[^a-z]+/g, '-');
-    rows = fixItems(J, true).filter(function (i) { return inGroup(i) && (STATE.cat === 'all' || i.c === STATE.cat) && i.where !== 'gone'; });
+    rows = fixItems(J).filter(function (i) { return (STATE.cat === 'all' || i.c === STATE.cat) && i.where !== 'gone'; });
     cols = [['Category', function (i) { return catTitle(i.c); }], ['Job no', function (i) { return i.job.no; }], ['Job', function (i) { return i.job.name; }],
       ['Staff member', function (i) { return i.job.manager; }], ['Status', function (i) { return i.job.status; }],
       ['Days open', function (i) { return i.job.days == null ? '' : i.job.days; }], ['What\'s wrong', 't'], ['What to do', 'd'],
       ['Marked', function (i) { return i.where === 'record' ? 'For the record (completed, no change needed)' : i.where === 'waiting' ? 'Waiting on ' + i.mark.r + ' (' + i.mark.by + ')' : i.where === 'checking' ? 'Marked fixed (' + i.mark.by + ')' : (i.note || ''); }]];
-  } else if (STATE.tab === 'billing' && DATA.canSeeBilling) {
-    label = 'billing-invoices';
-    rows = billingInvoices(J);
-    cols = [['Invoice', function (x) { return x.v.no; }], ['Invoice date', function (x) { return fmtDate(x.v.d); }],
-      ['Job no', function (x) { return x.job ? x.job.no : ''; }], ['Job', function (x) { return x.job ? x.job.name : ''; }],
-      ['Claim no', function (x) { return x.job ? x.job.claim : ''; }], ['Billed to', function (x) { return x.v.ins; }],
-      ['Staff member', function (x) { return x.job ? x.job.manager : ''; }],
-      ['Invoiced (ex GST)', function (x) { return x.v.t; }], ['Outstanding (ex GST)', function (x) { return x.v.o; }]];
   } else {
-    rows = J.filter(function (j) { return j.open && (!STATE.oldFilter || j.band === STATE.oldFilter); });
-    label = (STATE.kind === 'claim' ? 'claims-' : 'private-') + (STATE.oldFilter ? 'open-' + STATE.oldFilter : 'open-jobs');
+    rows = J.filter(function (j) { return j.open; });
+    label = (STATE.kind === 'claim' ? 'claims-' : STATE.kind === 'private' ? 'private-' : '') + 'open-jobs';
     cols = [['Job no', 'no'], ['Job', 'name'], ['Claim no', 'claim'], ['Client', 'client'], ['Address', 'address'], ['Insurer', 'insurer'],
       ['Staff member', 'manager'], ['Team', 'team'], ['Status', 'status'], ['Job type', 'type'],
       ['Major loss', function (j) { return j.majorLoss ? 'Yes' : 'No'; }],
@@ -1494,8 +1191,8 @@ $('export').addEventListener('click', function () {
 document.addEventListener('hub-feedback-context', function (event) {
   var f = activeFilters();
   event.detail.where = (STATE.tab === 'fix' ? 'To do > ' + (catOf(STATE.cat) || ALLCAT).title :
-    STATE.tab === 'billing' ? 'Management' : STATE.tab === 'done' ? 'Done' : STATE.tab === 'flags' ? 'Flags' : 'Overview') +
-    ' (' + (STATE.kind === 'claim' ? 'Insurance' : 'Private') + ')' + (f.length ? ', filters: ' + f.join(', ') : '');
+    STATE.tab === 'done' ? 'Done' : STATE.tab === 'flags' ? 'Flags' : 'Overview') +
+    ' (' + (STATE.kind === 'claim' ? 'Insurance' : STATE.kind === 'private' ? 'Private' : 'All jobs') + ')' + (f.length ? ', filters: ' + f.join(', ') : '');
 });
 $('refresh').addEventListener('click', function () {
   var b = this; b.disabled = true; b.textContent = 'Loading…';
