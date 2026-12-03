@@ -140,13 +140,13 @@ async function mySummary(env, email, departments) {
   const me = norm(name);
   let team = Object.entries(departments).find(([manager]) => norm(manager) === me)?.[1];
   const now = Date.now(), cats = {};
-  let jobs = 0;
+  const jobs = new Set();
   JSON.parse(jobsStr || '[]').forEach(j => {
     if (!me || norm(j.manager) !== me) return;
     if (!team && j.team) team = j.team;
     if (!j.open) return;
     const live = (j.issues || []).filter(i => {
-      if (STAFF_CATS.indexOf(i.c) === -1) return false;
+      if (i.r || !STAFF_CATS.includes(i.c)) return false;
       const m = marks[j.key + '|' + i.c];
       if (!m) return true;
       if (m.a === 'done') return false;
@@ -155,10 +155,10 @@ async function mySummary(env, email, departments) {
       return true;
     });
     if (!live.length) return;
-    jobs++;
+    jobs.add(j.key || j.no);
     live.forEach(i => { cats[i.c] = (cats[i.c] || 0) + 1; });
   });
-  return json({ name, team: ['Insurance', 'Construction'].includes(team) ? team : '', jobs, cats, refreshedAt: meta.refreshedAt || 0 });
+  return json({ name, team: ['Insurance', 'Construction'].includes(team) ? team : '', jobs: jobs.size, cats, refreshedAt: meta.refreshedAt || 0 });
 }
 
 /** Team updates on the department pages. Anyone signed in can read; the editors below can add and remove. */
