@@ -180,13 +180,14 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 .mebtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
 .mebtn:hover{border-color:var(--text)}
 .mebtn[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
-.ms.me{box-shadow:0 0 0 3px var(--btn),var(--shadow)}
-.ms.me .who::after{content:" · You're here";color:var(--red)}
-.person.me,.lead.me,.leader.me{box-shadow:0 0 0 3px var(--btn)!important;position:relative}
-.person.me small::after,.lead.me small::after,.leader.me small::after{content:" · You";color:var(--red);font-weight:700}
+.ms.you{box-shadow:0 0 0 3px var(--btn),var(--shadow)}
+.ms.you .who::after{content:" · You're here";color:var(--red)}
+.person.you,.lead.you,.leader.you{box-shadow:0 0 0 3px var(--btn)!important;position:relative}
+.person.you small::after,.lead.you small::after,.leader.you small::after{content:" · You";color:var(--red);font-weight:700}
 @media (max-width:760px){.meslot{width:auto}}
 .trow{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
-.trow .aside{justify-self:start}
+.trow .aside{justify-self:start;display:flex;flex-direction:column;gap:6px}
+.asst-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:760px){.trow{grid-template-columns:1fr}.trow>span{display:none}.trow .aside{justify-self:center}}
 .line{width:2px;height:22px;background:var(--border);margin:0 auto}
 .row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
@@ -312,14 +313,14 @@ var S = { view: 'glance', q: null, open: {}, showAssist: {}, zoom: 1 };
 
 function esc(s) { return String(s).replace(/&/g, '&amp;'); }
 function av(p) { if (p.vacant) return '<span class="av vac" aria-hidden="true"></span>'; var light = p.c === '#fff'; return '<span class="av" style="background:' + p.c + (light ? ';color:#000;border:1.5px solid #000' : '') + '">' + p.i + '</span>'; }
-function card(p, flat) { if (p.vacant) return '<div class="person vacant' + (flat ? ' flat' : '') + '">' + av(p) + '<div><b>' + esc(p.t) + '</b><small>Position open</small></div></div>'; return '<button type="button" class="person' + (flat ? ' flat' : '') + (isHit(p.n) ? ' hit' : '') + (S.showMe && p.n === S.me ? ' me' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
+function card(p, flat) { if (p.vacant) return '<div class="person vacant' + (flat ? ' flat' : '') + '">' + av(p) + '<div><b>' + esc(p.t) + '</b><small>Position open</small></div></div>'; return '<button type="button" class="person' + (flat ? ' flat' : '') + (isHit(p.n) ? ' hit' : '') + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
 function big(p, key, asst) {
   var on = !!S.showAssist[key];
-  return '<div class="leader' + (S.showMe && p.n === S.me ? ' me' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
+  return '<div class="leader' + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
     '<button class="asst-btn' + (on ? ' on' : '') + '" type="button" data-assist="' + key + '" aria-pressed="' + on + '" title="' + (on ? 'Hide' : 'Show') + ' assistant">' +
     '<span class="mini" style="background:' + asst.c + '">' + asst.i + '</span><span>' + (on ? 'Hide' : 'Assistant') + '</span></button></div>';
 }
-function leaderStatic(p) { return '<div class="leader' + (S.showMe && p.n === S.me ? ' me' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div></div>'; }
+function leaderStatic(p) { return '<div class="leader' + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div></div>'; }
 
 function count(d) { return d.groups.reduce(function (n, g) { return n + g[1].length; }, d.lead.vacant ? 0 : 1); }
 /* ---------- full org chart (tree) ---------- */
@@ -387,15 +388,15 @@ function render() {
     return;
     return;
   }
-  var h = '<div class="trow"><span></span>' + big(TOP, 'top', TOP_ASSIST) + '<div class="aside">' + (S.showAssist.top ? card(TOP_ASSIST) : '') + '</div></div><div class="line"></div>' +
-    '<div class="trow"><span></span>' + big(OPS, 'ops', OPS_ASSIST) + '<div class="aside">' + (S.showAssist.ops ? card(OPS_ASSIST) : '') + '</div></div><div class="line"></div><div class="bar"></div>' +
+  var h = '<div class="trow"><span></span>' + big(TOP, 'top', TOP_ASSIST) + '<div class="aside">' + (S.showAssist.top ? '<span class="asst-lbl">Assistant to the Managing Director</span>' + card(TOP_ASSIST) : '') + '</div></div><div class="line"></div>' +
+    '<div class="trow"><span></span>' + big(OPS, 'ops', OPS_ASSIST) + '<div class="aside">' + (S.showAssist.ops ? '<span class="asst-lbl">Assistant to the Operations Manager</span>' + card(OPS_ASSIST) : '') + '</div></div><div class="line"></div><div class="bar"></div>' +
     '<div class="stem"><i></i><i></i><i></i><i></i></div><div class="depts' + (full ? ' full' : '') + '">';
   DEPTS.forEach(function (d) {
     var hit = deptHit(d.id);
     var open = full || S.open[d.id] || hit || (S.showMe && S.meDept === d.id);
     var leadHit = isHit(d.lead.n);
     h += '<section class="dept' + (hit ? ' hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
-      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead' + (S.showMe && d.lead.n === S.me ? ' me' : '') + '" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
+      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead' + (S.showMe && d.lead.n === S.me ? ' you' : '') + '" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
       '<button class="open" type="button"><span>See the team · ' + count(d) + ' people</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="team">' +
       d.groups.map(function (g) { return '<div class="grp"><h3>' + g[0] + '</h3><div class="people">' + g[1].map(function (p) { return card({ i: p[0], n: p[1], t: p[2], c: p[3], q: p[4] }, true); }).join('') + '</div></div>'; }).join('') +
       '</div></section>';
@@ -500,7 +501,7 @@ function msCard(m, n) {
   var g = (m.guides || []).filter(function (x) { return x.u; }).length;
   var hitMs = S.q && ANSWERS[S.q].ms.indexOf(m.id) !== -1;
   var meMs = S.showMe && S.me && (m.who || []).some(function (w) { return w[2].indexOf(S.me) !== -1; });
-  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + (hitMs ? ' hit' : '') + (meMs ? ' me' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
+  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + (hitMs ? ' hit' : '') + (meMs ? ' you' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
     '<span class="ms-n">' + n + '</span><span><b>' + esc(m.title) + (m.tbc ? '<span class="tbc">To be confirmed</span>' : '') + '</b><small>' + esc(m.sum) + '</small>' +
     (m.soon ? '' : '<span class="who">' + DEPT_OF[m.dept] + '</span>' + (m.fin ? '<span class="fin">+ Accounts</span>' : '')) + '</span>' +
     (m.soon ? '' : '<span class="side">' + (g ? '<span class="gcount">' + g + (g === 1 ? ' guide' : ' guides') + '</span>' : '') +
@@ -577,9 +578,12 @@ document.getElementById('meBtn').addEventListener('click', function () {
   if (S.showMe && S.me) {
     if (S.me === TOP_ASSIST.n) S.showAssist.top = true;
     if (S.me === OPS_ASSIST.n) S.showAssist.ops = true;
+    var side = S.me === OPS_ASSIST.n ? 'You sit in Operations, beside the Operations Manager, supporting every team.' :
+               S.me === TOP_ASSIST.n && !S.meDept ? 'You sit beside the Managing Director as Executive Assistant.' : '';
+    if (side) { msg.hidden = false; msg.textContent = side; }
   } else if (S.showMe) { msg.hidden = false; msg.textContent = 'We couldn\'t find you on the chart yet. Let the Operations Assistant know.'; }
   render();
-  var el = document.querySelector('#chart:not([hidden]) .me, #flow:not([hidden]) .me'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  var el = document.querySelector('#chart:not([hidden]) .you, #flow:not([hidden]) .you'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   if (S.showMe && S.me && S.view === 'flow' && !el) { msg.hidden = false; msg.textContent = 'You\'re not on a milestone yet. Try Teams at a Glance or Org Chart to see where you sit.'; }
 });
 fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
