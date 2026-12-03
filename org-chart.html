@@ -134,6 +134,10 @@ button.person:hover{border-color:var(--text)}
 .ms{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);border-left:4px solid var(--dc,#000);text-align:left;transition:transform .15s,box-shadow .15s}
 .ms:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--text)}
 .ms .fin{display:inline-block;margin:8px 0 0 8px;padding:1px 8px;border-radius:999px;background:#1D4ED8;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.flow-sign{margin:28px 0 4px;text-align:center;font-size:15px;color:var(--muted);font-style:italic}
+.flow-sign .heart{color:var(--red);font-style:normal}
+.flow-sign .from{font-style:normal;font-weight:600;color:var(--text)}
+.flow-sign .from::before{content:"– "}
 .ms.hit{box-shadow:0 0 0 3px var(--red),var(--shadow)}
 .who-chips{display:contents}
 .ms:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -508,7 +512,8 @@ function flowHtml() {
   return '<p class="flow-intro">Click a milestone to see who does it, the steps and the guides.</p>' +
     '<div class="lanes"><div class="lane ins"><div class="lane-h">Insurance claim <span class="tag mm">Master Menders</span></div>' + line + insH + '<div class="fl fill"></div></div>' +
     '<div class="lane pri"><div class="lane-h">Private job <span class="tag">Peluso Build</span></div>' + line + priH + '<div class="fl fill dash"></div></div></div>' +
-    '<div class="join"><i class="h"></i><i class="v"></i></div><div class="shared">' + allH + '</div>';
+    '<div class="join"><i class="h"></i><i class="v"></i></div><div class="shared">' + allH + '</div>' +
+    '<p class="flow-sign">We\'re all one team. Lend a hand when you can <span class="heart" aria-hidden="true">&#9829;</span> <span class="from">Alli</span></p>';
 }
 function pchip(name) { var r = lookup(name); if (!r) return ''; return '<button type="button" class="pchip" data-pchip="' + esc(name) + '">' + av(r.p) + esc(name) + '</button>'; }
 function showMilestone(id) {
