@@ -20,7 +20,6 @@ const ADMINS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'];
 const DEFAULTS = {
   access: [],   // empty = every staff member with a work Google account
   flags: ['Joanne Rodwell', 'Steven Micallef', 'dante@pelusogroup.com.au', 'alli@pelusogroup.com.au', 'smicallef@mastermenders.com'],
-  viewAs: ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'],
   management: ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au', 'smicallef@mastermenders.com', 'Steven Micallef', 'Steven Peluso', 'Alex', 'Sam'],
   depts: {}     // { "WorkGuru name": "Insurance" } overrides the Teams tab of the dashboard sheet
 };
@@ -62,8 +61,21 @@ export async function onRequestPost(ctx) {
       case 'claimsRefreshNow': return await data(env, who.email, settings);
       case 'claimsMark': return await mark(env, who.email, arg || {}, settings);
       case 'saveSettings': return await saveSettings(env, who.email, arg || {});
-      case 'mySummary': return await mySummary(env, who.email);
-      case 'teamUpdates': return await teamUpdates(env, who.email, arg || {});
+      case 'viewAsStaff': {
+        if (!isAdmin(who.email)) return json({ error: 'Not allowed.' }, 403);
+        const names = meta0.names || {};
+        return json({ staff: Object.keys(names).filter(allowed).map(email => ({ email, name: names[email] }))
+          .sort((a, b) => a.name.localeCompare(b.name)) });
+      }
+      case 'mySummary':
+      case 'teamUpdates': {
+        const target = String(arg?.viewAs || '').toLowerCase();
+        if (target && (!isAdmin(who.email) || !allowed(target) || !Object.hasOwn(meta0.names || {}, target)))
+          return json({ error: 'This staff preview is unavailable.' }, 403);
+        if (target && arg.action) return json({ error: 'Staff preview is read-only.' }, 403);
+        if (params.fn === 'mySummary') return await mySummary(env, target || who.email);
+        return await teamUpdates(env, who.email, arg || {}, Boolean(target));
+      }
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
       default: return json({ error: 'Unknown request.' }, 404);
     }
@@ -89,10 +101,6 @@ async function data(env, email, settings) {
     depts: settings.depts || {},
     overdue: meta.overdue || 60, approaching: meta.approaching || 45
   };
-  if (isAdmin(email) || onList(settings.viewAs, email, names[email])) {
-    rest.canViewAs = true;
-    rest.staff = Object.keys(names).map(e => ({ email: e, name: names[e] })).sort((a, b) => a.name.localeCompare(b.name));
-  }
   if (isAdmin(email)) rest.settings = settings;
   // jobs is already JSON text: splice it in rather than parsing ~1 MB on every page load.
   const body = '{"jobs":' + (jobs || '[]') + ',' + JSON.stringify(rest).slice(1);
@@ -158,11 +166,11 @@ const UPDATE_EDITORS = {
   Insurance: ['lakisha@mastermenders.com'],      // Insurance Assistant
   Construction: []
 };
-async function teamUpdates(env, email, a) {
+async function teamUpdates(env, email, a, preview) {
   const team = a.team === 'Construction' ? 'Construction' : 'Insurance';
   const key = 'hub:updates:' + team;
   let list = JSON.parse((await env.HUB.get(key)) || '[]');
-  const canEdit = isAdmin(email) || (UPDATE_EDITORS[team] || []).indexOf(String(email).toLowerCase()) !== -1;
+  const canEdit = !preview && (isAdmin(email) || (UPDATE_EDITORS[team] || []).includes(String(email).toLowerCase()));
   if (a.action === 'add' || a.action === 'remove') {
     if (!canEdit) throw new Error('Only the ' + team + ' update editors can change these.');
     if (a.action === 'add') {
@@ -185,7 +193,7 @@ async function saveSettings(env, email, s) {
   const list = v => (Array.isArray(v) ? v : String(v || '').split(/[\n,]/)).map(x => String(x).trim()).filter(Boolean).slice(0, 200);
   const depts = {};
   Object.keys(s.depts || {}).slice(0, 300).forEach(k => { const v = String(s.depts[k] || '').trim(); if (v) depts[String(k).slice(0, 80)] = v.slice(0, 40); });
-  const clean = { access: list(s.access), flags: list(s.flags), viewAs: list(s.viewAs), management: list(s.management), depts,
+  const clean = { access: list(s.access), flags: list(s.flags), management: list(s.management), depts,
     savedBy: email, savedAt: Date.now() };
   await env.HUB.put('dash:settings', JSON.stringify(clean));
   return json({ settings: Object.assign({}, DEFAULTS, clean) });
