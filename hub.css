@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root{
-  --page:#F7F7F6; --nav:#FFFFFF; --surface:#FFFFFF; --chip:#F7F7F6; --border:#E2E2DF;
+  --page:#F7F5F2; --nav:#FFFFFF; --surface:#FFFFFF; --chip:#F2F0EC; --border:#E4E1DC;
   --text:#000000; --body:#2E2C2C; --muted:#5A5957; --tint:#FBEAEA; --tint-ink:#A82D31;
   --shadow:0 1px 2px rgba(0,0,0,.06),0 16px 40px -18px rgba(0,0,0,.28);
   --red:#E1464B; --btn:#C2363B; --btn-hover:#A82D31;
@@ -23,7 +23,7 @@ img{display:block}
 .topbar{background:var(--nav);border-bottom:1px solid var(--border);position:relative;z-index:3}
 .topbar .wrap{min-height:76px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:36px;flex-wrap:wrap}
-.brand img.pdash{width:42px;height:42px;box-sizing:border-box;padding:7px;border:2px solid var(--text);border-radius:50%;display:block}
+.brand img.pdash{width:42px;height:42px;box-sizing:border-box;padding:10px 9px 10px 11px;border:2px solid var(--text);border-radius:50%;display:block}
 .tabs{display:flex;gap:26px;align-self:stretch;flex-wrap:wrap}
 .tabs a{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;padding-top:3px;min-height:44px;transition:color .15s}
 .tabs a:hover{color:var(--red)}
@@ -82,7 +82,7 @@ h2.section{margin:0;font-size:22px;font-weight:700;color:var(--text)}
 
 /* quick links */
 .qlink{display:flex;align-items:center;gap:14px;padding:18px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-decoration:none}
-.qlink .ico{width:44px;height:44px;border-radius:10px;background:var(--tint);color:var(--tint-ink);display:flex;align-items:center;justify-content:center;flex:none}
+.qlink .ico{width:44px;height:44px;border-radius:10px;background:var(--chip);color:var(--text);display:flex;align-items:center;justify-content:center;flex:none}
 .qlink b{display:block;font-size:15px;font-weight:600;color:var(--text)}
 .qlink small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .qlink.soon{opacity:.55;pointer-events:none}
@@ -222,3 +222,11 @@ a.tm-p:hover{border-color:var(--text)}
 .wgbanner .ic{background:#1E3A8A}
 .wgbanner small{color:#DCE5FF}
 .wgbanner:hover{background:#1E40AF}
+
+/* Home: PELUSO HUB wordmark (Michroma, the closest free match to the logo lettering) */
+@font-face{font-family:"Peluso Wordmark";src:url(assets/fonts/michroma.woff2) format("woff2");font-display:block}
+.banner .wordmark{max-width:none;margin:0;font-family:"Peluso Wordmark",Inter,sans-serif;font-weight:400;font-size:clamp(28px,5.2vw,58px);line-height:1;letter-spacing:.4em;-webkit-text-stroke:.045em currentColor;color:#fff;white-space:nowrap}
+/* Option A: team cards in solid brand colours until photos go in */
+.team.t-con .photo .fill{background-color:#8E1B1F}
+.team.t-ins .photo .fill{background-color:#2E2C2C}
+@media (max-width:600px){.banner .wordmark{font-size:5.4vw;letter-spacing:.3em}}

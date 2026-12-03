@@ -48,9 +48,13 @@ window.HUB_CONFIG = {
   // (The real lock is the Cloudflare Access rule on /management —
   //  this list only hides the tab from everyone else.)
   management: [
-    "alli@pelusogroup.com.au",
-    "dante@pelusogroup.com.au"
-    // add: Alex, Steven Peluso, Steven Micallef, Sam
+    "alli@pelusogroup.com.au",        // Operations Assistant
+    "dante@pelusogroup.com.au",       // Operations Manager
+    "steven@pelusogroup.com.au",      // Managing Director
+    "smicallef@mastermenders.com",    // Building & Insurance Manager
+    "samantha@pelusogroup.com.au",    // Project Coordinator / Executive Assistant
+    "alex@pelusogroup.com.au",        // Finance Manager
+    "vince@mastermenders.com"         // Construction Manager
   ],
 
   // Company updates on the home page. Newest first.

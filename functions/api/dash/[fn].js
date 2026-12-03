@@ -169,8 +169,8 @@ async function mySummary(env, email, departments) {
 
 /** Team updates on the department pages. Anyone signed in can read; the editors below can add and remove. */
 const UPDATE_EDITORS = {
-  Insurance: ['lakisha@mastermenders.com'],      // Insurance Assistant
-  Construction: []
+  Insurance: ['lakisha@mastermenders.com', 'smicallef@mastermenders.com'],   // Insurance Assistant, Building & Insurance Manager
+  Construction: ['vince@mastermenders.com']                                  // Construction Manager
 };
 async function teamUpdates(env, email, a, preview) {
   const team = a.team === 'Construction' ? 'Construction' : 'Insurance';

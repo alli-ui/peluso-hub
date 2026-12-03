@@ -180,6 +180,8 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 .mebtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;color:var(--text);white-space:nowrap}
 .mebtn:hover{border-color:var(--text)}
 .mebtn[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:#fff}
+.ms.me{box-shadow:0 0 0 3px var(--btn),var(--shadow)}
+.ms.me .who::after{content:" · You're here";color:var(--red)}
 .person.me,.lead.me,.leader.me{box-shadow:0 0 0 3px var(--btn)!important;position:relative}
 .person.me small::after,.lead.me small::after,.leader.me small::after{content:" · You";color:var(--red);font-weight:700}
 @media (max-width:760px){.meslot{width:auto}}
@@ -405,7 +407,7 @@ function render() {
     b.addEventListener('click', function () { var sec = b.closest('.dept'), id = sec.getAttribute('data-id'); S.open[id] = sec.getAttribute('data-open') !== 'true'; if (!S.open[id] && deptHit(id)) S.q = null; render(); });
   });
 }
-document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); render(); }); });
+document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { S.view = b.getAttribute('data-view'); document.getElementById('meMsg').hidden = true; render(); }); });
 function whoRow() {
   document.getElementById('whoChips').innerHTML = Object.keys(ANSWERS).map(function (k) { return '<button class="chip" data-q="' + k + '">' + esc(ANSWERS[k].label) + '</button>'; }).join('');
   document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () {
@@ -497,7 +499,8 @@ function deptColor(id) { var d = DEPTS.filter(function (x) { return x.id === id;
 function msCard(m, n) {
   var g = (m.guides || []).filter(function (x) { return x.u; }).length;
   var hitMs = S.q && ANSWERS[S.q].ms.indexOf(m.id) !== -1;
-  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + (hitMs ? ' hit' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
+  var meMs = S.showMe && S.me && (m.who || []).some(function (w) { return w[2].indexOf(S.me) !== -1; });
+  return '<button type="button" class="ms' + (m.soon ? ' soonms' : '') + (hitMs ? ' hit' : '') + (meMs ? ' me' : '') + '" data-ms="' + m.id + '" style="--dc:' + deptColor(m.dept) + '"' + (m.soon ? ' disabled' : '') + '>' +
     '<span class="ms-n">' + n + '</span><span><b>' + esc(m.title) + (m.tbc ? '<span class="tbc">To be confirmed</span>' : '') + '</b><small>' + esc(m.sum) + '</small>' +
     (m.soon ? '' : '<span class="who">' + DEPT_OF[m.dept] + '</span>' + (m.fin ? '<span class="fin">+ Accounts</span>' : '')) + '</span>' +
     (m.soon ? '' : '<span class="side">' + (g ? '<span class="gcount">' + g + (g === 1 ? ' guide' : ' guides') + '</span>' : '') +
@@ -574,10 +577,10 @@ document.getElementById('meBtn').addEventListener('click', function () {
   if (S.showMe && S.me) {
     if (S.me === TOP_ASSIST.n) S.showAssist.top = true;
     if (S.me === OPS_ASSIST.n) S.showAssist.ops = true;
-    if (S.view === 'flow') S.view = 'glance';
   } else if (S.showMe) { msg.hidden = false; msg.textContent = 'We couldn\'t find you on the chart yet. Let the Operations Assistant know.'; }
   render();
-  var el = document.querySelector('.me'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  var el = document.querySelector('#chart:not([hidden]) .me, #flow:not([hidden]) .me'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  if (S.showMe && S.me && S.view === 'flow' && !el) { msg.hidden = false; msg.textContent = 'You\'re not on a milestone yet. Try Teams at a Glance or Org Chart to see where you sit.'; }
 });
 fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; })
   .then(function (me) { meEmail = (me && me.email) || ''; setupMe(meEmail); }).catch(function () { setupMe(''); });
