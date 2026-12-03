@@ -50,9 +50,9 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 14px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .dash .filters label { display: grid; gap: 3px; font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .dash .filters select, .dash .filters input { min-width: 150px; font: 14px var(--font-body); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; text-transform: none; letter-spacing: 0; color: var(--fg); }
-.dash .filters .job-search, .dash #mineBtn { width: 220px; max-width: 100%; }
-.dash .filters #fSearch, .dash #mineBtn { min-width: 0; height: 44px; }
-.dash #mineBtn { justify-content: center; }
+.dash .filters #fMajor, .dash .filters #fSearch { box-sizing: border-box; width: 156px; min-width: 0; height: 38px; }
+.dash .filters .mine-check { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; cursor: pointer; font: 600 13px var(--font-body); color: var(--fg); }
+.dash .filters .mine-check input { width: 17px; height: 17px; min-width: 0; margin: 0; accent-color: #b62431; cursor: pointer; }
 .dash .link { border: 0; background: none; padding: 6px 0; color: var(--accent); font: 600 13px var(--font-body); cursor: pointer; }
 /* Claims / Private switch */
 .dash .kindsw { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 3px; gap: 2px; }
@@ -118,7 +118,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .category-status { --category: #e6effb; --category-selected: #d3e3f8; --category-ink: #294b76; }
 .dash .category-open60 { --category: #fff0dc; --category-selected: #fce2bd; --category-ink: #70461d; }
 .dash .category-dates { --category: #f4e7f1; --category-selected: #ead4e5; --category-ink: #673d5f; }
-.dash .category-details { --category: #e0f0ea; --category-selected: #cce7dc; --category-ink: #28574a; }
+.dash .category-details { --category: #f8f3d9; --category-selected: #eee4ad; --category-ink: #5d4d1e; }
 .dash .category-variation { --category: #e9edf4; --category-ink: #48556a; }
 .dash .overview-about { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .dash .overview-about > div { flex: 1 1 290px; }
@@ -269,8 +269,8 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 <section class="filters" id="filters" aria-label="Filters" hidden>
   <label>Showing
     <span class="kindsw" role="group" aria-label="Insurance or private jobs">
-      <button type="button" data-kind="all" id="allKinds" aria-pressed="false" hidden>All jobs</button>
-      <button type="button" data-kind="claim" aria-pressed="true">Insurance</button>
+      <button type="button" data-kind="all" aria-pressed="true">All jobs</button>
+      <button type="button" data-kind="claim" aria-pressed="false">Insurance</button>
       <button type="button" data-kind="private" aria-pressed="false">Private</button>
     </span>
   </label>
@@ -278,9 +278,9 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <label>Staff member <select id="fManager"></select></label>
   <label>Job type <select id="fType"></select></label>
   <label id="lInsurer">Insurer <select id="fInsurer"></select></label>
-  <label>Major loss <select id="fMajor"><option value="">All</option><option value="yes">Major loss only</option><option value="no">Not major loss</option></select></label>
-  <label class="job-search">Search <input id="fSearch" type="search" placeholder="Job no, name, client…"></label>
-  <button class="btn mine" id="mineBtn" type="button" aria-pressed="false">View yours</button>
+  <label id="lMajor">Major loss <select id="fMajor"><option value="">All</option><option value="yes">Major loss only</option><option value="no">Not major loss</option></select></label>
+  <label>Search <input id="fSearch" type="search" placeholder="Job no. or keyword…"></label>
+  <label class="mine-check"><input id="mineCheck" type="checkbox" checked> View yours</label>
   <button class="link" id="reset" type="button">Reset</button>
   <button class="btn ghost" id="export" type="button" style="margin-left:auto" title="Download what you're looking at (with your filters) as a CSV that opens in Excel or Google Sheets">Export</button>
 </section>
@@ -465,7 +465,7 @@ var google = { script: { run: (function makeRun(h) {
   } });
 })({}) } };
 var DATA = { jobs: [], marks: {} };
-var STATE = { tab: 'overview', kind: 'claim', showAllFix: false, sort: {}, cat: 'all' };
+var STATE = { tab: 'overview', kind: 'all', mine: true, showAllFix: false, sort: {}, cat: 'all' };
 var FIX_CHECK_HOURS = 6, WAIT_DAYS = 7;
 var WG_URL = 'https://app.workguru.io/App/Projects/Index';
 var AGE = [
@@ -569,8 +569,9 @@ function setupFilters() {
   fillSelect('fTeam', uniq(J.map(function (j) { return j.team; }).concat(TEAM_LINK || [])), 'All departments');
   fillManagers();
   fillSelect('fType', uniq(J.map(function (j) { return j.type; })), 'All types');
-  fillSelect('fInsurer', uniq(J.map(function (j) { return j.insurerGroup; })), 'All insurers');
-  $('lInsurer').hidden = STATE.kind !== 'claim';
+  fillSelect('fInsurer', uniq(J.filter(function (j) { return j.kind === 'claim'; }).map(function (j) { return j.insurerGroup; })), 'All insurers');
+  $('lInsurer').hidden = STATE.kind === 'private';
+  $('lMajor').hidden = STATE.kind === 'private';
   $('insCard').hidden = STATE.kind === 'private';
   $('recTitle').textContent = STATE.kind === 'private' ? 'New private jobs by month' : 'New claims received by month';
 }
@@ -579,7 +580,18 @@ function fillManagers() {
   fillSelect('fManager', uniq(kindJobs().filter(function (j) { return j.open && (!t || j.team === t); }).map(function (j) { return j.manager; })), t ? 'Everyone in ' + t : 'Everyone');
 }
 $('fTeam').addEventListener('change', fillManagers);
-function matches(j, useFilters) {
+function searchText(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function matchesSearch(j, query) {
+  if (!query) return true;
+  var compact = query.replace(/ /g, '');
+  var references = [j.no, j.claim].map(function (ref) { return searchText(ref).replace(/ /g, ''); });
+  if (references.some(function (ref) { return ref.includes(compact); })) return true;
+  var fields = [j.no, j.claim, j.name, j.client, j.address, j.manager, j.status, j.type, j.insurerGroup, j.team].map(searchText).concat(references).join(' ');
+  return query.split(' ').every(function (word) { return fields.includes(word); });
+}
+function matches(j, useFilters, query) {
   var kind = STATE.kind === 'all' && !useFilters ? 'claim' : STATE.kind;
   if (kind !== 'all' && j.kind !== kind) return false;
   if (STATE.mine) {
@@ -588,23 +600,24 @@ function matches(j, useFilters) {
   }
   if (!useFilters) return true;
   var t = $('fTeam').value, m = $('fManager').value, ty = $('fType').value, ins = $('fInsurer').value, ml = $('fMajor').value;
-  var q = $('fSearch').value.trim().toLowerCase();
   if (t && j.team !== t) return false;
   if (m && j.manager !== m) return false;
   if (ty && j.type !== ty) return false;
-  if (ins && STATE.kind === 'claim' && j.insurerGroup !== ins) return false;
-  if (ml === 'yes' && !j.majorLoss) return false;
-  if (ml === 'no' && j.majorLoss) return false;
-  if (q && (j.no + ' ' + j.name + ' ' + j.client + ' ' + j.address + ' ' + (j.claim || '')).toLowerCase().indexOf(q) === -1) return false;
-  return true;
+  if (kind !== 'private') {
+    if (ins && (j.kind !== 'claim' || j.insurerGroup !== ins)) return false;
+    if (ml && (j.kind !== 'claim' || Boolean(j.majorLoss) !== (ml === 'yes'))) return false;
+  }
+  return matchesSearch(j, query);
 }
 function hasFilters() { return STATE.tab === 'fix' || STATE.tab === 'done'; }
-function filtered(useFilters) { return DATA.jobs.filter(function (job) { return matches(job, useFilters); }); }
+function filtered(useFilters) {
+  var query = useFilters ? searchText($('fSearch').value) : '';
+  return DATA.jobs.filter(function (job) { return matches(job, useFilters, query); });
+}
 function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function updateMine() {
-  ['mineBtn', 'overviewMine'].forEach(function (id) {
-    $(id).setAttribute('aria-pressed', STATE.mine);
-  });
+  $('mineCheck').checked = STATE.mine;
+  $('overviewMine').setAttribute('aria-pressed', STATE.mine);
 }
 function setMine(on) {
   STATE.mine = on;
@@ -614,14 +627,19 @@ function setMine(on) {
 }
 updateMine();
 ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).addEventListener('change', render); });
-$('fSearch').addEventListener('input', render);
+$('fSearch').addEventListener('input', function () {
+  if (STATE.tab === 'fix') STATE.cat = 'all';
+  STATE.showAllFix = false;
+  render();
+});
 $('reset').addEventListener('click', function () { clearAll(); });
-['mineBtn', 'overviewMine'].forEach(function (id) { $(id).addEventListener('click', function () { setMine(!STATE.mine); }); });
+$('mineCheck').addEventListener('change', function () { setMine(this.checked); });
+$('overviewMine').addEventListener('click', function () { setMine(!STATE.mine); });
 document.querySelectorAll('[data-kind]').forEach(function (b) {
   b.addEventListener('click', function () {
     STATE.kind = b.getAttribute('data-kind');
     document.querySelectorAll('[data-kind]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    ['fTeam', 'fManager', 'fType', 'fInsurer'].forEach(function (id) { $(id).value = ''; });
+    ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).value = ''; });
     STATE.cat = 'all'; STATE.showAllFix = false;
     setupFilters(); render();
   });
@@ -1034,13 +1052,14 @@ function activeFilters() {
   if (!hasFilters()) return [];
   var out = [];
   [['fTeam'], ['fManager'], ['fType']].forEach(function (f) { if ($(f[0]).value) out.push($(f[0]).value); });
-  if (STATE.kind === 'claim' && $('fInsurer').value) out.push($('fInsurer').value);
-  if ($('fMajor').value) out.push($('fMajor').value === 'yes' ? 'Major loss only' : 'Not major loss');
+  if (STATE.kind !== 'private' && $('fInsurer').value) out.push($('fInsurer').value);
+  if (STATE.kind !== 'private' && $('fMajor').value) out.push($('fMajor').value === 'yes' ? 'Major loss only' : 'Not major loss');
   if ($('fSearch').value.trim()) out.push('"' + $('fSearch').value.trim() + '"');
   return out;
 }
 function clearAll(keepMine, team) {
-  STATE.mine = Boolean(keepMine); updateMine();
+  if (keepMine !== undefined) STATE.mine = keepMine;
+  updateMine();
   ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).value = ''; });
   $('fSearch').value = '';
   if (team) $('fTeam').value = team;
@@ -1090,7 +1109,7 @@ document.addEventListener('hub-view-as', function (event) {
   STATE.viewAs = event.detail;
   applyRoles();
   STATE.cat = 'all'; STATE.showAllFix = false;
-  clearAll(PERSONAL_LINK || (Boolean(STATE.viewAs) && !TEAM_LINK), PERSONAL_LINK ? '' : TEAM_LINK);
+  clearAll(true, PERSONAL_LINK ? '' : TEAM_LINK);
 });
 var DEPTS = ['Insurance', 'Construction', 'Other'];
 function fillSettings() {
@@ -1139,7 +1158,6 @@ function setData(d) {
     if (PERSONAL_LINK) {
       STATE.kind = 'all';
       STATE.mine = true;
-      $('allKinds').hidden = false;
       updateMine();
     } else if (TEAM_LINK === 'Construction' && DATA.jobs.some(function (j) { return j.team === TEAM_LINK && j.kind === 'private'; })) {
       STATE.kind = 'private';

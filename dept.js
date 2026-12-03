@@ -96,15 +96,32 @@
 
   // ---- Link folders (tap to open, like phone folders) ----
   function folders() {
+    function closeFolders() {
+      document.querySelectorAll('.folder.open').forEach(function (folder) {
+        folder.classList.remove('open');
+        folder.querySelector('button').setAttribute('aria-expanded', 'false');
+      });
+    }
     document.querySelectorAll('.folder > button').forEach(function (b) {
       b.addEventListener('click', function () {
         var f = b.parentNode, open = f.classList.contains('open');
-        document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
-        if (!open) { f.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+        closeFolders();
+        if (open) return;
+        var popup = f.querySelector('.pop');
+        popup.style.removeProperty('--popup-shift');
+        f.classList.add('open');
+        b.setAttribute('aria-expanded', 'true');
+        var bounds = popup.getBoundingClientRect();
+        var shift = Math.max(0, 12 - bounds.left) - Math.max(0, bounds.right - (window.innerWidth - 12));
+        popup.style.setProperty('--popup-shift', shift + 'px');
       });
     });
-    document.addEventListener('click', function (e) { if (!e.target.closest('.folder')) document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); }); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.folder')) closeFolders(); });
+    document.addEventListener('keydown', function (e) {
+      var open = document.querySelector('.folder.open > button');
+      if (e.key === 'Escape' && open) { closeFolders(); open.focus(); }
+    });
+    window.addEventListener('resize', closeFolders);
   }
 
   document.addEventListener('hub-view-as', function (event) {
