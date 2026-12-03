@@ -49,6 +49,12 @@ export async function onRequestPost(ctx) {
     }
     if (!who.email) return json({ error: 'Please sign in with your work Google account.' }, 401);
     if (!allowed(who.email)) return json({ error: 'Only Peluso Group staff can open this.' }, 403);
+    if (params.fn === 'employeeDirectory') {
+      const employees = await env.HUB.get('contacts:employees', 'json');
+      return Array.isArray(employees)
+        ? json({ employees })
+        : json({ error: 'The employee directory is unavailable. Open the company phone listing for now.' }, 503);
+    }
     const settings = await getSettings(env);
     const meta0 = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
     const myName = (meta0.names || {})[who.email] || nameFromEmail(who.email);
