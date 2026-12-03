@@ -119,6 +119,9 @@ footer.foot img{width:18px;height:18px}
 .mine .chip{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--body);border:1px solid var(--border)}
 .mine .chip.ok{background:var(--tint);color:var(--tint-ink);border-color:transparent}
 .mine .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.mine-details{display:grid;gap:12px}
+.mine [hidden]{display:none}
+.mine p[role=status]{margin:0;color:var(--muted)}
 .btn.ghost2{background:transparent;color:var(--text);border:1px solid var(--border)}
 .side-col{display:flex;flex-direction:column;gap:24px}
 .wgbanner{display:flex;align-items:center;gap:14px;padding:20px 22px;border-radius:14px;background:#000;color:#fff;text-decoration:none}
@@ -170,4 +173,16 @@ footer.foot img{width:18px;height:18px}
 .me .toggle{max-width:100%}
 .team-add{height:34px;padding:0 12px;cursor:pointer;font:600 13px Inter,sans-serif}
 .team-add:hover{background:var(--chip)}
+.me .toggle:disabled{cursor:default;opacity:.55}
+.hub-feedback{width:min(480px,calc(100vw - 32px));padding:24px;border:0;border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.hub-feedback::backdrop{background:#0008}
+.hub-feedback h2,.hub-feedback p{margin:0 0 12px}
+.hub-feedback form>label,.hub-feedback legend{font-size:14px;font-weight:600}
+.hub-feedback fieldset{display:flex;gap:12px;flex-wrap:wrap;border:0;margin:0 0 16px;padding:0;font-size:14px}
+.hub-feedback legend{margin-bottom:6px}
+.hub-feedback textarea{display:block;width:100%;min-height:110px;margin:6px 0 12px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--page);color:var(--text);font:inherit;resize:vertical}
+.hub-feedback button{cursor:pointer}
+.hub-feedback .fb-actions{display:flex;justify-content:flex-end;gap:8px}
+.hub-feedback #fbError{color:var(--tint-ink)}
+.hub-feedback-status:not(:empty){position:fixed;z-index:10;right:16px;bottom:16px;padding:12px 16px;border-radius:8px;background:#25583c;color:#fff}
 @media (max-width:520px){.me{flex-wrap:wrap;gap:8px}.sec-h{flex-wrap:wrap}}

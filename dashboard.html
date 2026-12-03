@@ -109,26 +109,25 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash td.no { white-space: nowrap; }
 .dash tr:hover td { background: var(--hover, #fafbfc); }
 .dash .neg { color: var(--age-over); font-weight: 600; }
-.dash .beta { border-top: 1px solid var(--line); padding: 5px 0; font-size: 13px; color: var(--muted); }
-.dash .beta .link { padding: 2px 0; }
-.dash .overview-controls { display: flex; justify-content: flex-end; margin-bottom: 12px; }
 .dash .filters[hidden] { display: none; }
-.dash .mine { display: inline-flex; align-items: center; gap: 6px; }
+.dash .mine { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; box-shadow: none; }
 .dash .mine[aria-pressed="true"] { background: #b62431; color: #fff; border-color: #b62431; }
-.dash .category-all { --category: #655384; }
-.dash .category-status { --category: #315e9c; }
-.dash .category-open60 { --category: #9b422d; }
-.dash .category-dates { --category: #6e4a8b; }
-.dash .category-details { --category: #1a6d5f; }
-.dash .category-requests { --category: #6b5650; }
-.dash .category-variation { --category: #575e72; }
-.dash .cat[class*="category-"] { border-block-start: 3px solid var(--category, #68717b); }
-.dash .cat[class*="category-"][aria-pressed="true"] { background: var(--category, #68717b); color: white; }
-.dash .cat[class*="category-"][aria-pressed="true"] .cs { color: white; }
-.dash .tagc[class*="category-"] { background: var(--category, #68717b); color: #fff; border: 0; font: inherit; font-size: 13px; padding: 3px 8px; }
+.dash .category-all { --category: #eae5f4; --category-selected: #dcd2ee; --category-ink: #4a3c67; }
+.dash .category-status { --category: #e6effb; --category-selected: #d3e3f8; --category-ink: #294b76; }
+.dash .category-open60 { --category: #fff0dc; --category-selected: #fce2bd; --category-ink: #70461d; }
+.dash .category-dates { --category: #f4e7f1; --category-selected: #ead4e5; --category-ink: #673d5f; }
+.dash .category-details { --category: #e0f0ea; --category-selected: #cce7dc; --category-ink: #28574a; }
+.dash .category-requests { --category: #f5e8e4; --category-selected: #eed8d0; --category-ink: #68463d; }
+.dash .category-variation { --category: #e9edf4; --category-ink: #48556a; }
+.dash .overview-about { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.dash .overview-about > div { flex: 1 1 290px; }
+.dash #overviewMine { margin-left: auto; background: #b62431; color: #fff; border-color: #b62431; flex: none; }
+.dash #overviewMine:hover, .dash #overviewMine[aria-pressed="true"] { background: #951b26; border-color: #951b26; }
+.dash .dhead .tabs #doneCount, .dash .btn.done-action { background: #dcefe3; color: #25583c; border-color: transparent; }
+.dash .btn.done-action:hover:not(:disabled) { background: #c6e5d1; }
+.dash .tagc { color: var(--category-ink, #465267); background: var(--category, #eef1f6); border: 0; font-family: inherit; margin: 0 4px 2px 0; }
 .dash button.tagc { cursor: pointer; }
 #issueTip { position: fixed; z-index: 20; max-width: min(34ch, calc(100vw - 16px)); padding: 8px 12px; border-radius: 8px; background: var(--fg); color: var(--bg); white-space: pre-line; font: 13px var(--font-body); pointer-events: none; }
-.dash .beta b { color: var(--fg); }
 .dash .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .dash .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--panel); }
 .dash .chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; border-radius: 999px; }
@@ -141,7 +140,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .jobno { border: 1px dashed transparent; background: none; padding: 1px 4px; margin: -1px -4px; border-radius: 4px; font: 500 12px var(--font-mono); color: var(--fg); cursor: pointer; white-space: nowrap; }
 .dash .jobno:hover { border-color: var(--accent); color: var(--accent); }
 .dash .jobno::after { content: " ↗"; color: var(--muted); font-family: var(--font-body); }
-.dash .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash .pill, .dash .tagc { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dash .issue b { font-weight: 600; }
 .dash .issue .fix { display: block; color: var(--muted); }
 .dash .note { display: block; margin-top: 4px; font-size: 12px; color: var(--age-over); }
@@ -149,17 +148,16 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .more { margin-top: 10px; }
 /* Needs fixing categories */
 .dash .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
-.dash .cat { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
-.dash .cat:hover { border-color: var(--fg); }
-.dash .cat[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.dash .cat { position: relative; text-align: left; background: var(--category, #eef1f6); color: var(--category-ink, #465267); border: 0; border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; }
+.dash .cat:hover, .dash .cat[aria-pressed="true"] { background: var(--category-selected, #dce2ee); }
+.dash .cat[aria-pressed="true"] .ct { padding-right: 18px; }
+.dash .cat[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 10px; right: 13px; font-weight: 700; }
 .dash .cat .ct { font: 700 13px var(--font-display); }
 .dash .cat .cn { font: 800 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
-.dash .cat .cs { font-size: 12px; color: var(--muted); }
-.dash .cat.zero .cn { color: var(--muted); }
+.dash .cat .cs { font-size: 12px; color: inherit; }
 .dash .cat .cr { font-size: 11px; color: var(--muted); }
 .dash .mine[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .dash .catguide { display: inline-block; margin-top: 8px; font-weight: 600; }
-.dash .tagc { display: inline-block; margin: 0 6px 2px 0; padding: 1px 8px; border-radius: 999px; font: 600 11px var(--font-body); background: var(--grid); color: var(--fg); white-space: nowrap; vertical-align: 1px; }
 .dash .issue + .issue { margin-top: 8px; }
 .dash .meta select { font: 600 13px var(--font-body); height: 36px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; }
 .dash .draft { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; border: 1px dashed currentColor; font: 600 12px var(--font-body); color: var(--muted); vertical-align: 3px; }
@@ -223,7 +221,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .filters label, .dash .tile .k, .dash .about h2 { text-transform: none; letter-spacing: 0; font-size: 12px; }
 .dash .kindsw button { text-transform: none; letter-spacing: 0; }
 .dash .filters { padding-left: max(40px, calc((100% - 1240px) / 2 + 40px)); padding-right: max(40px, calc((100% - 1240px) / 2 + 40px)); }
-.dash main { max-width: 1240px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
+.dash main { max-width: 1240px; padding-top: 14px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
 .dash .grpsw { float: right; display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .dash .grpsw button { border: 0; background: var(--panel); color: var(--muted); padding: 7px 14px; font: 600 13px var(--font-body); cursor: pointer; }
 .dash .grpsw button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
@@ -239,7 +237,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .guidebtn:hover .go { border-color: currentColor; }
 .dash .guide p { margin: 10px 0 0; font-size: 13px; }
 .dash .flagnote { color: var(--accent); }
-.dash .tabs .count.soft { background: rgba(255,255,255,.18); }
+
 .dash .issue + .issue { margin-top: 8px; }
 .dash .loading { padding: 60px 0; text-align: center; color: var(--muted); }
 
@@ -261,12 +259,11 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
     <button role="tab" aria-selected="false" data-tab="fix">To do <span class="count" id="fixCount">0</span></button>
-    <button role="tab" aria-selected="false" data-tab="done">Done <span class="count soft" id="doneCount">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="done">Done <span class="count" id="doneCount">0</span></button>
     <button role="tab" aria-selected="false" data-tab="flags" id="flagsTab" hidden>Flags <span class="count" id="flagCount" hidden>0</span></button>
     <button role="tab" aria-selected="false" data-tab="billing" id="billingTab" hidden>Management</button>
     <button role="tab" aria-selected="false" data-tab="settings" id="settingsTab" hidden>Settings</button>
   </nav>
-  <div class="beta"><b>Beta</b> · still testing · <button class="link" id="feedback" type="button">Send feedback</button></div>
 </div></section>
 
 <section class="filters" id="filters" aria-label="Filters" hidden>
@@ -293,10 +290,12 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 
   <!-- OVERVIEW -->
   <div id="tab-overview" class="tabpanel">
-    <div class="overview-controls"><button class="btn sm mine" id="overviewMine" type="button" aria-pressed="false">View yours</button></div>
-    <div class="about">
-      <h2>About this dashboard</h2>
-      <p>This dashboard shows where our jobs are at, using live WorkGuru data (refreshed every 15 minutes, records from <b class="fromTxt">April 2026</b>). Jobs that need attention are listed under the <b>To do</b> tab.</p>
+    <div class="about overview-about">
+      <div>
+        <h2>About this dashboard</h2>
+        <p>This dashboard shows where our jobs are at, using live WorkGuru data (refreshed every 15 minutes, records from <b class="fromTxt">April 2026</b>). Jobs that need attention are listed under the <b>To do</b> tab.</p>
+      </div>
+      <button class="btn mine" id="overviewMine" type="button" aria-pressed="false">View yours</button>
     </div>
     <div class="tiles" id="tiles" style="margin-top:20px"></div>
     <div class="grid2" style="margin-top:20px">
@@ -495,20 +494,6 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
     </div>
   </form>
 </dialog>
-<dialog id="fbDlg">
-  <form method="dialog" id="fbForm">
-    <h2>Send feedback</h2>
-    <p>Spotted something wrong, or have an idea? It goes to Alli and DP with your name.</p>
-    <label class="opt"><input type="radio" name="fb" value="Something's wrong" checked> Something's wrong</label>
-    <label class="opt"><input type="radio" name="fb" value="Idea"> Idea</label>
-    <label class="opt"><input type="radio" name="fb" value="Question"> Question</label>
-    <textarea id="fbMsg" maxlength="5000" placeholder="What would you like to tell us? Include the job number if it's about a job."></textarea>
-    <div class="row">
-      <button class="btn ghost" value="cancel" type="submit">Cancel</button>
-      <button class="btn" value="ok" type="submit">Send</button>
-    </div>
-  </form>
-</dialog>
 <div class="tip" id="tip" role="tooltip"></div>
 <div id="issueTip" role="tooltip" hidden></div>
 
@@ -649,7 +634,7 @@ function fillSelect(id, values, allLabel) {
 function kindJobs() { return DATA.jobs.filter(function (j) { return j.kind === STATE.kind; }); }
 function setupFilters() {
   var J = kindJobs();
-  fillSelect('fTeam', uniq(J.map(function (j) { return j.team; })), 'All departments');
+  fillSelect('fTeam', uniq(J.map(function (j) { return j.team; }).concat(TEAM_LINK || [])), 'All departments');
   fillManagers();
   fillSelect('fType', uniq(J.map(function (j) { return j.type; })), 'All types');
   fillSelect('fInsurer', uniq(J.map(function (j) { return j.insurerGroup; })), 'All insurers');
@@ -987,8 +972,8 @@ function jobRows(items) {
 function rowIdx(r) { ROWS.push(r); return ROWS.length - 1; }
 function actsHtml(r) {
   var k = rowIdx(r), dis = STATE.viewAs ? ' disabled title="You\'re viewing as someone else"' : '';
-  if (r.items[0].c === 'requests') return '<span class="acts"><button class="btn sm" type="button" data-act="done" data-r="' + k + '"' + dis + '>Done</button></span>';
-  return '<span class="acts"><button class="btn sm" type="button" data-act="fixed" data-r="' + k + '"' + (dis || ' title="I\'ve fixed this in WorkGuru"') + '>Done</button>' +
+  if (r.items[0].c === 'requests') return '<span class="acts"><button class="btn sm done-action" type="button" data-act="done" data-r="' + k + '"' + dis + '>Done</button></span>';
+  return '<span class="acts"><button class="btn sm done-action" type="button" data-act="fixed" data-r="' + k + '"' + (dis || ' title="I\'ve fixed this in WorkGuru"') + '>Done</button>' +
     '<button class="btn ghost sm" type="button" data-act="waiting" data-r="' + k + '"' + (dis || ' title="It\'s held up by someone else"') + '>Waiting on…</button>' +
     (r.flag ? '' : '<button class="btn ghost sm flagbtn" type="button" data-act="flag" data-r="' + k + '"' + (dis || ' title="Raise this with ' + LEADER + '"') + '>Flag</button>') + '</span>';
 }
@@ -1194,10 +1179,12 @@ function activeFilters() {
   if (STATE.oldFilter) out.push(STATE.oldFilter === 'over' ? 'Over ' + DATA.overdue + ' days' : 'Approaching ' + DATA.overdue);
   return out;
 }
-function clearAll(keepMine) {
+function clearAll(keepMine, team) {
   STATE.mine = Boolean(keepMine); updateMine();
   ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).value = ''; });
-  $('fSearch').value = ''; STATE.oldFilter = null; render();
+  $('fSearch').value = ''; STATE.oldFilter = null;
+  if (team) $('fTeam').value = team;
+  fillManagers(); render();
 }
 function updateClearButtons() {
   var f = activeFilters();
@@ -1401,12 +1388,11 @@ function applyRoles() {
   $('flagsTab').hidden = !roleOf('flags');
   if (($('billingTab').hidden && STATE.tab === 'billing') || ($('settingsTab').hidden && STATE.tab === 'settings') || ($('flagsTab').hidden && STATE.tab === 'flags')) showTab('overview');
   $('staffReports').hidden = !roleOf('management');
-  $('feedback').disabled = Boolean(STATE.viewAs);
 }
 document.addEventListener('hub-view-as', function (event) {
   STATE.viewAs = event.detail;
   applyRoles();
-  clearAll(Boolean(STATE.viewAs));
+  clearAll(Boolean(STATE.viewAs) && !TEAM_LINK, TEAM_LINK);
 });
 var DEPTS = ['Insurance', 'Construction', 'Other'];
 function fillSettings() {
@@ -1434,6 +1420,9 @@ $('sSave').addEventListener('click', function () {
 
 /* ---------- data in / refresh ---------- */
 var WANT_MINE = /[?&]mine=1/.test(location.search);
+var requestedTeam = new URLSearchParams(location.search).get('team');
+var TEAM_LINK = ['Insurance', 'Construction'].includes(requestedTeam) ? requestedTeam : '';
+var openTeamLink = Boolean(TEAM_LINK);
 function setData(d) {
   DATA = d;
   DATA.marks = DATA.marks || {};
@@ -1450,7 +1439,19 @@ function setData(d) {
   if (DATA.lastError) { n.hidden = false; n.textContent = 'The last refresh had a problem, so you may be seeing older figures: ' + DATA.lastError; }
   else if (!DATA.jobs.length) { n.hidden = false; n.textContent = 'No data yet. The first refresh runs within 15 minutes of setup.'; }
   else n.hidden = true;
+  if (openTeamLink && TEAM_LINK === 'Construction' && DATA.jobs.some(function (j) { return j.team === TEAM_LINK && j.kind === 'private'; })) {
+    STATE.kind = 'private';
+    document.querySelectorAll('[data-kind]').forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-kind') === STATE.kind);
+    });
+  }
   setupFilters();
+  if (openTeamLink) {
+    openTeamLink = false;
+    $('fTeam').value = TEAM_LINK;
+    fillManagers();
+    showTab('fix');
+  }
   render();
 }
 $('oldMore').addEventListener('click', function () { STATE.showAllOld = !STATE.showAllOld; render(); });
@@ -1494,25 +1495,11 @@ $('export').addEventListener('click', function () {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
 });
-/* ---------- feedback (saved to the Feedback tab for Alli and DP) ---------- */
-$('feedback').addEventListener('click', function () {
-  $('fbDlg').returnValue = '';
-  $('fbMsg').value = '';
-  $('fbForm').querySelector('input[name=fb]').checked = true;
-  $('fbDlg').showModal();
-});
-$('fbDlg').addEventListener('close', function () {
-  if ($('fbDlg').returnValue !== 'ok' || STATE.viewAs) return;
-  var msg = $('fbMsg').value.trim();
-  if (!msg) { toast('Nothing was sent: the message was empty.', true); return; }
-  var type = $('fbForm').querySelector('input[name=fb]:checked').value;
+document.addEventListener('hub-feedback-context', function (event) {
   var f = activeFilters();
-  var where = (STATE.tab === 'fix' ? 'To do > ' + (catOf(STATE.cat) || ALLCAT).title : STATE.tab === 'billing' ? 'Management' : STATE.tab === 'done' ? 'Done' : STATE.tab === 'flags' ? 'Flags' : 'Overview') +
+  event.detail.where = (STATE.tab === 'fix' ? 'To do > ' + (catOf(STATE.cat) || ALLCAT).title :
+    STATE.tab === 'billing' ? 'Management' : STATE.tab === 'done' ? 'Done' : STATE.tab === 'flags' ? 'Flags' : 'Overview') +
     ' (' + (STATE.kind === 'claim' ? 'Insurance' : 'Private') + ')' + (f.length ? ', filters: ' + f.join(', ') : '');
-  google.script.run
-    .withSuccessHandler(function () { toast('Thanks! Your feedback has been sent to Alli and DP.'); })
-    .withFailureHandler(function (e) { toast('That didn\'t send: ' + e.message, true); })
-    .claimsFeedback({ type: type, message: msg, where: where });
 });
 $('refresh').addEventListener('click', function () {
   var b = this; b.disabled = true; b.textContent = 'Loading…';

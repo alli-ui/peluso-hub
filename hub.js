@@ -41,6 +41,7 @@
     picker.value = person ? person.email : '';
     exit.hidden = !person;
     if (person) exit.textContent = 'Viewing as ' + person.name + ' ✕';
+    document.getElementById('feedback').disabled = Boolean(person);
     whoAmI(identity);
     document.dispatchEvent(new CustomEvent('hub-view-as', { detail: person }));
   }
@@ -82,7 +83,8 @@
     return '<header class="topbar"><div class="wrap">' +
       '<div class="brand"><a href="index.html"><img data-logo="p" src="assets/p-black.png" alt="Peluso Group Hub home" class="pdash"></a>' +
       '<nav class="tabs" aria-label="Main">' + tabs + '</nav></div>' +
-      '<div class="me"><button type="button" class="toggle" id="themeBtn"></button>' +
+      '<div class="me"><button type="button" class="toggle" id="feedback" hidden>Feedback</button>' +
+      '<button type="button" class="toggle" id="themeBtn"></button>' +
       '<select class="toggle" id="hubViewAs" aria-label="View the hub as a staff member" hidden><option value="">View as…</option></select>' +
       '<button class="toggle" id="hubViewAsExit" type="button" title="Return to your own view" hidden></button>' +
       '<span class="avatar" id="avatar" title="">·</span></div>' +
@@ -93,10 +95,51 @@
       '<span>Peluso Group · Master Menders · Peluso Build</span></div></footer>';
   }
 
+  function setupFeedback() {
+    document.body.insertAdjacentHTML('beforeend', '<dialog class="hub-feedback" id="fbDlg" aria-labelledby="fbHeading">' +
+      '<form id="fbForm"><h2 id="fbHeading">Send feedback</h2><p>Share an idea, question or issue with Alli and Dante.</p>' +
+      '<fieldset><legend>Type of feedback</legend>' +
+      '<label><input type="radio" name="type" value="Something&#39;s wrong" checked> Something’s wrong</label>' +
+      '<label><input type="radio" name="type" value="Idea"> Idea</label>' +
+      '<label><input type="radio" name="type" value="Question"> Question</label></fieldset>' +
+      '<label for="fbMsg">Message</label><textarea id="fbMsg" name="message" maxlength="5000" required></textarea>' +
+      '<p id="fbError" role="alert" hidden></p><div class="fb-actions">' +
+      '<button type="button" class="btn ghost2" id="fbCancel">Cancel</button><button class="btn" type="submit">Send</button>' +
+      '</div></form></dialog><div id="fbStatus" class="hub-feedback-status" role="status"></div>');
+    var button = document.getElementById('feedback'), dialog = document.getElementById('fbDlg');
+    var form = document.getElementById('fbForm'), error = document.getElementById('fbError');
+    var status = document.getElementById('fbStatus'), send = form.querySelector('[type="submit"]');
+    button.addEventListener('click', function () {
+      form.reset(); error.hidden = true; status.textContent = '';
+      dialog.showModal(); document.getElementById('fbMsg').focus();
+    });
+    document.getElementById('fbCancel').addEventListener('click', function () { dialog.close(); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (preview || send.disabled) return;
+      var fields = new FormData(form), message = String(fields.get('message') || '').trim();
+      if (!message) { error.textContent = 'Enter a message before sending.'; error.hidden = false; return; }
+      var context = { where: document.title };
+      document.dispatchEvent(new CustomEvent('hub-feedback-context', { detail: context }));
+      send.disabled = true; error.hidden = true;
+      fetch('/api/dash/claimsFeedback', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify([{ type: fields.get('type'), message: message, where: context.where }])
+      }).then(function (res) {
+        if (!res.ok || res.redirected) throw new Error('Feedback couldn’t be sent. Try again or reload the page.');
+        dialog.close(); status.textContent = 'Feedback sent to Alli and Dante.';
+        setTimeout(function () { status.textContent = ''; }, 6000);
+      }).catch(function () {
+        error.textContent = 'Feedback couldn’t be sent. Try again or reload the page.'; error.hidden = false;
+      }).finally(function () { send.disabled = false; });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var current = document.body.getAttribute('data-page');
     document.body.insertAdjacentHTML('afterbegin', header(current));
     document.body.insertAdjacentHTML('beforeend', footer());
+    setupFeedback();
     setTheme(document.documentElement.getAttribute('data-theme'));
     document.getElementById('themeBtn').addEventListener('click', function () {
       setTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night');
@@ -133,7 +176,11 @@
     // who is signed in (Cloudflare Access adds this address once the lock is on)
     fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (me) { identity = me; whoAmI(me); return setupPreview(me); })
+      .then(function (me) {
+        identity = me; whoAmI(me);
+        document.getElementById('feedback').hidden = !(me && me.email);
+        return setupPreview(me);
+      })
       .catch(function () { whoAmI(null); });
   });
 
