@@ -62,6 +62,7 @@ export async function onRequestPost(ctx) {
       case 'claimsRefreshNow': return await data(env, who.email, settings);
       case 'claimsMark': return await mark(env, who.email, arg || {}, settings);
       case 'saveSettings': return await saveSettings(env, who.email, arg || {});
+      case 'mySummary': return await mySummary(env, who.email);
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
       default: return json({ error: 'Unknown request.' }, 404);
     }
@@ -117,6 +118,38 @@ async function mark(env, email, m, settings) {
   });
   await Promise.all([env.HUB.put('dash:marks', JSON.stringify(marks)), env.HUB.put('dash:log', JSON.stringify(log.slice(-MAX_LOG)))]);
   return json({ marks: mergeMarks(meta.sheetMarks || {}, marks), requests: meta.requests || [] });
+}
+
+/** "You have X jobs to look at" for the department pages. Same rules as the dashboard's To do list. */
+const STAFF_CATS = ['status', 'open60', 'dates', 'details'];
+const ALLOCATORS = ['steven micallef'];   // Building & Insurance Manager: also sees every repair-dates problem
+async function mySummary(env, email) {
+  const [jobsStr, metaStr, marksStr] = await Promise.all([env.HUB.get('dash:jobs'), env.HUB.get('dash:meta'), env.HUB.get('dash:marks')]);
+  const meta = metaStr ? JSON.parse(metaStr) : {};
+  const marks = mergeMarks(meta.sheetMarks || {}, marksStr ? JSON.parse(marksStr) : {});
+  const norm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const me = norm((meta.names || {})[email] || nameFromEmail(email));
+  const allocator = ALLOCATORS.indexOf(me) !== -1;
+  const now = Date.now(), cats = {};
+  let jobs = 0;
+  JSON.parse(jobsStr || '[]').forEach(j => {
+    if (!j.open) return;
+    const own = norm(j.manager) === me;
+    const live = (j.issues || []).filter(i => {
+      if (STAFF_CATS.indexOf(i.c) === -1) return false;
+      if (!own && !(allocator && i.c === 'dates')) return false;
+      const m = marks[j.key + '|' + i.c];
+      if (!m) return true;
+      if (m.a === 'done') return false;
+      if (m.a === 'fixed' && now - m.at < 6 * 36e5) return false;
+      if (m.a === 'waiting' && now - m.at < 7 * 864e5) return false;
+      return true;
+    });
+    if (!live.length) return;
+    jobs++;
+    live.forEach(i => { cats[i.c] = (cats[i.c] || 0) + 1; });
+  });
+  return json({ name: (meta.names || {})[email] || nameFromEmail(email), jobs, cats, refreshedAt: meta.refreshedAt || 0 });
 }
 
 /** Settings tab: Alli and DP only. */

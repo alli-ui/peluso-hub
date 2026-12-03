@@ -140,6 +140,8 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .cat .cs { font-size: 12px; color: var(--muted); }
 .dash .cat.zero .cn { color: var(--muted); }
 .dash .cat .cr { font-size: 11px; color: var(--muted); }
+.dash .mine[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.dash .catguide { display: inline-block; margin-top: 8px; font-weight: 600; }
 .dash .tagc { display: inline-block; margin: 0 6px 2px 0; padding: 1px 8px; border-radius: 999px; font: 600 11px var(--font-body); background: var(--grid); color: var(--fg); white-space: nowrap; vertical-align: 1px; }
 .dash .tagc.here { background: var(--fg); color: var(--bg); }
 .dash .issue + .issue { margin-top: 8px; }
@@ -268,6 +270,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <label id="lInsurer">Insurer <select id="fInsurer"></select></label>
   <label>Major loss <select id="fMajor"><option value="">All</option><option value="yes">Major loss only</option><option value="no">Not major loss</option></select></label>
   <label>Search <input id="fSearch" type="search" placeholder="Job no, name, client…"></label>
+  <button class="btn sm mine" id="mineBtn" type="button" aria-pressed="false">View yours</button>
   <button class="link" id="reset" type="button">Reset</button>
   <button class="btn ghost" id="export" type="button" style="margin-left:auto" title="Download what you're looking at (with your filters) as a CSV that opens in Excel or Google Sheets">Export</button>
 </section>
@@ -531,27 +534,18 @@ var AGE = [
   { key: 'over', label: 'Over 60 days', color: 'var(--age-over)' }
 ];
 var CATS = [
-  { c: 'toinvoice', g: 'staff', title: 'Ready to move to invoicing', short: 'Work done, not at Ready for Invoice',
-    what: 'Jobs where the work is done (BA Complete or Make Safe Complete, or costs recorded on a Make Safe or Assessment) but the job isn\'t at Ready for Invoice yet, so Accounts doesn\'t know to invoice it.',
-    todo: 'Set the job to Ready for Invoice in WorkGuru. Accounts raises the invoice. If the work isn\'t billable, add a note in WorkGuru saying why.' },
-  { c: 'final', g: 'staff', title: 'Ready for final check', short: 'Fully invoiced, earlier status',
-    what: 'Jobs that are fully invoiced but still at an earlier status, such as In Progress.',
-    todo: 'Check the final reports are in and any hire equipment has been returned, then set the job to Final Invoice Check. Accounts marks it Completed.' },
-  { c: 'overdue', g: 'staff', title: 'Overdue or stuck', short: 'Open more than 60 days',
-    what: 'Jobs open more than 60 days, oldest first. Jobs at a waiting status (Awaiting Insurer, Awaiting Response, On Hold, Waiting To Start, Restoration Pending) and jobs already with Accounts aren\'t counted here.',
-    todo: 'Move the job forward. If it\'s held up by someone else, click "Waiting on…". It\'s hidden for 1 week and the reason is recorded.' },
-  { c: 'held', g: 'staff', title: 'Waiting a long time', short: 'Waiting status, 60+ days',
-    what: 'Jobs at a waiting status (Awaiting Insurer, Awaiting Response, On Hold, Waiting To Start, Restoration Pending) that have been open more than 60 days.',
-    todo: 'Check in with whoever it\'s waiting on, or update the status. Click "Waiting on…" to hide it for 1 week.' },
-  { c: 'jobno', g: 'staff', title: 'Job number problems', short: 'Wrong letter, or number used twice',
-    what: 'Open jobs whose number starts with the wrong letter (A = Assessment, MS = Make Safe, R = Repairs), and job numbers used on more than one job, including completed ones.',
-    todo: 'Fix the number or the job name in WorkGuru so each job number is used once. The WorkGuru Guide shows how numbers work.' },
-  { c: 'duplicate', g: 'staff', title: 'Possible duplicate or empty job', short: 'Two of the same job, or empty',
-    what: 'Two open jobs of the same type on one claim, and jobs with nothing quoted, costed or invoiced after 60 days.',
-    todo: 'Check whether the job is needed. Move any purchase orders to the correct job and close the spare one.' },
-  { c: 'details', g: 'staff', title: 'Missing details', short: 'Staff member, insurer, claim no, group',
-    what: 'Open jobs missing a staff member, insurer, claim number or project group.',
-    todo: 'Fill in the details in WorkGuru. The job drops off this list at the next refresh.' },
+  { c: 'status', g: 'staff', title: 'Update the status', short: 'Done, but the status hasn\'t moved',
+    what: 'Assessment and make safe jobs still at In Progress with costs recorded, and jobs that are fully invoiced but still at an early status.',
+    todo: 'Assessment done: set BA Complete. Make safe done: set Make Safe Complete. Accounts then chase the supplier invoices. Only set Ready for Invoice yourself when every PO is received or cancelled. Fully invoiced: set Final Invoice Check.', guide: 'guide.html#statuses' },
+  { c: 'open60', g: 'staff', title: 'Open 60+ days', short: 'Oldest first',
+    what: 'Jobs open more than 60 days, including ones at a waiting status. Jobs already with Accounts (BA Complete, Make Safe Complete, Ready for Invoice, Invoiced, Final Invoice Check) aren\'t counted.',
+    todo: 'Move the job forward, or chase whoever it\'s waiting on and add a note saying why. If it\'s held up by someone else, click "Waiting on…" to hide it for 1 week.', guide: 'guide.html#statuses' },
+  { c: 'dates', g: 'staff', title: 'Repair dates', short: 'No end date, or past it',
+    what: 'Repair jobs at Waiting To Start or In Progress with no end date (ECD), or past their end date.',
+    todo: 'When the supervisor and dates are allocated, set the end date in WorkGuru to the expected completion date. Past it? Update the end date, or move the job on if the work is finished.', guide: 'guide.html#repairs' },
+  { c: 'details', g: 'staff', title: 'Fix job details', short: 'Missing or wrong details',
+    what: 'Missing staff member, insurer, claim number or project group. Wrong job letter, a job number used twice, a possible duplicate or empty job, or a status we no longer use.',
+    todo: 'Fix it in WorkGuru. It drops off this list at the next refresh. Every job must sit in its claim\'s project group.', guide: 'guide.html#numbers' },
   { c: 'requests', g: 'staff', title: 'Management requests', short: 'Asked for by management',
     what: 'Jobs or tasks management has asked the team to look at.',
     todo: 'Do what\'s asked, then click Done. Your name and the date are recorded.' },
@@ -666,6 +660,12 @@ function matches(j) {
   if (j.kind !== STATE.kind) return false;
   if (t && j.team !== t) return false;
   if (m && j.manager !== m) return false;
+  if (STATE.mine) {
+    var me = norm(STATE.viewAs ? STATE.viewAs.name : DATA.viewerName);
+    var mine = norm(j.manager) === me;
+    if (!mine && ALLOCATORS.indexOf(me) !== -1) mine = (j.issues || []).some(function (x) { return x.c === 'dates'; });
+    if (!mine) return false;
+  }
   if (ty && j.type !== ty) return false;
   if (ins && STATE.kind === 'claim' && j.insurerGroup !== ins) return false;
   if (ml === 'yes' && !j.majorLoss) return false;
@@ -674,9 +674,19 @@ function matches(j) {
   return true;
 }
 function filtered() { return DATA.jobs.filter(matches); }
+function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+// The Building & Insurance Manager also sees every repair-dates problem under "View yours" (they allocate repairs).
+var ALLOCATORS = ['steven micallef'];
+function setMine(on) {
+  STATE.mine = on;
+  $('mineBtn').setAttribute('aria-pressed', on); $('mineBtn').textContent = on ? 'Showing yours' : 'View yours';
+  if (on) $('fManager').value = '';
+  render();
+}
 ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).addEventListener('change', render); });
 $('fSearch').addEventListener('input', render);
 $('reset').addEventListener('click', function () { clearAll(); });
+$('mineBtn').addEventListener('click', function () { setMine(!STATE.mine); });
 document.querySelectorAll('[data-kind]').forEach(function (b) {
   b.addEventListener('click', function () {
     STATE.kind = b.getAttribute('data-kind');
@@ -896,7 +906,7 @@ function rowsFor(list, cat) {
 }
 function issuesHtml(r, cat) {
   return r.items.map(function (i) {
-    return '<span class="issue"><span class="tagc' + (i.c === cat ? ' here' : '') + '">' + esc(catTitle(i.c)) + '</span><b>' + esc(i.t) + '</b><span class="fix">' + esc(i.d) + '</span>' + (i.note ? '<span class="note">' + esc(i.note) + '</span>' : '') + '</span>';
+    return '<span class="issue" title="' + esc(i.d) + '"><span class="tagc' + (i.c === cat ? ' here' : '') + '">' + esc(catTitle(i.c)) + '</span><b>' + esc(i.t) + '</b>' + (i.note ? '<span class="note">' + esc(i.note) + '</span>' : '') + '</span>';
   }).join('');
 }
 function jobRows(items) {
@@ -948,7 +958,7 @@ function renderFix(J) {
     b.addEventListener('click', function () { STATE.cat = b.getAttribute('data-cat'); STATE.showAllFix = false; render(); });
   });
   var cat = catOf(STATE.cat) || ALLCAT;
-  $('catInfo').innerHTML = '<div><h3>What this means</h3><p>' + esc(cat.what) + '</p></div><div><h3>What to do</h3><p>' + esc(cat.todo) + '</p></div>';
+  $('catInfo').innerHTML = '<div><h3>What this means</h3><p>' + esc(cat.what) + '</p></div><div><h3>What to do</h3><p>' + esc(cat.todo) + '</p>' + (cat.guide ? '<a class="catguide" href="' + cat.guide + '">Show me in the WorkGuru Guide →</a>' : '') + '</div>';
 
   var rows = rowsFor(list, STATE.cat);
   if (!STATE.sort.fix) rows.sort(function (a, b) { return b.days - a.days; });
@@ -1123,6 +1133,7 @@ function activeFilters() {
   return out;
 }
 function clearAll() {
+  if (STATE.mine) { STATE.mine = false; $('mineBtn').setAttribute('aria-pressed', false); $('mineBtn').textContent = 'View yours'; }
   ['fTeam', 'fManager', 'fType', 'fInsurer', 'fMajor'].forEach(function (id) { $(id).value = ''; });
   $('fSearch').value = ''; STATE.oldFilter = null; render();
 }
@@ -1370,6 +1381,7 @@ $('sSave').addEventListener('click', function () {
 });
 
 /* ---------- data in / refresh ---------- */
+var WANT_MINE = /[?&]mine=1/.test(location.search);
 function setData(d) {
   DATA = d; JOB_IDS = null;
   DATA.marks = DATA.marks || {};
@@ -1381,6 +1393,7 @@ function setData(d) {
   if (DATA.canSeeBilling) renderAccess();
   setupViewAs();
   applyRoles();
+  if (WANT_MINE) { WANT_MINE = false; setTimeout(function () { setMine(true); }, 0); }
   if (DATA.settings) fillSettings();
   var n = $('notice');
   if (DATA.lastError) { n.hidden = false; n.textContent = 'The last refresh had a problem, so you may be seeing older figures: ' + DATA.lastError; }
