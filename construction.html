@@ -8,19 +8,87 @@
 <link rel="stylesheet" href="hub.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<script src="dept.js"></script>
 </head>
 <body data-page="construction">
-<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>Construction Team</h1><div class="redline"></div><p>Repairs, site supervision and on-site crew.</p></div></section>
+<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>Construction Team</h1><div class="redline"></div><p>Everything for your repair jobs in one place.</p></div></section>
 <main class="wrap">
-<div class="tool"><div><h3>Work Allocation</h3><p>Plan the fortnight, drag crew onto jobs, send run sheets and calendar invites</p></div><a class="btn" data-link="workAllocation" data-arrow>Open</a></div>
-<div class="tool"><div><h3>WorkGuru Guide</h3><p>How a repair job moves, who does what, and job numbers.</p></div><a class="btn" href="guide.html#construction">Open guide</a></div>
-<div class="grid2">
-<section class="panel"><h3>Team updates</h3><div class="grid-updates" id="updates" data-team="Construction" style="grid-template-columns:1fr"></div></section>
-<section class="panel"><h3>Quick links</h3>
-<a class="qlink lift" data-link="jobMap"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span><b>Job Map</b><small>Where the open jobs are</small></span></a>
-<a class="qlink lift" data-link="buildPass"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></span><span><b>BuildPass</b><small>Site safety</small></span></a>
-<a class="qlink lift" data-link="templates"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span><b>Templates</b><small>RFI, EOT, site minutes</small></span></a>
-</section></div>
+
+<div class="dgrid">
+  <div class="side-col">
+  <section class="mine loading" id="mine">
+    <span class="eyebrow">Peluso Group Dashboard</span>
+    <span class="hi" id="mineHi"></span>
+    <div class="big"><b id="mineCount">–</b><span id="mineText">jobs for you to look at</span></div>
+    <div class="chips" id="mineChips"></div>
+    <div class="acts"><a class="btn" href="dashboard.html?mine=1">View yours</a><a class="btn ghost2" href="dashboard.html">View all</a></div>
+  </section>
+<section class="panel">
+    <h3>Quick links</h3>
+    <div class="folders">
+      <div class="folder"><button type="button" aria-expanded="false"><span class="tiles"><i style="background:#8E1B1F">WA</i><i style="background:#0F766E">JM</i></span><span class="fname">Planning</span></button>
+        <div class="pop">
+          <a data-link="workAllocation" target="_blank" rel="noopener"><i style="background:#8E1B1F">WA</i><span><b>Work Allocation</b><small>Plan the fortnight, send run sheets</small></span></a>
+          <a data-link="jobMap" target="_blank" rel="noopener"><i style="background:#0F766E">JM</i><span><b>Job Map</b><small>Where the open jobs are</small></span></a>
+        </div></div>
+      <div class="folder"><button type="button" aria-expanded="false"><span class="tiles"><i style="background:#1D4ED8">WG</i></span><span class="fname">WorkGuru</span></button>
+        <div class="pop">
+          <a href="https://app.workguru.io/App/Dashboard" target="_blank" rel="noopener"><i style="background:#1D4ED8">WG</i><span><b>WorkGuru</b><small>Jobs, POs, notes and end dates</small></span></a>
+        </div></div>
+      <div class="folder"><button type="button" aria-expanded="false"><span class="tiles"><i style="background:#C2410C">SC</i></span><span class="fname">Trades</span></button>
+        <div class="pop">
+          <a href="https://docs.google.com/document/d/1xGIie4hmBDSS9hkWduriwNO3eZ7V579B0veNYbkWw30/edit" target="_blank" rel="noopener"><i style="background:#C2410C">SC</i><span><b>Subcontractor list</b><small>Who to call for what</small></span></a>
+        </div></div>
+      <div class="folder"><button type="button" aria-expanded="false"><span class="tiles"><i style="background:#3F3F46">EZ</i></span><span class="fname">Accounts</span></button>
+        <div class="pop">
+          <a href="https://ui2.ezzydoc.com/login" target="_blank" rel="noopener"><i style="background:#3F3F46">EZ</i><span><b>EzzyBills</b><small>Approve supplier invoices</small></span></a>
+        </div></div>
+      <div class="folder"><button type="button" aria-expanded="false"><span class="tiles"><i style="background:#D93025">M</i><i style="background:#1A73E8">EH</i></span><span class="fname">Google &amp; HR</span></button>
+        <div class="pop">
+          <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener"><i style="background:#D93025">M</i><span><b>Gmail</b><small>Google Workspace</small></span></a>
+          <a href="https://secure.employmenthero.com" target="_blank" rel="noopener"><i style="background:#1A73E8">EH</i><span><b>Employment Hero</b><small>Leave and pay</small></span></a>
+        </div></div>
+    </div>
+  </section>
+  </div>
+  <div class="side-col">
+    <a class="wgbanner" href="guide.html#construction">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></span>
+      <span><b>Still stuck on WorkGuru?</b><small>Repair statuses, end dates and next steps</small></span><span class="go">Open guide &rarr;</span>
+    </a>
+    <section class="panel">
+      <div class="sec-h"><h3>Team updates</h3><button class="link" id="tuEdit" type="button" hidden>+ Add update</button></div>
+      <form class="tuform" id="tuForm" hidden>
+        <input name="title" placeholder="Short title" maxlength="120" required>
+        <textarea name="text" placeholder="A line or two on what to do"></textarea>
+        <div class="row2"><input name="link" placeholder="Link (optional)"><input name="linkText" placeholder="Button words"></div>
+        <button class="btn" type="submit">Post update</button>
+      </form>
+      <div class="grid-updates" id="tupdates" data-team="Construction" style="grid-template-columns:1fr"></div>
+    </section>
+  </div>
+</div>
+
+
+<section class="panel">
+  <div class="sec-h"><h3>Guides</h3><span class="muted">In the order a repair goes</span></div>
+  <div class="guides">
+    <div class="gstage"><div class="n"><span>1</span>Allocated</div>
+      <a href="guide.html#construction"><b>WorkGuru Guide</b><small>Waiting To Start and the end date (ECD)</small></a>
+      <a href="https://drive.google.com/file/d/1yLrCJY3zJ-gPkb5k92Vj_ICrp4tnICuM/view" target="_blank" rel="noopener"><b>Supervisor Quick Guide</b><small>Your KPIs, one page · Nov 2026</small></a>
+    </div>
+    <div class="gstage"><div class="n"><span>2</span>On site</div>
+      <a href="guide.html#repairs"><b>Your repair jobs</b><small>In Progress, notes, variations</small></a>
+    </div>
+    <div class="gstage"><div class="n"><span>3</span>Supplier invoices</div>
+      <a href="https://drive.google.com/file/d/1LiMDlZtmx-8EBs6zaginVrWK0lVIHHbs/view" target="_blank" rel="noopener"><b>Approving invoices in EzzyBills</b><small>Your approval workflow and limits</small></a>
+    </div>
+    <div class="gstage"><div class="n"><span>4</span>Billing</div>
+      <a href="guide.html#statuses"><b>Your statuses</b><small>Ready for Invoice, progress payments, Final Invoice Check</small></a>
+    </div>
+  </div>
+</section>
+
 </main>
 </body>
 </html>

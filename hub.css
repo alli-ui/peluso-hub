@@ -104,3 +104,63 @@ footer.foot{border-top:1px solid var(--border);margin-top:auto}
 footer.foot .wrap{padding-top:24px;padding-bottom:32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 footer.foot span{display:flex;align-items:center;gap:10px}
 footer.foot img{width:18px;height:18px}
+
+/* ---------- department pages ---------- */
+.dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:stretch}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}}
+.mine{display:flex;flex-direction:column;gap:12px;padding:26px 28px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.mine .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.mine .hi{font-size:15px;color:var(--muted)}
+.mine .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mine .big b{font-size:56px;line-height:1;font-weight:700;color:var(--text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mine .big span{font-size:18px;color:var(--text)}
+.mine.loading .big b{color:var(--border)}
+.mine .chips{display:flex;gap:8px;flex-wrap:wrap}
+.mine .chip{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--body);border:1px solid var(--border)}
+.mine .chip.ok{background:var(--tint);color:var(--tint-ink);border-color:transparent}
+.mine .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.btn.ghost2{background:transparent;color:var(--text);border:1px solid var(--border)}
+.side-col{display:flex;flex-direction:column;gap:24px}
+.wgbanner{display:flex;align-items:center;gap:14px;padding:20px 22px;border-radius:14px;background:#000;color:#fff;text-decoration:none}
+.wgbanner .ic{width:44px;height:44px;border-radius:10px;background:var(--red);display:flex;align-items:center;justify-content:center;flex:none}
+.wgbanner b{display:block;font-size:17px}
+.wgbanner small{display:block;font-size:13px;color:#CACAC6;margin-top:2px}
+.wgbanner .go{margin-left:auto;font-weight:600;font-size:14px;white-space:nowrap}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sec-h h3{margin:0}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px 12px}
+.folder{position:relative;display:flex;flex-direction:column;align-items:center}
+.folder>button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.folder .tiles{width:76px;height:76px;border-radius:20px;background:var(--chip);border:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;box-sizing:border-box;transition:transform .15s}
+.folder>button:hover .tiles{transform:translateY(-2px)}
+.folder.open .tiles{border-color:var(--text)}
+.folder .tiles i{border-radius:6px;font-style:normal;font-size:10px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center}
+.folder .fname{font-size:14px;font-weight:600;color:var(--text)}
+.folder .fsub{font-size:12px;color:var(--muted);margin-top:-6px}
+.folder .pop{display:none;position:absolute;top:96px;left:50%;transform:translateX(-50%);z-index:20;min-width:260px;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.folder.open .pop{display:flex;flex-direction:column;gap:4px}
+.pop a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text)}
+.pop a:hover{background:var(--chip)}
+.pop a i{width:34px;height:34px;border-radius:9px;font-style:normal;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.pop a b{display:block;font-size:14px}
+.pop a small{display:block;font-size:12px;color:var(--muted)}
+.guides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1000px){.guides{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.guides{grid-template-columns:1fr}}
+.gstage{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;border:1px solid var(--border);background:var(--page)}
+.gstage .n{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--text)}
+.gstage .n span{width:26px;height:26px;border-radius:50%;background:var(--text);color:var(--page);font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.gstage a{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);text-decoration:none}
+.gstage a:hover{border-color:var(--text)}
+.gstage a b{font-size:14px;color:var(--text)}
+.gstage a small{font-size:12px;color:var(--muted);margin-top:2px}
+.tuform{display:grid;gap:8px;padding:14px;border-radius:12px;border:1px dashed var(--border)}
+.tuform input,.tuform textarea{font:14px Inter,sans-serif;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--page);color:var(--text)}
+.tuform textarea{min-height:70px;resize:vertical}
+.tuform .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.update .rm{align-self:flex-start;font-size:12px;color:var(--muted)}
+.muted{color:var(--muted);font-size:14px;margin:0}
+.dgrid{align-items:start}
+.tuform[hidden]{display:none}
+.tuform input,.tuform textarea{width:100%;box-sizing:border-box;min-width:0}
+.folder .pop{top:118px}

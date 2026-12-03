@@ -1,0 +1,82 @@
+// Department pages (Insurance, Construction): your-jobs card, team updates, link folders.
+// The links themselves live in the page (data-folder blocks) so they're easy to edit.
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function api(fn, arg) {
+    return fetch('/api/dash/' + fn, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify([arg || {}]) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); });
+  }
+  var CAT_NAMES = { status: 'update the status', open60: 'open 60+ days', dates: 'repair dates', details: 'fix details' };
+
+  // ---- Your jobs card ----
+  function mine() {
+    var box = $('mine'); if (!box) return;
+    api('mySummary').then(function (s) {
+      var first = String(s.name || '').split(' ')[0];
+      $('mineCount').textContent = s.jobs;
+      $('mineText').textContent = s.jobs === 1 ? 'job for you to look at' : 'jobs for you to look at';
+      $('mineHi').textContent = first ? 'Hi ' + first + ',' : '';
+      $('mineChips').innerHTML = Object.keys(CAT_NAMES).filter(function (c) { return s.cats[c]; })
+        .map(function (c) { return '<span class="chip">' + s.cats[c] + ' ' + CAT_NAMES[c] + '</span>'; }).join('') ||
+        (s.jobs ? '' : '<span class="chip ok">All clear. Nice work.</span>');
+      box.classList.remove('loading');
+    }).catch(function () {
+      $('mineText').textContent = 'Open the dashboard to see your list';
+      box.classList.remove('loading');
+    });
+  }
+
+  // ---- Team updates (editable by the team's update editors) ----
+  function fmt(at) { return new Date(at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); }
+  function updates() {
+    var box = $('tupdates'); if (!box) return;
+    var team = box.getAttribute('data-team');
+    function draw(r) {
+      var cfg = ((window.HUB_CONFIG || {}).updates || []).filter(function (u) { return u.team === 'All staff' || u.team === team; });
+      var html = (r.updates || []).map(function (u) {
+        return '<article class="update"><span class="pill">' + esc(fmt(u.at)) + ' · ' + esc(team) + '</span><b>' + esc(u.title) + '</b>' +
+          (u.text ? '<span>' + esc(u.text) + '</span>' : '') +
+          (u.link ? '<a class="ulink" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkText || 'Open') + ' &rarr;</a>' : '') +
+          (r.canEdit ? '<button class="link rm" type="button" data-rm="' + esc(u.id) + '">Remove</button>' : '') + '</article>';
+      }).join('') + cfg.map(function (u) {
+        return '<article class="update"><span class="pill">' + esc(u.date) + ' · ' + esc(u.team) + '</span><b>' + esc(u.title) + '</b><span>' + esc(u.text) + '</span>' +
+          (u.link ? '<a class="ulink" href="' + esc(u.link) + '" target="_blank" rel="noopener">' + esc(u.linkText || 'Open') + ' &rarr;</a>' : '') + '</article>';
+      }).join('');
+      box.innerHTML = html || '<p class="muted">No updates yet.</p>';
+      $('tuEdit').hidden = !r.canEdit;
+      box.querySelectorAll('[data-rm]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('Remove this update?')) return;
+          api('teamUpdates', { team: team, action: 'remove', id: b.getAttribute('data-rm') }).then(draw).catch(function (e) { alert(e.message); });
+        });
+      });
+    }
+    api('teamUpdates', { team: team }).then(draw).catch(function () { draw({ updates: [] }); });
+    var form = $('tuForm');
+    $('tuEdit').addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('input').focus(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+      api('teamUpdates', { team: team, action: 'add', title: form.title.value, text: form.text.value, link: form.link.value, linkText: form.linkText.value })
+        .then(function (r) { form.reset(); form.hidden = true; draw(r); })
+        .catch(function (err) { alert(err.message); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
+  // ---- Link folders (tap to open, like phone folders) ----
+  function folders() {
+    document.querySelectorAll('.folder > button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.parentNode, open = f.classList.contains('open');
+        document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
+        if (!open) { f.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+      });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.folder')) document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.folder.open').forEach(function (x) { x.classList.remove('open'); }); });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () { mine(); updates(); folders(); });
+})();

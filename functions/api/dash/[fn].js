@@ -63,6 +63,7 @@ export async function onRequestPost(ctx) {
       case 'claimsMark': return await mark(env, who.email, arg || {}, settings);
       case 'saveSettings': return await saveSettings(env, who.email, arg || {});
       case 'mySummary': return await mySummary(env, who.email);
+      case 'teamUpdates': return await teamUpdates(env, who.email, arg || {});
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
       default: return json({ error: 'Unknown request.' }, 404);
     }
@@ -150,6 +151,32 @@ async function mySummary(env, email) {
     live.forEach(i => { cats[i.c] = (cats[i.c] || 0) + 1; });
   });
   return json({ name: (meta.names || {})[email] || nameFromEmail(email), jobs, cats, refreshedAt: meta.refreshedAt || 0 });
+}
+
+/** Team updates on the department pages. Anyone signed in can read; the editors below can add and remove. */
+const UPDATE_EDITORS = {
+  Insurance: ['lakisha@mastermenders.com'],      // Insurance Assistant
+  Construction: []
+};
+async function teamUpdates(env, email, a) {
+  const team = a.team === 'Construction' ? 'Construction' : 'Insurance';
+  const key = 'hub:updates:' + team;
+  let list = JSON.parse((await env.HUB.get(key)) || '[]');
+  const canEdit = isAdmin(email) || (UPDATE_EDITORS[team] || []).indexOf(String(email).toLowerCase()) !== -1;
+  if (a.action === 'add' || a.action === 'remove') {
+    if (!canEdit) throw new Error('Only the ' + team + ' update editors can change these.');
+    if (a.action === 'add') {
+      const title = String(a.title || '').trim().slice(0, 120), text = String(a.text || '').trim().slice(0, 1000);
+      if (!title) throw new Error('Add a short title.');
+      const link = /^https:\/\//.test(String(a.link || '')) ? String(a.link).slice(0, 500) : '';
+      const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
+      list.unshift({ id: Date.now().toString(36), at: Date.now(), title, text, link, linkText: String(a.linkText || '').slice(0, 40),
+        by: (meta.names || {})[email] || nameFromEmail(email) });
+      list = list.slice(0, 30);
+    } else list = list.filter(u => u.id !== a.id);
+    await env.HUB.put(key, JSON.stringify(list));
+  }
+  return json({ team, canEdit, updates: list });
 }
 
 /** Settings tab: Alli and DP only. */
