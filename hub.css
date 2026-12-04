@@ -386,3 +386,20 @@ html[data-theme="night"] .md .w-bar i.o,html[data-theme="night"] .md .lg.o{backg
 .md .lg{background:#C9C6C0}
 .md .w-n em{color:var(--muted)}
 .ml-soon{min-height:0}
+/* management: financial snapshot */
+.f-table td small.f-note{display:block;color:var(--muted,#6b6b6b);font-size:12px;margin-top:2px}
+.f-text{font-size:14px;line-height:1.5;margin:12px 0}
+.f-form{display:grid;gap:12px;margin:12px 0}
+.f-form label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.f-form input,.f-form textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #d9d4cd;border-radius:8px;background:#fff}
+.f-rows{display:grid;gap:8px}
+.f-row{display:grid;grid-template-columns:1.4fr .8fr 1.4fr auto;gap:6px}
+.f-del{border:0;background:none;font-size:20px;color:#888;cursor:pointer}
+.f-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.f-old{margin:6px 0;font-size:14px}.f-old summary{cursor:pointer}
+@media (max-width:640px){.f-row{grid-template-columns:1fr 1fr}.f-row .fn{grid-column:1/-1}}
+button.linkbtn{cursor:pointer;font-family:inherit}
+.md [hidden]{display:none!important}
+.md{overflow-x:hidden}
+.f-form input,.f-form textarea{width:100%;min-width:0;box-sizing:border-box}
+.f-row>*{min-width:0}

@@ -114,6 +114,62 @@
     if (id) $('mdClose').focus();
   }
 
+  /* ---------- financial snapshot ---------- */
+  var FIN = null;
+  function finApi(arg) {
+    return fetch('/api/dash/financeSnapshot', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify([arg || {}]) })
+      .then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d; });
+  }
+  function rowsTable(rows) {
+    return '<table class="m-table f-table"><tbody>' + rows.map(function (r) {
+      return '<tr><td>' + esc(r.label) + (r.note ? '<small class="f-note">' + esc(r.note) + '</small>' : '') + '</td><td class="n">' + esc(r.value) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  function drawFin(d) {
+    FIN = d; var c = d.current;
+    $('fEditBtn').hidden = !d.canEdit; $('fEditBtn').textContent = c ? 'Update the numbers' : 'Add the first snapshot';
+    if (!c) {
+      $('fAsAt').textContent = 'Not added yet';
+      $('fNums').innerHTML = '<span class="mc-text">' + (d.canEdit ? 'Add your numbers here.' : 'The Finance Manager will add the numbers here.') + '</span>';
+      $('fMeta').textContent = ''; $('fView').innerHTML = '<p class="muted">No snapshot yet.</p>';
+    } else {
+      $('fAsAt').textContent = 'As at ' + nice(c.asAt);
+      $('fNums').innerHTML = c.rows.slice(0, 3).map(function (r) { return '<span><b>' + esc(r.value) + '</b><small>' + esc(r.label) + '</small></span>'; }).join('');
+      $('fMeta').textContent = 'As at ' + nice(c.asAt) + '. Updated by ' + c.by + ', ' + new Date(c.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + '.';
+      $('fView').innerHTML = rowsTable(c.rows) + (c.text ? '<p class="f-text">' + esc(c.text).replace(/\n/g, '<br>') + '</p>' : '');
+    }
+    $('fHist').innerHTML = (d.history || []).length ? '<h3 class="m-sub">Earlier snapshots</h3>' + d.history.map(function (h) {
+      return '<details class="f-old"><summary>As at ' + esc(nice(h.asAt)) + '</summary>' + rowsTable(h.rows) + (h.text ? '<p class="f-text">' + esc(h.text).replace(/\n/g, '<br>') + '</p>' : '') + '</details>'; }).join('') : '';
+  }
+  function finRow(r) {
+    var d = document.createElement('div'); d.className = 'f-row';
+    d.innerHTML = '<input class="fl" placeholder="What (e.g. Invoiced this month)" maxlength="80"><input class="fv" placeholder="Number (e.g. $412k)" maxlength="40"><input class="fn" placeholder="Note (optional)" maxlength="200"><button type="button" class="f-del" aria-label="Remove this number">&times;</button>';
+    d.querySelector('.fl').value = (r && r.label) || ''; d.querySelector('.fv').value = (r && r.value) || ''; d.querySelector('.fn').value = (r && r.note) || '';
+    d.querySelector('.f-del').onclick = function () { d.remove(); };
+    $('fRows').appendChild(d);
+  }
+  function finEdit(open) {
+    $('fForm').hidden = !open; $('fEditBtn').hidden = open || !(FIN && FIN.canEdit); $('fView').hidden = open; $('fMsg').textContent = '';
+    if (!open) return;
+    var c = FIN && FIN.current; $('fRows').innerHTML = '';
+    $('fDate').value = iso(melbToday());
+    (c ? c.rows : [{}, {}, {}]).forEach(finRow);
+    $('fText').value = c ? c.text || '' : '';
+  }
+  function finInit() {
+    $('fEditBtn').onclick = function () { finEdit(true); };
+    $('fCancel').onclick = function () { finEdit(false); };
+    $('fAdd').onclick = function () { finRow({}); };
+    $('fForm').onsubmit = function (e) {
+      e.preventDefault();
+      var rows = [].map.call($('fRows').children, function (d) { return { label: d.querySelector('.fl').value, value: d.querySelector('.fv').value, note: d.querySelector('.fn').value }; });
+      $('fMsg').textContent = 'Saving…';
+      finApi({ action: 'save', asAt: $('fDate').value, rows: rows, text: $('fText').value })
+        .then(function (d) { drawFin(d); finEdit(false); })
+        .catch(function (err) { $('fMsg').textContent = err.message; });
+    };
+    finApi({}).then(drawFin).catch(function (err) { $('fNums').innerHTML = '<span class="mc-text">Couldn\'t load: ' + esc(err.message) + '</span>'; });
+  }
+
   function init() {
     // welcome
     fetch('/cdn-cgi/access/get-identity', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
@@ -122,6 +178,7 @@
     }).catch(function () {});
     $('mToday').textContent = melbToday().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
     document.querySelectorAll('.mc[data-panel]').forEach(function (c) { c.addEventListener('click', function () { panel(c.getAttribute('data-panel')); }); });
+    finInit();
     $('mdClose').addEventListener('click', function () { panel(''); });
     $('mdScrim').addEventListener('click', function () { panel(''); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel(''); });

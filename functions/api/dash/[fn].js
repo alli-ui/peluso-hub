@@ -83,6 +83,7 @@ export async function onRequestPost(ctx) {
         return await teamUpdates(env, who.email, arg || {}, Boolean(target));
       }
       case 'companyUpdates': return await companyUpdates(env, who.email, arg || {});
+      case 'financeSnapshot': return await financeSnapshot(env, who.email, arg || {});
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
       default: return json({ error: 'Unknown request.' }, 404);
     }
@@ -233,6 +234,31 @@ async function companyUpdates(env, email, a) {
     await env.HUB.put(key, JSON.stringify(list));
   }
   return json({ canEdit, updates: list });
+}
+
+/** Management page: the financial snapshot. Managers can read it; the Finance Manager (plus Alli and DP) can update it. */
+const MANAGERS = ['steven@pelusogroup.com.au', 'dante@pelusogroup.com.au', 'smicallef@mastermenders.com', 'samantha@pelusogroup.com.au',
+  'alex@pelusogroup.com.au', 'vince@mastermenders.com', 'alli@pelusogroup.com.au'];
+const FINANCE_EDITORS = ['alex@pelusogroup.com.au', 'alli@pelusogroup.com.au', 'dante@pelusogroup.com.au'];
+async function financeSnapshot(env, email, a) {
+  email = String(email).toLowerCase();
+  if (!MANAGERS.includes(email)) return json({ error: 'Managers only.' }, 403);
+  const key = 'hub:mgmt:finance';
+  const store = JSON.parse((await env.HUB.get(key)) || '{"current":null,"history":[]}');
+  const canEdit = FINANCE_EDITORS.includes(email);
+  if (a.action === 'save') {
+    if (!canEdit) throw new Error('Only the Finance Manager can update the snapshot.');
+    const asAt = /^\d{4}-\d{2}-\d{2}$/.test(String(a.asAt || '')) ? a.asAt : '';
+    const rows = (Array.isArray(a.rows) ? a.rows : []).map(r => ({
+      label: String((r && r.label) || '').trim().slice(0, 80), value: String((r && r.value) || '').trim().slice(0, 40),
+      note: String((r && r.note) || '').trim().slice(0, 200) })).filter(r => r.label && r.value).slice(0, 20);
+    if (!asAt || !rows.length) throw new Error('Add the date and at least one number.');
+    const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
+    if (store.current) store.history = [store.current].concat(store.history || []).slice(0, 24);
+    store.current = { asAt, rows, text: String(a.text || '').trim().slice(0, 2000), by: (meta.names || {})[email] || nameFromEmail(email), at: Date.now() };
+    await env.HUB.put(key, JSON.stringify(store));
+  }
+  return json({ canEdit, current: store.current, history: (store.history || []).slice(0, 6) });
 }
 
 /** Settings tab: Alli and DP only. */

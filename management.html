@@ -23,6 +23,9 @@
   <button class="mc" type="button" data-panel="goals"><span class="mc-eb">Strategic goals</span><span class="mc-sub">From the monthly strategy review</span>
     <span class="mc-text">The goals, owners and next milestones live in the Action Register.</span>
     <span class="mc-go">Open goals and meetings &rarr;</span></button>
+  <button class="mc" type="button" data-panel="fin"><span class="mc-eb">Financial snapshot</span><span class="mc-sub" id="fAsAt">From the Finance Manager</span>
+    <span class="mc-nums" id="fNums"><span><b>–</b><small>loading</small></span></span>
+    <span class="mc-go">All the numbers &rarr;</span></button>
   <div class="mc soon"><span class="mc-eb">Billing</span><span class="mc-soon">Coming soon</span><small>Work done but not invoiced yet, in dollars.</small></div>
   <div class="mc soon"><span class="mc-eb">Margin</span><span class="mc-soon">Coming soon</span><small>Completed jobs and margin by supervisor.</small></div>
 </div>
@@ -46,6 +49,19 @@
     <div class="w-staff" id="wStaff"></div>
     <h3 class="m-sub">Oldest open jobs</h3><div class="tablewrap"><table class="m-table" id="wOldest"></table></div>
     <h3 class="m-sub">Major loss <span class="muted" id="wMajorN"></span></h3><div id="wMajorList"></div>
+  </section>
+  <section data-p="fin" hidden>
+    <span class="mc-eb">Financial snapshot</span><h2>Financial snapshot</h2><p class="muted" id="fMeta"></p>
+    <div id="fView"></div>
+    <button class="linkbtn" type="button" id="fEditBtn" hidden>Update the numbers</button>
+    <form id="fForm" class="f-form" hidden>
+      <label>As at <input type="date" id="fDate" required></label>
+      <div class="f-rows" id="fRows"></div>
+      <button class="linkbtn ghost" type="button" id="fAdd">+ Add a number</button>
+      <label>Notes (optional) <textarea id="fText" rows="4" maxlength="2000" placeholder="Anything managers should know about these numbers"></textarea></label>
+      <div class="f-act"><button class="linkbtn" type="submit">Save</button><button class="linkbtn ghost" type="button" id="fCancel">Cancel</button><span class="muted" id="fMsg"></span></div>
+    </form>
+    <div id="fHist"></div>
   </section>
   <section data-p="goals" hidden>
     <span class="mc-eb">Strategic goals</span><h2>Goals and meetings</h2>
