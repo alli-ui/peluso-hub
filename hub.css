@@ -334,3 +334,11 @@ a.tm-p:hover{border-color:var(--text)}
 @media (max-width:900px){.ddbtn,.ddmenu{display:none!important}.tabs a.mob-only{display:flex}}
 /* Header logo: plain P, no circle */
 .brand img.pdash{width:30px;height:30px;padding:0;border:0;border-radius:0}
+
+/* Button-style links (instead of underlined text) and calmer update tags */
+.linkbtn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .15s}
+.linkbtn:hover{border-color:var(--text);color:var(--text)}
+.sec-acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.u-card .pill,.u-art .pill{background:var(--chip);color:var(--text)}
+.u-edit{display:flex;gap:14px}
+.u-meta svg{color:var(--muted)}

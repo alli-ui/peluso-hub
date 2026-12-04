@@ -214,15 +214,18 @@ async function companyUpdates(env, email, a) {
   const saved = await env.HUB.get(key);
   let list = saved ? JSON.parse(saved) : COMPANY_SEED.slice();
   const canEdit = !a.viewAs && COMPANY_EDITORS.includes(String(email).toLowerCase());
-  if (a.action === 'add' || a.action === 'remove') {
+  if (a.action === 'add' || a.action === 'remove' || a.action === 'edit') {
     if (!canEdit) throw new Error('Only the people who post company updates can change these.');
-    if (a.action === 'add') {
+    if (a.action === 'add' || a.action === 'edit') {
       const title = String(a.title || '').trim().slice(0, 120);
       const date = /^\d{4}-\d{2}-\d{2}$/.test(String(a.date || '')) ? a.date : '';
       if (!title || !date) throw new Error('Add a title and a date.');
       const link = /^(https:\/\/|[a-z0-9-]+\.html)/i.test(String(a.link || '')) ? String(a.link).slice(0, 500) : '';
       const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
-      list.push({ id: Date.now().toString(36), date, time: String(a.time || '').slice(0, 60), place: String(a.place || '').slice(0, 160),
+      const old = a.action === 'edit' ? list.find(u => u.id === a.id) : null;
+      if (a.action === 'edit' && !old) throw new Error('That update has been removed.');
+      if (old) list = list.filter(u => u.id !== a.id);
+      list.push({ id: old ? old.id : Date.now().toString(36), date, time: String(a.time || '').slice(0, 60), place: String(a.place || '').slice(0, 160),
         team: ['All staff', 'Insurance', 'Construction'].includes(a.team) ? a.team : 'All staff', title, text: String(a.text || '').trim().slice(0, 3000),
         link, linkText: String(a.linkText || '').slice(0, 40), by: (meta.names || {})[email] || nameFromEmail(email), at: Date.now() });
       list = list.sort((x, y) => x.date.localeCompare(y.date)).slice(-120);

@@ -24,7 +24,7 @@
   function linkHtml(u) {
     if (!u.link) return '';
     var ext = /^https?:/.test(u.link);
-    return '<a class="ulink" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkText || 'Open') + ' &rarr;</a>';
+    return '<a class="linkbtn" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkText || 'Open') + ' &rarr;</a>';
   }
 
   // ---- Home: Coming up (swipe sideways) ----
@@ -42,7 +42,7 @@
 
   // ---- Updates page: every update, with add and remove for editors ----
   function page(box) {
-    var form = $('uForm');
+    var form = $('uForm'), editing = '';
     function draw(r) {
       var from = todayIso();
       var up = r.updates.filter(function (u) { return u.date >= from; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
@@ -51,11 +51,19 @@
         return '<article class="u-art" id="u-' + esc(u.id) + '"><div class="u-date"><b>' + d(u.date).getDate() + '</b><span>' + MON[d(u.date).getMonth()] + '</span></div><div class="u-body">' +
           '<span class="pill">' + esc(nice(u.date)) + ' · ' + esc(u.team) + '</span><h3>' + esc(u.title) + '</h3><div class="u-metas">' + meta(u) + '</div>' +
           (u.text ? '<p>' + esc(u.text) + '</p>' : '') + linkHtml(u) +
-          (r.canEdit ? '<button class="link rm" type="button" data-rm="' + esc(u.id) + '">Remove</button>' : '') + '</div></article>';
+          (r.canEdit ? '<span class="u-edit"><button class="rm" type="button" data-ed="' + esc(u.id) + '">Edit</button><button class="rm" type="button" data-rm="' + esc(u.id) + '">Remove</button></span>' : '') + '</div></article>';
       }
       box.innerHTML = '<h2 class="u-h">Coming up</h2>' + (up.length ? up.map(art).join('') : '<p class="muted">Nothing coming up yet.</p>') +
         (past.length ? '<h2 class="u-h">Earlier</h2>' + past.map(art).join('') : '');
       $('uAddBtn').hidden = !r.canEdit;
+      box.querySelectorAll('[data-ed]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var u = r.updates.filter(function (x) { return x.id === b.getAttribute('data-ed'); })[0]; if (!u) return;
+          ['title', 'date', 'time', 'place', 'team', 'text', 'link', 'linkText'].forEach(function (k) { form[k].value = u[k] || (k === 'team' ? 'All staff' : ''); });
+          editing = u.id; form.querySelector('button[type=submit]').textContent = 'Save changes';
+          form.hidden = false; form.scrollIntoView({ block: 'center' }); form.title.focus();
+        });
+      });
       box.querySelectorAll('[data-rm]').forEach(function (b) {
         b.addEventListener('click', function () {
           if (!confirm('Remove this update for everyone?')) return;
@@ -65,14 +73,15 @@
       if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) { t.classList.add('flash'); t.scrollIntoView({ block: 'center' }); } }
     }
     api().then(draw).catch(function () { box.innerHTML = '<p class="muted">Updates couldn\'t load. Try reloading the page.</p>'; });
-    $('uAddBtn').addEventListener('click', function () { form.hidden = !form.hidden; if (!form.hidden) form.title.focus(); });
+    function resetForm() { form.reset(); editing = ''; form.querySelector('button[type=submit]').textContent = 'Post update'; }
+    $('uAddBtn').addEventListener('click', function () { if (editing) resetForm(); form.hidden = !form.hidden; if (!form.hidden) form.title.focus(); });
     if (location.hash === '#add') setTimeout(function () { if (!$('uAddBtn').hidden) { form.hidden = false; form.title.focus(); } }, 800);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
-      api({ action: 'add', title: form.title.value, date: form.date.value, time: form.time.value, place: form.place.value, team: form.team.value,
+      api({ action: editing ? 'edit' : 'add', id: editing, title: form.title.value, date: form.date.value, time: form.time.value, place: form.place.value, team: form.team.value,
             text: form.text.value, link: form.link.value, linkText: form.linkText.value })
-        .then(function (r) { form.reset(); form.hidden = true; draw(r); })
+        .then(function (r) { resetForm(); form.hidden = true; draw(r); })
         .catch(function (err) { alert(err.message); })
         .then(function () { btn.disabled = false; });
     });
