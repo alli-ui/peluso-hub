@@ -13,55 +13,55 @@
 <body data-page="management">
 <section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><span class="m-date" id="mToday"></span><h1 id="mHello">Welcome.</h1><div class="redline"></div><p>The numbers, in one place. Managers only.</p></div></section>
 <main class="wrap m-page">
-
-<section class="panel h-card m-loading">
-  <div class="sec-h"><h3>Huddle numbers</h3><span class="muted" id="hUpdated"></span></div>
-  <span class="h-lbl">Read out</span>
-  <p class="h-read" id="hRead">Working out this morning's numbers…</p>
-  <table class="h-table" id="hTable"></table>
-  <p class="h-note" id="hNote"></p>
-  <button class="btn ghost2 h-more" id="hMore" type="button">What's behind the numbers</button>
-  <div class="h-detail" id="hDetail" hidden></div>
-</section>
-
-<div class="m-cards">
-  <button class="m-card" type="button" data-open="pWork" aria-pressed="false">
-    <span class="m-eb">Workload</span>
-    <span class="m-nums"><span><b id="wOpen">–</b><small>open jobs</small></span><span><b id="wOver">–</b><small>over 60 days</small></span><span><b id="wMajor">–</b><small>major loss</small></span></span>
-    <span class="m-go">See by staff member &rarr;</span>
-  </button>
-  <div class="m-card soon">
-    <span class="m-eb">Money</span>
-    <span class="m-soon">Coming next</span>
-    <small>Costs not invoiced, costs higher than billed, and invoiced with no costs. Needs a managers-only money feed from WorkGuru first.</small>
-  </div>
-  <div class="m-card soon">
-    <span class="m-eb">Closing out</span>
-    <span class="m-soon">Coming next</span>
-    <small>Project groups ready to close, oldest first.</small>
-  </div>
+<div class="mc-grid">
+  <button class="mc" type="button" data-panel="huddle"><span class="mc-eb">Huddle</span><span class="mc-sub" id="cHuddleDay">Yesterday</span>
+    <span class="mc-nums"><span><b id="cIn">–</b><small>claims in</small></span><span><b id="cClosed">–</b><small>claims closed</small></span><span><b id="cOut">–</b><small>jobs out</small></span><span><b id="cJClosed">–</b><small>jobs closed</small></span></span>
+    <span class="mc-go">Read-out and job lists &rarr;</span></button>
+  <button class="mc" type="button" data-panel="work"><span class="mc-eb">Workload</span><span class="mc-sub">Open right now</span>
+    <span class="mc-nums"><span><b id="cClaims">–</b><small>claims</small></span><span><b id="cPriv">–</b><small>private</small></span><span><b id="cOver">–</b><small>over 60 days</small></span></span>
+    <span class="mc-go">By staff member &rarr;</span></button>
+  <button class="mc" type="button" data-panel="goals"><span class="mc-eb">Strategic goals</span><span class="mc-sub">From the monthly strategy review</span>
+    <span class="mc-text">The goals, owners and next milestones live in the Action Register.</span>
+    <span class="mc-go">Open goals and meetings &rarr;</span></button>
+  <div class="mc soon"><span class="mc-eb">Billing</span><span class="mc-soon">Coming soon</span><small>Work done but not invoiced yet, in dollars.</small></div>
+  <div class="mc soon"><span class="mc-eb">Margin</span><span class="mc-soon">Coming soon</span><small>Completed jobs and margin by supervisor.</small></div>
+  <div class="mc soon"><span class="mc-eb">Project groups</span><span class="mc-soon">Coming soon</span><small>Groups ready to close, oldest first.</small></div>
 </div>
 
-<section class="panel m-panel" id="pWork" hidden>
-  <div class="sec-h"><h3>Open jobs by staff member</h3><span class="muted"><i class="lg"></i>Open <i class="lg o"></i>Over 60 days</span></div>
-  <div class="w-staff" id="wStaff"></div>
-  <h3 class="m-sub">Oldest open jobs</h3>
-  <div class="tablewrap"><table class="m-table" id="wOldest"></table></div>
-  <h3 class="m-sub">Major loss</h3>
-  <div id="wMajorList"></div>
-</section>
-
-<section class="panel">
-  <div class="sec-h"><h3>Registers and tools</h3></div>
-  <div class="grid-links m-links">
-    <a class="qlink" href="dashboard.html"><span><b>Peluso Group Dashboard</b><small>To do lists for every team</small></span></a>
-    <a class="qlink" data-link="jobMap"><span><b>Job Map</b><small>Where the open jobs are</small></span></a>
-    <div class="qlink soon-q"><span><b>Software register</b><small>Coming soon</small></span></div>
-    <div class="qlink soon-q"><span><b>Asset register</b><small>Coming soon</small></span></div>
-    <div class="qlink soon-q"><span><b>Contracts tracker</b><small>Coming soon</small></span></div>
+<section class="ml-sec">
+  <h2>Quick links</h2>
+  <div class="ml-cats">
+    <div class="ml-cat"><h3>Meetings</h3><a class="ml" href="https://docs.google.com/spreadsheets/d/18WNTHIQgc7XTbvhb5h8O67Z1EHgv3cDGjD7BzV0-75E/edit" target="_blank" rel="noopener"><b>Weekly Action Register</b><small>Actions, owners, strategic goals</small></a><a class="ml" href="https://docs.google.com/presentation/d/1-ZGUe_ZU_8X35imGm_dAICuhG2Ctdy99M3RmFDbXKtE/edit" target="_blank" rel="noopener"><b>Monthly Strategy Meeting</b><small>The latest review deck</small></a><a class="ml" href="https://docs.google.com/presentation/d/17zCf4ZkJRrWJi4mM3dqPl1M3pxeWe5PAstFMR8cpT2g/edit" target="_blank" rel="noopener"><b>Construction Workshop</b><small>Monthly, with the Construction Manager</small></a></div>
+    <div class="ml-cat"><h3>Numbers</h3><a class="ml" href="dashboard.html"><b>Peluso Group Dashboard</b><small>Overview and to do lists</small></a><a class="ml" data-link="jobMap"><b>Job Map</b><small>Where the open jobs are</small></a><a class="ml" data-link="workAllocation"><b>Work Allocation</b><small>Crew plans by supervisor</small></a></div>
+    <div class="ml-cat"><h3>Registers</h3><div class="ml soon"><b>Software register</b><small>Coming soon</small></div><div class="ml soon"><b>Asset register</b><small>Coming soon</small></div><div class="ml soon"><b>Contracts tracker</b><small>Coming soon</small></div></div>
+    <div class="ml-cat"><h3>Hub pages</h3><a class="ml" href="insurance.html"><b>Insurance</b><small>Team page</small></a><a class="ml" href="construction.html"><b>Construction</b><small>Team page</small></a><a class="ml" href="org-chart.html"><b>Org chart</b><small>People and How a job moves</small></a><a class="ml" href="updates.html"><b>Company updates</b><small>Post and edit updates</small></a></div>
   </div>
 </section>
-
 </main>
+
+<div class="md-scrim" id="mdScrim" hidden></div>
+<aside class="md" id="md" hidden aria-label="Details">
+  <button class="md-x" type="button" id="mdClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <section data-p="huddle" hidden>
+    <span class="mc-eb">Huddle</span><h2>Huddle numbers</h2><p class="muted" id="hUpdated"></p>
+    <span class="h-lbl">Read out</span><p class="h-read" id="hRead">Working out the numbers…</p>
+    <table class="h-table" id="hTable"></table><p class="h-note" id="hNote"></p>
+    <h3 class="m-sub">What's behind the numbers</h3><div class="h-detail" id="hDetail"></div>
+  </section>
+  <section data-p="work" hidden>
+    <span class="mc-eb">Workload</span><h2>Open jobs</h2>
+    <a class="linkbtn" href="dashboard.html">Open the dashboard &rarr;</a>
+    <h3 class="m-sub">By staff member <span class="muted lgd"><i class="lg"></i>Open <i class="lg o"></i>Over 60 days</span></h3>
+    <div class="w-staff" id="wStaff"></div>
+    <h3 class="m-sub">Oldest open jobs</h3><div class="tablewrap"><table class="m-table" id="wOldest"></table></div>
+    <h3 class="m-sub">Major loss <span class="muted" id="wMajorN"></span></h3><div id="wMajorList"></div>
+  </section>
+  <section data-p="goals" hidden>
+    <span class="mc-eb">Strategic goals</span><h2>Goals and meetings</h2>
+    <p class="m-sum">Each month the strategy review decides, for every goal: keep, adjust, close or replace. The Action Register tracks each goal's owner, next milestone and due date.</p>
+    <div class="md-links"><a class="ml" href="https://docs.google.com/spreadsheets/d/18WNTHIQgc7XTbvhb5h8O67Z1EHgv3cDGjD7BzV0-75E/edit" target="_blank" rel="noopener"><b>Weekly Management Action Register</b><small>Actions grouped by strategic goal</small></a><a class="ml" href="https://docs.google.com/presentation/d/1-ZGUe_ZU_8X35imGm_dAICuhG2Ctdy99M3RmFDbXKtE/edit" target="_blank" rel="noopener"><b>Monthly Strategy Meeting</b><small>November 2026 review</small></a></div>
+    <p class="muted" style="font-size:13px">Next step: show each goal and its progress right here, straight from the Action Register.</p>
+  </section>
+</aside>
 </body>
 </html>

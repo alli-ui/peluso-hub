@@ -72,6 +72,8 @@
       plural(m.jobsOut.day.length, 'job') + ' handed out and ' + plural(m.jobsClosed.day.length, 'job') + ' closed. For the week (' + esc(wk) + '), we have ' +
       plural(m.claimsIn.week.length, 'claim') + ' in and ' + plural(m.claimsClosed.week.length, 'claim') + ' closed, with ' + plural(m.jobsOut.week.length, 'job') + ' handed out and ' +
       plural(m.jobsClosed.week.length, 'job') + ' closed.' + (backlog && backlog * 2 > m.claimsClosed.week.length ? ' Most of the closed claims are older claims cleared from the backlog.' : '');
+    $('cHuddleDay').textContent = d; $('cIn').textContent = m.claimsIn.day.length; $('cClosed').textContent = m.claimsClosed.day.length;
+    $('cOut').textContent = m.jobsOut.day.length; $('cJClosed').textContent = m.jobsClosed.day.length;
     var rows = [['Claims in', 'claimsIn', 'start'], ['Claims closed', 'claimsClosed', 'completed'], ['Jobs handed out', 'jobsOut', 'start'], ['Jobs closed', 'jobsClosed', 'completed']];
     $('hTable').innerHTML = '<thead><tr><th>Measure</th><th>' + esc(short(H.day)) + '</th><th>Week<small>' + esc(wk) + '</small></th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + m[r[1]].day.length + '</td><td>' + m[r[1]].week.length + '</td></tr>'; }).join('') + '</tbody>';
@@ -85,11 +87,14 @@
     }).join('') + (H.check.length ? '<div class="h-grp"><h4>Check <span>(not counted: no type in the name)</span></h4><ul>' + H.check.map(function (j) { return line(j, j.completed && inRange(j.completed, H.mon, H.day) ? 'completed' : 'start'); }).join('') + '</ul></div>' : '');
   }
 
-  // ---- Workload ----
+  // ---- Workload (claim numbers match the dashboard's Overview) ----
   function drawWorkload(jobs) {
     var open = jobs.filter(function (j) { return j.open; });
-    var over = open.filter(function (j) { return j.band === 'over'; }), major = open.filter(function (j) { return j.majorLoss; });
-    $('wOpen').textContent = open.length; $('wOver').textContent = over.length; $('wMajor').textContent = major.length;
+    var claims = open.filter(function (j) { return j.kind === 'claim'; });
+    var major = open.filter(function (j) { return j.majorLoss; });
+    $('cClaims').textContent = claims.length; $('cPriv').textContent = open.length - claims.length;
+    $('cOver').textContent = claims.filter(function (j) { return j.band === 'over'; }).length;
+    $('wMajorN').textContent = major.length + ' open';
     var by = {};
     open.forEach(function (j) { var k = j.manager || '(no staff member)'; by[k] = by[k] || { n: 0, over: 0 }; by[k].n++; if (j.band === 'over') by[k].over++; });
     var rows = Object.keys(by).map(function (k) { return [k, by[k].n, by[k].over]; }).sort(function (a, b) { return b[1] - a[1]; });
@@ -103,9 +108,10 @@
     $('wMajorList').innerHTML = major.length ? '<ul>' + major.map(function (j) { return '<li><b>' + esc(j.no) + '</b> ' + esc(j.name) + ' <span class="h-d">' + esc(j.manager) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">No open major loss jobs.</p>';
   }
 
-  function open(id) {
-    document.querySelectorAll('.m-card[data-open]').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-open') === id); });
-    document.querySelectorAll('.m-panel').forEach(function (p) { p.hidden = p.id !== id; });
+  function panel(id) {
+    document.querySelectorAll('#md [data-p]').forEach(function (x) { x.hidden = x.getAttribute('data-p') !== id; });
+    $('md').hidden = !id; $('mdScrim').hidden = !id;
+    if (id) $('mdClose').focus();
   }
 
   function init() {
@@ -115,8 +121,10 @@
       $('mHello').textContent = 'Welcome' + (n ? ', ' + n.charAt(0).toUpperCase() + n.slice(1) : '') + '.';
     }).catch(function () {});
     $('mToday').textContent = melbToday().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.querySelectorAll('.m-card[data-open]').forEach(function (c) { c.addEventListener('click', function () { var on = c.getAttribute('aria-pressed') === 'true'; open(on ? '' : c.getAttribute('data-open')); }); });
-    $('hMore').addEventListener('click', function () { var d = $('hDetail'); d.hidden = !d.hidden; this.textContent = d.hidden ? 'What\'s behind the numbers' : 'Hide the detail'; });
+    document.querySelectorAll('.mc[data-panel]').forEach(function (c) { c.addEventListener('click', function () { panel(c.getAttribute('data-panel')); }); });
+    $('mdClose').addEventListener('click', function () { panel(''); });
+    $('mdScrim').addEventListener('click', function () { panel(''); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel(''); });
     fetch('/api/dash/getClaimsData', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: '[]' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
@@ -124,7 +132,6 @@
         var jobs = d.jobs || [];
         $('hUpdated').textContent = d.refreshedAt ? 'From WorkGuru, updated ' + new Date(d.refreshedAt).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : '';
         drawHuddle(huddle(jobs)); drawWorkload(jobs);
-        document.querySelectorAll('.m-loading').forEach(function (x) { x.classList.remove('m-loading'); });
       })
       .catch(function (e) { $('hRead').textContent = 'The numbers couldn\'t load: ' + e.message; });
   }
