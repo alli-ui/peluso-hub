@@ -1101,7 +1101,7 @@ function roleOf(r) {
   return onList(st.flags, v.email, v.name);
 }
 function applyRoles() {
-  $('settingsTab').hidden = !roleOf('settings');
+  $('settingsTab').hidden = true;   // Settings tab switched off (Dec 2026): access lists keep their saved values. To bring it back: = !roleOf('settings');
   $('flagsTab').hidden = !roleOf('flags');
   if (($('settingsTab').hidden && STATE.tab === 'settings') || ($('flagsTab').hidden && STATE.tab === 'flags')) showTab('overview');
 }
