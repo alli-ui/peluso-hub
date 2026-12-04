@@ -280,7 +280,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
   <label id="lInsurer">Insurer <select id="fInsurer"></select></label>
   <label id="lMajor">Major loss <select id="fMajor"><option value="">All</option><option value="yes">Major loss only</option><option value="no">Not major loss</option></select></label>
   <label>Search <input id="fSearch" type="search" placeholder="Job no. or keyword…"></label>
-  <label class="mine-check"><input id="mineCheck" type="checkbox" checked> View yours</label>
+  <label class="mine-check"><input id="mineCheck" type="checkbox"> View yours</label>
   <button class="link" id="reset" type="button">Reset</button>
   <button class="btn ghost" id="export" type="button" style="margin-left:auto" title="Download what you're looking at (with your filters) as a CSV that opens in Excel or Google Sheets">Export</button>
 </section>
@@ -465,7 +465,7 @@ var google = { script: { run: (function makeRun(h) {
   } });
 })({}) } };
 var DATA = { jobs: [], marks: {} };
-var STATE = { tab: 'overview', kind: 'all', mine: true, showAllFix: false, sort: {}, cat: 'all' };
+var STATE = { tab: 'overview', kind: 'all', mine: false, showAllFix: false, sort: {}, cat: 'all' };
 var FIX_CHECK_HOURS = 6, WAIT_DAYS = 7;
 var WG_URL = 'https://app.workguru.io/App/Projects/Index';
 var AGE = [
@@ -1167,7 +1167,7 @@ function setData(d) {
     });
     setupFilters();
     if (!PERSONAL_LINK) { $('fTeam').value = TEAM_LINK; fillManagers(); }
-    showTab('fix');
+    showTab('overview');   // the dashboard always opens on the Overview; View yours is up to each person
     openTeamLink = false;
   } else {
     setupFilters();
