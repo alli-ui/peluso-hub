@@ -385,3 +385,4 @@ a.ml:hover{border-color:var(--text)}
 html[data-theme="night"] .md .w-bar i.o,html[data-theme="night"] .md .lg.o{background:#EDEBE7}
 .md .lg{background:#C9C6C0}
 .md .w-n em{color:var(--muted)}
+.ml-soon{min-height:0}
