@@ -27,7 +27,7 @@
       details.hidden = !ownTeam;
       prompt.hidden = Boolean(ownTeam);
       prompt.textContent = s.team ? 'Looking for your team’s dashboard?' : 'Open the dashboard to see your jobs.';
-      link.href = s.team ? 'dashboard.html?team=' + encodeURIComponent(s.team) + '&mine=1' : 'dashboard.html?mine=1';
+      link.href = s.team ? 'dashboard.html?team=' + encodeURIComponent(s.team) : 'dashboard.html';
       link.textContent = s.team ? 'Open ' + s.team + ' dashboard' : 'Open dashboard';
       link.hidden = false;
       $('mineCount').textContent = s.jobs;
@@ -40,7 +40,7 @@
     }).catch(function () {
       if (request !== summaryRequest) return;
       prompt.textContent = 'Open the dashboard to see your jobs.';
-      link.href = 'dashboard.html?mine=1';
+      link.href = 'dashboard.html';
       link.textContent = 'Open dashboard';
       link.hidden = false;
       box.classList.remove('loading');

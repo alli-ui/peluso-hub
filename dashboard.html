@@ -1160,7 +1160,7 @@ $('sSave').addEventListener('click', function () {
 
 /* ---------- data in / refresh ---------- */
 var pageOptions = new URLSearchParams(location.search);
-var PERSONAL_LINK = pageOptions.get('mine') === '1';
+var PERSONAL_LINK = false;   // the dashboard never starts on View yours; each person ticks it themselves
 var requestedTeam = pageOptions.get('team');
 var TEAM_LINK = ['Insurance', 'Construction'].includes(requestedTeam) ? requestedTeam : '';
 var openTeamLink = Boolean(TEAM_LINK || PERSONAL_LINK);
