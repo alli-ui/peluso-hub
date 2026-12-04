@@ -82,6 +82,7 @@ export async function onRequestPost(ctx) {
         if (params.fn === 'mySummary') return await mySummary(env, target || who.email, settings.depts || {});
         return await teamUpdates(env, who.email, arg || {}, Boolean(target));
       }
+      case 'companyUpdates': return await companyUpdates(env, who.email, arg || {});
       case 'claimsFeedback': return await feedback(env, who.email, arg || {});
       default: return json({ error: 'Unknown request.' }, 404);
     }
@@ -191,6 +192,43 @@ async function teamUpdates(env, email, a, preview) {
     await env.HUB.put(key, JSON.stringify(list));
   }
   return json({ team, canEdit, updates: list });
+}
+
+/** Company updates on the home page and the Updates page. Everyone reads; these people can add and remove. */
+const COMPANY_EDITORS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au', 'steven@pelusogroup.com.au', 'lakisha@mastermenders.com'];
+// Shown until the first update is added in the hub (then the saved list takes over).
+const COMPANY_SEED = [
+  { id: 'seed-guide', date: '2026-12-07', time: '', place: 'On the hub', team: 'All staff', title: 'New: the WorkGuru Guide',
+    text: 'Job numbers, what each status means and what to do next, for the Insurance and Construction teams. Pick your department at the top. Also new: How a Job Moves in the Org chart.', link: 'guide.html', linkText: 'Open the guide' },
+  { id: 'seed-party', date: '2026-12-12', time: '6:30 pm to midnight', place: 'Studio Amaro (Basement Room), 168 Chapel St, Windsor', team: 'All staff', title: 'Christmas party',
+    text: 'Changed your plans or dietary needs? Let Lakisha know.', link: '', linkText: '' },
+  { id: 'seed-leave', date: '2026-12-16', time: '', place: 'Employment Hero', team: 'All staff', title: 'Apply for your Christmas shutdown leave',
+    text: 'Full-time: apply in Employment Hero by Wed 16 Dec. Taking the full break? Enter Fri 25 Dec to Fri 8 Jan as one request. Casuals: mark the days you\'re unavailable. Not enough leave? Talk to Alex first.',
+    link: 'https://secure.employmenthero.com', linkText: 'Apply in Employment Hero' },
+  { id: 'seed-shutdown', date: '2026-12-24', time: 'From 1:00 pm', place: 'Office closed until Mon 11 Jan', team: 'All staff', title: 'Christmas shutdown',
+    text: 'Office closes at 1:00 pm Thursday 24 December and reopens Monday 11 January. Pay day stays the same: paid Tuesday 29 December.', link: '', linkText: '' }
+];
+async function companyUpdates(env, email, a) {
+  const key = 'hub:updates:Company';
+  const saved = await env.HUB.get(key);
+  let list = saved ? JSON.parse(saved) : COMPANY_SEED.slice();
+  const canEdit = !a.viewAs && COMPANY_EDITORS.includes(String(email).toLowerCase());
+  if (a.action === 'add' || a.action === 'remove') {
+    if (!canEdit) throw new Error('Only the people who post company updates can change these.');
+    if (a.action === 'add') {
+      const title = String(a.title || '').trim().slice(0, 120);
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(a.date || '')) ? a.date : '';
+      if (!title || !date) throw new Error('Add a title and a date.');
+      const link = /^(https:\/\/|[a-z0-9-]+\.html)/i.test(String(a.link || '')) ? String(a.link).slice(0, 500) : '';
+      const meta = JSON.parse((await env.HUB.get('dash:meta')) || '{}');
+      list.push({ id: Date.now().toString(36), date, time: String(a.time || '').slice(0, 60), place: String(a.place || '').slice(0, 160),
+        team: ['All staff', 'Insurance', 'Construction'].includes(a.team) ? a.team : 'All staff', title, text: String(a.text || '').trim().slice(0, 3000),
+        link, linkText: String(a.linkText || '').slice(0, 40), by: (meta.names || {})[email] || nameFromEmail(email), at: Date.now() });
+      list = list.sort((x, y) => x.date.localeCompare(y.date)).slice(-120);
+    } else list = list.filter(u => u.id !== a.id);
+    await env.HUB.put(key, JSON.stringify(list));
+  }
+  return json({ canEdit, updates: list });
 }
 
 /** Settings tab: Alli and DP only. */

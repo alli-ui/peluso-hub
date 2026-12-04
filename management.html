@@ -8,18 +8,60 @@
 <link rel="stylesheet" href="hub.css">
 <script src="hub-config.js"></script>
 <script src="hub.js"></script>
+<script src="management.js"></script>
 </head>
 <body data-page="management">
-<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><h1>Management</h1><div class="redline"></div><p>Only the management group can open this page.</p></div></section>
-<main class="wrap">
-<div class="grid-links" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-<a class="qlink lift" data-link="insuranceDashboard"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span><b>Insurance Dashboard</b><small>Management view</small></span></a>
-<a class="qlink lift" data-link="adminKpiTracker"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><span><b>Admin KPI Tracker</b><small>Claim audits and weekly summaries</small></span></a>
-<a class="qlink lift" data-link="dailyHuddle"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-4"/></svg></span><span><b>Daily Huddle numbers</b><small>This morning's WorkGuru summary</small></span></a>
-<a class="qlink lift" data-link="jobMap"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span><b>Job Map</b><small>Every open job</small></span></a>
-<a class="qlink lift" data-link="skillsMatrix"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><span><b>Employee Skills Matrix</b><small>Who is trained in what</small></span></a>
-<a class="qlink lift" data-link="workAllocation"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg></span><span><b>Work Allocation</b><small>Crew this fortnight</small></span></a>
+<section class="pagehead"><div class="wrap"><a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a><span class="m-date" id="mToday"></span><h1 id="mHello">Welcome.</h1><div class="redline"></div><p>The numbers, in one place. Managers only.</p></div></section>
+<main class="wrap m-page">
+
+<section class="panel h-card m-loading">
+  <div class="sec-h"><h3>Huddle numbers</h3><span class="muted" id="hUpdated"></span></div>
+  <span class="h-lbl">Read out</span>
+  <p class="h-read" id="hRead">Working out this morning's numbers…</p>
+  <table class="h-table" id="hTable"></table>
+  <p class="h-note" id="hNote"></p>
+  <button class="btn ghost2 h-more" id="hMore" type="button">What's behind the numbers</button>
+  <div class="h-detail" id="hDetail" hidden></div>
+</section>
+
+<div class="m-cards">
+  <button class="m-card" type="button" data-open="pWork" aria-pressed="false">
+    <span class="m-eb">Workload</span>
+    <span class="m-nums"><span><b id="wOpen">–</b><small>open jobs</small></span><span><b id="wOver">–</b><small>over 60 days</small></span><span><b id="wMajor">–</b><small>major loss</small></span></span>
+    <span class="m-go">See by staff member &rarr;</span>
+  </button>
+  <div class="m-card soon">
+    <span class="m-eb">Money</span>
+    <span class="m-soon">Coming next</span>
+    <small>Costs not invoiced, costs higher than billed, and invoiced with no costs. Needs a managers-only money feed from WorkGuru first.</small>
+  </div>
+  <div class="m-card soon">
+    <span class="m-eb">Closing out</span>
+    <span class="m-soon">Coming next</span>
+    <small>Project groups ready to close, oldest first.</small>
+  </div>
 </div>
+
+<section class="panel m-panel" id="pWork" hidden>
+  <div class="sec-h"><h3>Open jobs by staff member</h3><span class="muted"><i class="lg"></i>Open <i class="lg o"></i>Over 60 days</span></div>
+  <div class="w-staff" id="wStaff"></div>
+  <h3 class="m-sub">Oldest open jobs</h3>
+  <div class="tablewrap"><table class="m-table" id="wOldest"></table></div>
+  <h3 class="m-sub">Major loss</h3>
+  <div id="wMajorList"></div>
+</section>
+
+<section class="panel">
+  <div class="sec-h"><h3>Registers and tools</h3></div>
+  <div class="grid-links m-links">
+    <a class="qlink" href="dashboard.html"><span><b>Peluso Group Dashboard</b><small>To do lists for every team</small></span></a>
+    <a class="qlink" data-link="jobMap"><span><b>Job Map</b><small>Where the open jobs are</small></span></a>
+    <div class="qlink soon-q"><span><b>Software register</b><small>Coming soon</small></span></div>
+    <div class="qlink soon-q"><span><b>Asset register</b><small>Coming soon</small></span></div>
+    <div class="qlink soon-q"><span><b>Contracts tracker</b><small>Coming soon</small></span></div>
+  </div>
+</section>
+
 </main>
 </body>
 </html>

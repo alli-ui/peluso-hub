@@ -57,20 +57,5 @@ window.HUB_CONFIG = {
     "vince@mastermenders.com"         // Construction Manager
   ],
 
-  // Company updates on the home page. Newest first.
-  // team: "All staff", "Construction" or "Insurance"
-  // Optional: link (a web address) and linkText (the button words).
-  updates: [
-    { date: "Mon 7 Dec", team: "All staff", title: "New: the WorkGuru Guide",
-      text: "Job numbers, what each status means and what to do next, for the Insurance and Construction teams. Pick your department at the top. Also new: How a Job Moves in the Org chart.",
-      link: "guide.html", linkText: "Open the guide" },
-    { date: "Wed 16 Dec", team: "All staff", title: "Apply for your Christmas shutdown leave",
-      text: "Full-time: apply in Employment Hero by Wed 16 Dec. Taking the full break? Enter Fri 25 Dec to Fri 8 Jan as one request. Casuals: mark the days you're unavailable. Not enough leave? Talk to Alex first.",
-      link: "https://secure.employmenthero.com", linkText: "Apply in Employment Hero" },
-    { date: "Sat 12 Dec", team: "All staff", title: "Christmas party",
-      text: "6:30 pm to midnight at Studio Amaro (Basement Room), 168 Chapel St, Windsor. Changed your plans or dietary needs? Let Lakisha know." },
-    { date: "Thu 17 Dec", team: "Construction", title: "Monthly Construction Workshop", text: "[Time, place, agenda link]" },
-    { date: "24 Dec – 11 Jan", team: "All staff", title: "Christmas shutdown",
-      text: "Office closes at 1:00 pm Thursday 24 December and reopens Monday 11 January. Pay day stays the same: paid Tuesday 29 December." }
-  ]
+  // Company updates now live in the hub: use "+ Add update" on the home page or the Updates page.
 };

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company updates · Peluso Group Hub</title>
+<link rel="icon" href="assets/p-black.png">
+<link rel="stylesheet" href="hub.css">
+<script src="hub-config.js"></script>
+<script src="hub.js"></script>
+<script src="updates.js"></script>
+</head>
+<body data-page="home">
+<section class="pagehead">
+  <div class="wrap">
+    <a class="crumb" href="index.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"></path></svg>Back to Hub home</a>
+    <h1>Company updates</h1>
+    <div class="redline"></div>
+    <p>Events, news and reminders for everyone at Peluso Group.</p>
+  </div>
+</section>
+<main class="wrap u-page">
+  <div class="u-tools"><button class="btn" id="uAddBtn" type="button" hidden>+ Add update</button></div>
+  <form class="tuform u-form" id="uForm" hidden>
+    <input name="title" placeholder="Title, e.g. Tradie Breakfast" maxlength="120" required>
+    <div class="row3"><label>Date<input name="date" type="date" required></label><label>Time<input name="time" placeholder="7:00 am"></label>
+      <label>Team<select name="team"><option>All staff</option><option>Insurance</option><option>Construction</option></select></label></div>
+    <input name="place" placeholder="Where (address or place)">
+    <textarea name="text" placeholder="What's on, what to bring, who to tell"></textarea>
+    <div class="row2"><input name="link" placeholder="Link (optional)"><input name="linkText" placeholder="Button words"></div>
+    <button class="btn" type="submit">Post update</button>
+  </form>
+  <div id="allUpdates"><p class="muted">Loading…</p></div>
+</main>
+</body>
+</html>
