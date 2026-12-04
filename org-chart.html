@@ -486,7 +486,8 @@ var MILESTONES = [
           ['Accounts', 'Bill progress payments', ACCTS]], fin: true,
     steps: ['Construction allocates the crew.', 'Work starts: set the job to In Progress. Running late? Update the end date.', 'Variation needed? New job in the same group, e.g. R1234-V1.',
             'Supplier bills come through EzzyBills. Everyone approves their own; bigger bills also go to their manager.',
-            'Work done and every PO received or cancelled (or a progress payment due): set Ready for Invoice. Then Accounts bill it.', 'Job ready to close: set Final Invoice Check.'],
+            'Work done and every PO received or cancelled (or a progress payment due): set Ready for Invoice. Then Accounts bill it.',
+            'Already Invoiced but needs more work or a new PO? Change it back to In Progress first. This is mandatory.', 'Job ready to close: set Final Invoice Check.'],
     time: ['Small jobs start within 3 weeks of allocation', 'Major jobs start 6–8 weeks after the permit', 'Project notes at least every 7 days'],
     guides: [{ t: 'WorkGuru Guide: Your repair jobs', d: 'Statuses and end dates', u: 'guide.html?team=construction#repairs' },
              { t: 'Supervisor Quick Guide', d: 'PDF', u: DRIVE('1yLrCJY3zJ-gPkb5k92Vj_ICrp4tnICuM') },
@@ -584,7 +585,8 @@ function setupMe(email) {
   var preview = ''; try { preview = sessionStorage.getItem('hub-view-as') || ''; } catch (e) {}
   S.me = byEmail[(preview || email || '').toLowerCase()] || '';
   S.meDept = S.me ? myDept(S.me) : '';
-  var btn = document.getElementById('meBtn'); btn.hidden = !email && !preview;
+  // Where do I fit? is switched off for now (it kept misplacing people). To turn it back on: btn.hidden = !email && !preview;
+  document.getElementById('meBtn').hidden = true;
 }
 document.getElementById('meBtn').addEventListener('click', function () {
   S.showMe = !S.showMe;

@@ -195,7 +195,8 @@ async function teamUpdates(env, email, a, preview) {
 }
 
 /** Company updates on the home page and the Updates page. Everyone reads; these people can add and remove. */
-const COMPANY_EDITORS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au', 'steven@pelusogroup.com.au', 'lakisha@mastermenders.com'];
+const COMPANY_EDITORS = ['alli@pelusogroup.com.au', 'dante@pelusogroup.com.au', 'steven@pelusogroup.com.au', 'lakisha@mastermenders.com',
+  'samantha@pelusogroup.com.au', 'alex@pelusogroup.com.au'];
 // Shown until the first update is added in the hub (then the saved list takes over).
 const COMPANY_SEED = [
   { id: 'seed-guide', date: '2026-12-07', time: '', place: 'On the hub', team: 'All staff', title: 'New: the WorkGuru Guide',

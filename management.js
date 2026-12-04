@@ -25,7 +25,9 @@
   function isTest(j) { return /\btest\b/i.test(j.name); }
   function isClaim(j) {
     if (isMakeSafe(j) || isVariation(j) || isTimesheet(j)) return false;
-    return /assessment|scoping|^SC -|^SGW -|^TS -|sedgwick/i.test(j.name) || /^(A|ML-?A)/.test(no(j));
+    if (/assessment|scoping|^SC -|^SGW -|^TS -|sedgwick/i.test(j.name)) return true;
+    // An A number with no type in the name (e.g. "St Catherines Berwick") goes under Check, like the old email
+    return /^(A|ML-?A)/.test(no(j)) && j.kind !== 'private';
   }
   function isJob(j) {
     if (isVariation(j) || isTimesheet(j) || /assessment/i.test(j.name)) return false;

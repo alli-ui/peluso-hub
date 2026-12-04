@@ -78,7 +78,14 @@
 
   function header(current) {
     var tabs = PAGES.map(function (p) {
-      return '<a href="' + p[0] + '"' + (p[2] === current ? ' aria-current="page"' : '') + (p[2] === 'management' ? ' data-mgmt hidden' : '') + '>' + p[1] + '</a>';
+      var cur = p[2] === current || (p[2] === 'home' && current === 'updates');
+      if (p[2] === 'home') {   // Home has a small menu: Home and Company updates
+        return '<div class="tabdd"><a href="index.html"' + (cur ? ' aria-current="page"' : '') + '>Home</a>' +
+          '<button class="ddbtn" type="button" aria-label="More under Home" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+          '<div class="ddmenu" hidden><a href="index.html">Home</a><a href="updates.html"' + (current === 'updates' ? ' aria-current="page"' : '') + '>Company updates</a></div></div>' +
+          '<a class="mob-only" href="updates.html"' + (current === 'updates' ? ' aria-current="page"' : '') + '>Updates</a>';
+      }
+      return '<a href="' + p[0] + '"' + (cur ? ' aria-current="page"' : '') + (p[2] === 'management' ? ' data-mgmt hidden' : '') + '>' + p[1] + '</a>';
     }).join('');
     return '<header class="topbar"><div class="wrap">' +
       '<div class="brand"><a href="index.html"><img data-logo="p" src="assets/p-black.png" alt="Peluso Group Hub home" class="pdash"></a>' +
@@ -140,6 +147,17 @@
     document.body.insertAdjacentHTML('afterbegin', header(current));
     document.body.insertAdjacentHTML('beforeend', footer());
     setupFeedback();
+    // Home menu in the top bar
+    var dd = document.querySelector('.tabdd');
+    if (dd) {
+      var btn = dd.querySelector('.ddbtn'), menu = dd.querySelector('.ddmenu');
+      function show(on) { menu.hidden = !on; btn.setAttribute('aria-expanded', on); }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); show(menu.hidden); });
+      dd.addEventListener('mouseenter', function () { show(true); });
+      dd.addEventListener('mouseleave', function () { show(false); });
+      document.addEventListener('click', function () { show(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+    }
     setTheme(document.documentElement.getAttribute('data-theme'));
     document.getElementById('themeBtn').addEventListener('click', function () {
       setTheme(document.documentElement.getAttribute('data-theme') === 'night' ? 'day' : 'night');

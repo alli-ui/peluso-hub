@@ -318,3 +318,19 @@ a.tm-p:hover{border-color:var(--text)}
 .u-body .rm,.u-card .rm{all:unset;cursor:pointer;align-self:flex-start;font-size:12px;font-weight:600;color:var(--muted)}
 .u-body .rm:hover{color:var(--red)}
 .u-body .ulink{align-self:flex-start}
+
+/* Top bar: Home menu (Home, Company updates); plain "Updates" tab on small screens */
+.tabdd{position:relative;display:flex;align-items:stretch}
+.tabdd > a{display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;padding-top:3px;min-height:44px}
+.tabdd > a[aria-current="page"]{color:var(--text);font-weight:600;border-bottom-color:var(--red)}
+.ddbtn{all:unset;cursor:pointer;display:flex;align-items:center;padding:3px 0 0 4px;color:var(--muted)}
+.ddbtn:hover,.tabdd > a:hover{color:var(--red)}
+.ddmenu{position:absolute;top:100%;left:-12px;z-index:60;min-width:190px;padding:6px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:0 14px 34px rgba(0,0,0,.14);display:flex;flex-direction:column}
+.ddmenu[hidden]{display:none}
+.tabs .ddmenu a{min-height:0;padding:9px 12px;border:0;border-radius:8px;color:var(--text);font-weight:500}
+.tabs .ddmenu a:hover{background:var(--chip);color:var(--text)}
+.tabs .ddmenu a[aria-current="page"]{color:var(--red);font-weight:600}
+.tabs a.mob-only{display:none}
+@media (max-width:900px){.ddbtn,.ddmenu{display:none!important}.tabs a.mob-only{display:flex}}
+/* Header logo: plain P, no circle */
+.brand img.pdash{width:30px;height:30px;padding:0;border:0;border-radius:0}
