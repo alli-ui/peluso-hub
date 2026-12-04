@@ -241,7 +241,7 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 .ms.hit{box-shadow:0 0 0 3px #1F7A4D,var(--shadow)}
 .tree li.hit>.dhead{box-shadow:0 0 0 3px #1F7A4D}
 .dept,.leader,.person,.dept .lead,.ms{transition:opacity .2s,filter .2s}
-.asking .dept:not(.hit),.asking .leader:not(.hit),.asking .person:not(.hit):not(.big),.asking .dept .lead:not(.hit),.asking .ms:not(.hit){opacity:.35;filter:grayscale(1)}
+.asking .dept:not(.hit):not(.has-hit),.asking .leader:not(.hit),.asking .person:not(.hit):not(.big),.asking .dept .lead:not(.hit),.asking .ms:not(.hit){opacity:.35;filter:grayscale(1)}
 .chip[aria-pressed="true"]{background:#1F7A4D;border-color:#1F7A4D;color:#fff}
 .who-sel{font:inherit;font-size:14px;padding:8px 34px 8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);cursor:pointer;min-width:240px}
 </style>
@@ -292,7 +292,7 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 <script>
 // Who handles: the buttons above every tab. Order = the order a job goes.
 // depts: teams to highlight · people: names to highlight (as in org-data.js) · ms: How a Job Moves milestones to highlight (the first one opens)
-var CO = ['Ace D', 'Kazi A', 'Maria N', 'Belinda P'], SUPS = ['Ben T', 'Mitch K', 'Ivan P', 'Marlene D'], ACCTS = ['Coco S', 'Summer S', 'Rovelyn D'];
+var CO = ['Ace D', 'Kazi A', 'Maria N', 'Belinda P'], SUPS = ['Ben T', 'Mitch K', 'Ivan P', 'Marlene D'], ACCTS = ['Coco S', 'Summer S', 'Rovelyn D'], ASSESSORS = ['Wendy H'], ESTIMATORS = ['Michael H', 'Lorenze D'];
 var ANSWERS = {
   claim:      { label: 'New insurance claim', depts: ['insurance'], people: ['Joanne R', 'Lakisha P'], ms: ['allocated'],
                 text: 'The Insurance Team Leader or Insurance Assistant allocates it to a claims officer.' },
@@ -300,14 +300,14 @@ var ANSWERS = {
                 text: 'New private enquiries go to the Project Coordinator in Preconstruction.' },
   makesafe:   { label: 'Make safe', depts: ['insurance'], people: CO, ms: ['assess'],
                 text: 'Make safes are run by the claims officers in Insurance.' },
-  repairs:    { label: 'Repairs / R job', depts: ['insurance'], people: ['Steve M'].concat(CO), ms: ['repairs', 'alloc'],
-                text: 'The claims officer opens the R job. The Building & Insurance Manager allocates it.' },
-  sow:        { label: 'Scope of works', depts: [], people: [], ms: ['sow'],
-                text: 'Scope of works is still being sorted. Ask your manager for now.' },
+  repairs:    { label: 'Repairs / R job', depts: ['insurance', 'construction'], people: ['Steve M'].concat(CO), ms: ['repairs', 'alloc'],
+                text: 'The claims officer opens the R job and the Building & Insurance Manager allocates it. The Construction team does the work.' },
+  sow:        { label: 'Scope of works', depts: [], people: ASSESSORS.concat(SUPS, ESTIMATORS), ms: [],
+                text: 'Scope of works is done by the assessors, the supervisors and the estimators.' },
   contracts:  { label: 'Contracts', depts: ['precon'], people: ['Samantha H'], ms: ['contract'],
                 text: 'The Project Coordinator puts contracts together and sends them.' },
-  variations: { label: 'Variations', depts: ['precon'], people: ['Marie R'], ms: [],
-                text: 'Variations: give the Project Assistant a task in the chat, with as much detail as possible and a due date.' },
+  variations: { label: 'Variations', depts: [], people: SUPS.concat(['Marie R']), ms: [],
+                text: 'Variations are done by the supervisors, with help from the Project Assistant.' },
   accounts:   { label: 'Invoices and supplier bills', depts: ['finance'], people: ['Alex R'].concat(ACCTS), ms: ['finish'],
                 text: 'Accounts send the invoices. Supplier bills are approved in EzzyBills by the person on the job; bigger bills go up to their manager.' }
 };
@@ -416,9 +416,10 @@ function render() {
     '<div class="stem"><i></i><i></i><i></i><i></i></div><div class="depts' + (full ? ' full' : '') + '">';
   DEPTS.forEach(function (d) {
     var hit = deptHit(d.id);
-    var open = full || S.open[d.id] || hit || (S.showMe && S.meDept === d.id);
+    var hasHit = !hit && (isHit(d.lead.n) || d.groups.some(function (g) { return g[1].some(function (p) { return isHit(p[1]); }); }));
+    var open = full || S.open[d.id] || hit || hasHit || (S.showMe && S.meDept === d.id);
     var leadHit = isHit(d.lead.n);
-    h += '<section class="dept' + (hit ? ' hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
+    h += '<section class="dept' + (hit ? ' hit' : '') + (hasHit ? ' has-hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
       d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead' + (leadHit ? ' hit' : '') + (S.showMe && d.lead.n === S.me ? ' you' : '') + '" data-person="' + esc(d.lead.n) + '">' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
       '<button class="open" type="button"><span>See the team · ' + count(d) + ' people</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="team">' +
       d.groups.map(function (g) { return '<div class="grp"><h3>' + g[0] + '</h3><div class="people">' + g[1].map(function (p) { return card({ i: p[0], n: p[1], t: p[2], c: p[3], q: p[4] }, true); }).join('') + '</div></div>'; }).join('') +

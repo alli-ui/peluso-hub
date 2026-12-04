@@ -251,6 +251,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .acc-table .n { text-align: right; font-variant-numeric: tabular-nums; }
 .dash .acc-table .no { white-space: nowrap; font-weight: 600; }
 .dash .acc-card .tablewrap { max-height: 520px; overflow: auto; }
+.dash #overviewMine { display: none !important; }
 </style>
 </head>
 <body data-page="insurance">
@@ -1025,13 +1026,16 @@ function render() {
   var ACC_RE = /^(ba complete|make safe complete|ready for invoice|invoiced|cash settled|final invoice check)$/i;
   var withAcc = open.filter(function (j) { return ACC_RE.test(j.status || ''); });
   var working = open.filter(function (j) { return !ACC_RE.test(j.status || '') && j.type !== 'Variation' && j.type !== 'Timesheets'; });
+  // Everything on the Overview counts the same jobs: the ones the team is working on. Jobs with Accounts have their own box.
+  open = working;
+  app = open.filter(function (j) { return j.band === 'approaching'; }).length;
+  over = open.filter(function (j) { return j.band === 'over'; }).length;
   renderFix(hasFilters() ? filtered(true) : J);
   var overviewFixN = new Set(fixItems(J).filter(function (i) { return i.where === 'list'; }).map(itemJob)).size;
   var isClaim = STATE.kind !== 'private';
 
   $('tiles').innerHTML =
-    tile('Open jobs', working.length, (isClaim ? 'Claim' : 'Private') + ' jobs the team is working on. Not counting jobs with Accounts, variations or timesheets') +
-    (isClaim ? tile('Open claims', claims, 'Claims with at least one open job') : '') +
+    tile('Open jobs', working.length, (isClaim ? 'Claim' : 'Private') + ' jobs the team is working on') +
     tile('<span class="sw" style="background:var(--age-app)"></span>Approaching 60', app, DATA.approaching + '–' + DATA.overdue + ' days old', 'warm') +
     tile('<span class="sw" style="background:var(--age-over)"></span>Over 60 days', over, 'Older than ' + DATA.overdue + ' days', 'hot') +
     tile('To do', overviewFixN, 'Jobs to look at. Click to see them', '', 'fix') +
