@@ -233,6 +233,16 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 .soon{padding:40px;border-radius:14px;border:1px dashed var(--border);text-align:center;color:var(--muted)}
 .soon b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
 [hidden]{display:none!important}
+/* Who handles: green for the answer, everything else greyed out (no red) */
+.answer{background:var(--chip);color:var(--text);border:1px solid var(--border)}
+.answer svg{color:#1F7A4D}
+.person.hit,.leader.hit,.dept .lead.hit{border-color:#1F7A4D;box-shadow:0 0 0 3px #1F7A4D}
+.dept.hit{box-shadow:0 0 0 3px #1F7A4D,var(--shadow)}
+.ms.hit{box-shadow:0 0 0 3px #1F7A4D,var(--shadow)}
+.tree li.hit>.dhead{box-shadow:0 0 0 3px #1F7A4D}
+.dept,.leader,.person,.dept .lead,.ms{transition:opacity .2s,filter .2s}
+.asking .dept:not(.hit),.asking .leader:not(.hit),.asking .person:not(.hit):not(.big),.asking .dept .lead:not(.hit),.asking .ms:not(.hit){opacity:.35;filter:grayscale(1)}
+.chip[aria-pressed="true"]{background:#1F7A4D;border-color:#1F7A4D;color:#fff}
 </style>
 </head>
 <body data-page="org">
@@ -299,6 +309,12 @@ var ANSWERS = {
                 text: 'Variations: give the Project Assistant a task in the chat, with as much detail as possible and a due date.' },
   accounts:   { label: 'Invoices and supplier bills', depts: ['finance'], people: ['Alex R'].concat(ACCTS), ms: ['finish'],
                 text: 'Accounts send the invoices. Supplier bills are approved in EzzyBills by the person on the job; bigger bills go up to their manager.' },
+  it:         { label: 'IT', depts: [], people: ['Dante Peluso', 'Allison B'], ms: [],
+                text: 'IT questions go to Operations: the Operations Manager or the Operations Assistant.' },
+  hr:         { label: 'HR', depts: [], people: ['Dante Peluso', 'Allison B'], ms: [],
+                text: 'HR questions go to Operations: the Operations Manager or the Operations Assistant.' },
+  marketing:  { label: 'Marketing', depts: [], people: ['Dante Peluso', 'Allison B'], ms: [],
+                text: 'Marketing goes to Operations: the Operations Manager or the Operations Assistant.' },
   help:       { label: 'Hub or WorkGuru help', depts: [], people: ['Allison B'], ms: [],
                 text: 'Stuck on the hub or WorkGuru? Ask the Operations Assistant, or press Feedback at the top.' }
 };
@@ -329,11 +345,11 @@ function av(p) { if (p.vacant) return '<span class="av vac" aria-hidden="true"><
 function card(p, flat) { if (p.vacant) return '<div class="person vacant' + (flat ? ' flat' : '') + '">' + av(p) + '<div><b>' + esc(p.t) + '</b><small>Position open</small></div></div>'; return '<button type="button" class="person' + (flat ? ' flat' : '') + (isHit(p.n) ? ' hit' : '') + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></button>'; }
 function big(p, key, asst) {
   var on = !!S.showAssist[key];
-  return '<div class="leader' + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
+  return '<div class="leader' + (isHit(p.n) ? ' hit' : '') + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div>' +
     '<button class="asst-btn' + (on ? ' on' : '') + '" type="button" data-assist="' + key + '" aria-pressed="' + on + '" title="' + (on ? 'Hide' : 'Show') + ' assistant">' +
     '<span class="mini" style="background:' + asst.c + '">' + asst.i + '</span><span>' + (on ? 'Hide' : 'Assistant') + '</span></button></div>';
 }
-function leaderStatic(p) { return '<div class="leader' + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div></div>'; }
+function leaderStatic(p) { return '<div class="leader' + (isHit(p.n) ? ' hit' : '') + (S.showMe && p.n === S.me ? ' you' : '') + '" data-person="' + esc(p.n) + '"><span class="eb">' + p.eb + '</span><div class="lrow">' + av(p) + '<div><b>' + esc(p.n) + '</b><small>' + esc(p.t) + '</small></div></div></div>'; }
 
 function count(d) { return d.groups.reduce(function (n, g) { return n + g[1].length; }, d.lead.vacant ? 0 : 1); }
 /* ---------- full org chart (tree) ---------- */
@@ -391,6 +407,7 @@ function render() {
   var ans = S.q ? ANSWERS[S.q] : null;
   document.getElementById('answer').classList.toggle('on', !!ans);
   document.getElementById('answerTxt').textContent = ans ? ans.text : '';
+  document.body.classList.toggle('asking', !!ans && (S.view === 'flow' ? ans.ms.length > 0 : ans.depts.length + ans.people.length > 0));
   if (S.view === 'flow') { renderFlow(); return; }
 
   document.body.classList.toggle('wide', full);
@@ -409,7 +426,7 @@ function render() {
     var open = full || S.open[d.id] || hit || (S.showMe && S.meDept === d.id);
     var leadHit = isHit(d.lead.n);
     h += '<section class="dept' + (hit ? ' hit' : '') + '" style="--dc:' + d.dc + '" data-open="' + !!open + '" data-id="' + d.id + '"><div class="top"><h2>' + d.name + '</h2><div class="tags">' +
-      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead' + (S.showMe && d.lead.n === S.me ? ' you' : '') + '" data-person="' + esc(d.lead.n) + '"' + (leadHit ? ' style="box-shadow:0 0 0 2px var(--red)"' : '') + '>' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
+      d.tags.map(function (t) { return '<span class="tag ' + t[1] + '">' + t[0] + '</span>'; }).join('') + '</div><p>' + d.about + '</p>' + (d.lead.vacant ? '<div class="lead vacant">' + av(d.lead) + '<div><b>' + esc(d.lead.t) + '</b><small>Position open</small></div></div>' : '<div class="lead' + (leadHit ? ' hit' : '') + (S.showMe && d.lead.n === S.me ? ' you' : '') + '" data-person="' + esc(d.lead.n) + '">' + av(d.lead) + '<div><b>' + esc(d.lead.n) + '</b><small>' + esc(d.lead.t) + '</small></div></div>') + '</div>' +
       '<button class="open" type="button"><span>See the team · ' + count(d) + ' people</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="team">' +
       d.groups.map(function (g) { return '<div class="grp"><h3>' + g[0] + '</h3><div class="people">' + g[1].map(function (p) { return card({ i: p[0], n: p[1], t: p[2], c: p[3], q: p[4] }, true); }).join('') + '</div></div>'; }).join('') +
       '</div></section>';
@@ -426,7 +443,7 @@ function whoRow() {
   document.getElementById('whoChips').innerHTML = Object.keys(ANSWERS).map(function (k) { return '<button class="chip" data-q="' + k + '">' + esc(ANSWERS[k].label) + '</button>'; }).join('');
   document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () {
     var q = b.getAttribute('data-q'); S.q = S.q === q ? null : q;
-    if (S.q === 'help') S.showAssist.ops = true;   // the Operations Assistant sits beside Operations
+    if (['help', 'it', 'hr', 'marketing'].indexOf(S.q) !== -1) S.showAssist.ops = true;   // the Operations Assistant sits beside Operations
     render();
     var a = S.q && ANSWERS[S.q];
     if (a && S.view === 'flow' && a.ms.length && !MILESTONES.some(function (m) { return m.id === a.ms[0] && m.soon; })) showMilestone(a.ms[0]);
