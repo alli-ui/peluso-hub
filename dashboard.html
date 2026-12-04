@@ -242,6 +242,15 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
 .dash .issue + .issue { margin-top: 8px; }
 .dash .loading { padding: 60px 0; text-align: center; color: var(--muted); }
 
+.dash .acc-card { position: relative; }
+.dash .acc-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.dash .acc-sum span { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.dash .acc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dash .acc-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px; border-bottom: 1px solid var(--line); }
+.dash .acc-table td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dash .acc-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+.dash .acc-table .no { white-space: nowrap; font-weight: 600; }
+.dash .acc-card .tablewrap { max-height: 520px; overflow: auto; }
 </style>
 </head>
 <body data-page="insurance">
@@ -299,6 +308,7 @@ html[data-theme="night"] .dash { --bar: #b7c0cc; --age-new: #5c2427; --age-mid: 
       <button class="btn mine" id="overviewMine" type="button" aria-pressed="false">View yours</button>
     </div>
     <div class="tiles" id="tiles" style="margin-top:20px"></div>
+    <div class="card acc-card" id="accCard" hidden style="margin-top:16px"><h2>With Accounts</h2><button class="clear" type="button" id="accClose">Close</button><p class="sub">Open jobs at BA Complete, Make Safe Complete, Ready for Invoice, Invoiced, Cash Settled or Final Invoice Check. Accounts are invoicing or closing these, so they aren't on anyone's To do list.</p><div id="accSum" class="acc-sum"></div><div class="tablewrap"><table class="acc-table" id="accTable"></table></div></div>
     <div class="grid2" style="margin-top:20px">
       <div class="card"><h2>Open jobs by age</h2><button class="clear" type="button" hidden></button><p class="sub">How long each open job has been open, counted from the day it was created in WorkGuru.</p><div id="cAge"></div></div>
       <div class="card"><h2>Open jobs by job type</h2><button class="clear" type="button" hidden></button><p class="sub">Assessments, make safes, repairs and so on, worked out from the job name and number.</p><div id="cType"></div></div>
@@ -1012,19 +1022,32 @@ function render() {
   var thisMonth = new Date().toISOString().slice(0, 7);
   var newThisMonth = J.filter(function (j) { return monthKey(j.created) === thisMonth && j.type !== 'Variation' && j.type !== 'Timesheets'; }).length;
   var claims = uniq(open.map(function (j) { return j.claim; })).length;
-  var invOpen = open.filter(function (j) { return /^(invoiced|cash settled)$/i.test(j.status || ''); }).length;
+  var ACC_RE = /^(ba complete|make safe complete|ready for invoice|invoiced|cash settled|final invoice check)$/i;
+  var withAcc = open.filter(function (j) { return ACC_RE.test(j.status || ''); });
+  var working = open.filter(function (j) { return !ACC_RE.test(j.status || '') && j.type !== 'Variation' && j.type !== 'Timesheets'; });
   renderFix(hasFilters() ? filtered(true) : J);
   var overviewFixN = new Set(fixItems(J).filter(function (i) { return i.where === 'list'; }).map(itemJob)).size;
   var isClaim = STATE.kind !== 'private';
 
   $('tiles').innerHTML =
-    tile('Open jobs', open.length, isClaim ? 'Claim jobs not completed or cancelled' : 'Private jobs not completed or cancelled') +
+    tile('Open jobs', working.length, (isClaim ? 'Claim' : 'Private') + ' jobs the team is working on. Not counting jobs with Accounts, variations or timesheets') +
     (isClaim ? tile('Open claims', claims, 'Claims with at least one open job') : '') +
     tile('<span class="sw" style="background:var(--age-app)"></span>Approaching 60', app, DATA.approaching + '–' + DATA.overdue + ' days old', 'warm') +
     tile('<span class="sw" style="background:var(--age-over)"></span>Over 60 days', over, 'Older than ' + DATA.overdue + ' days', 'hot') +
     tile('To do', overviewFixN, 'Jobs to look at. Click to see them', '', 'fix') +
-    tile('Invoiced, not closed', invOpen, 'At Invoiced or Cash Settled, still open') +
+    tile('With Accounts', withAcc.length, 'Being invoiced or closed by Accounts. Click to see them', '', 'acc') +
     tile('New this month', newThisMonth, (isClaim ? 'Claim jobs' : 'Private jobs') + ' created in ' + monthLabel(thisMonth));
+  $('tiles').querySelector('[data-go="acc"]').addEventListener('click', function () { STATE.accOpen = !STATE.accOpen; render(); });
+  $('accClose').onclick = function () { STATE.accOpen = false; render(); };
+  $('accCard').hidden = !STATE.accOpen;
+  if (STATE.accOpen) {
+    var byS = {}; withAcc.forEach(function (j) { byS[j.status] = (byS[j.status] || 0) + 1; });
+    $('accSum').innerHTML = Object.keys(byS).sort(function (a, b) { return byS[b] - byS[a]; }).map(function (k) { return '<span><b>' + byS[k] + '</b> ' + esc(k) + '</span>'; }).join('');
+    $('accTable').innerHTML = '<thead><tr><th>Job</th><th>Name</th><th>Status</th><th>Staff member</th><th class="n">Days open</th></tr></thead><tbody>' +
+      withAcc.slice().sort(function (a, b) { return (b.days || 0) - (a.days || 0); }).map(function (j) {
+        return '<tr><td class="no">' + esc(j.no) + '</td><td>' + esc(j.name) + '</td><td>' + esc(j.status) + '</td><td>' + esc(j.manager || '') + '</td><td class="n">' + (j.days == null ? '' : j.days) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
   $('tiles').querySelector('[data-go="fix"]').addEventListener('click', function () {
     showTab('fix'); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
