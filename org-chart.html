@@ -185,6 +185,19 @@ html[data-theme="night"] .ms .who{color:var(--text)}
 .person.you,.lead.you,.leader.you{box-shadow:0 0 0 3px var(--btn)!important;position:relative}
 .person.you small::after,.lead.you small::after,.leader.you small::after{content:" · You";color:var(--red);font-weight:700}
 @media (max-width:760px){.meslot{width:auto}}
+.joke{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;animation:jfade .2s ease}
+.joke-card{background:var(--surface);border-radius:18px;padding:30px 34px;max-width:380px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:jpop .35s cubic-bezier(.2,1.4,.4,1)}
+.snap{position:relative;width:110px;height:110px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center}
+.snap b{font-size:64px;animation:jsnap 1.2s ease-in-out infinite;display:block}
+.sp{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#E1464B;opacity:0;animation:jburst 1.2s ease-out infinite}
+.s1{--x:-46px;--y:-30px}.s2{--x:46px;--y:-34px;background:#F2B84B}.s3{--x:-40px;--y:34px;background:#F2B84B}.s4{--x:44px;--y:30px}.s5{--x:0;--y:-52px;background:#8E1B1F}.s6{--x:0;--y:50px;background:#8E1B1F}
+.joke-q{margin:4px 0 0;font-size:22px;font-weight:800;color:var(--text)}
+.joke-a{margin:8px 0 18px;font-size:14px;color:var(--muted)}
+@keyframes jsnap{0%,40%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-14deg) scale(1.12)}60%{transform:rotate(6deg) scale(.96)}}
+@keyframes jburst{0%,45%{opacity:0;transform:translate(0,0) scale(.4)}55%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+@keyframes jpop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes jfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.snap b,.sp,.joke-card,.joke{animation:none}}
 .trow{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
 .trow .aside{justify-self:start;display:flex;flex-direction:column;gap:6px}
 .asst-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -278,8 +291,8 @@ var ANSWERS = {
                 text: 'Make safes are run by the claims officers in Insurance.' },
   repairs:    { label: 'Repairs / R job', depts: ['insurance'], people: ['Steve M'].concat(CO), ms: ['repairs', 'alloc'],
                 text: 'The claims officer opens the R job. The Building & Insurance Manager allocates it.' },
-  sow:        { label: 'Scope of works', depts: ['construction', 'precon'], people: SUPS.concat(['Michael H', 'Lorenze D']), ms: ['sow'],
-                text: 'Supervisors write it for insurance repairs under $50k. The estimators do major ($50k+) and private jobs.' },
+  sow:        { label: 'Scope of works', depts: [], people: [], ms: ['sow'],
+                text: 'Scope of works is still being sorted. Ask your manager for now.' },
   contracts:  { label: 'Contracts', depts: ['precon'], people: ['Samantha H'], ms: ['contract'],
                 text: 'The Project Coordinator puts contracts together and sends them.' },
   variations: { label: 'Variations', depts: ['precon'], people: ['Marie R'], ms: [],
@@ -416,7 +429,7 @@ function whoRow() {
     if (S.q === 'help') S.showAssist.ops = true;   // the Operations Assistant sits beside Operations
     render();
     var a = S.q && ANSWERS[S.q];
-    if (a && S.view === 'flow' && a.ms.length) showMilestone(a.ms[0]);
+    if (a && S.view === 'flow' && a.ms.length && !MILESTONES.some(function (m) { return m.id === a.ms[0] && m.soon; })) showMilestone(a.ms[0]);
   }); });
 }
 whoRow();
@@ -461,15 +474,7 @@ var MILESTONES = [
     steps: ['The enquiry comes to the Project Coordinator.', 'It goes to the estimators to price.'],
     note: 'Still being worked out. More steps will be added once the private job process is confirmed.',
     guides: [{ t: 'Private jobs guide', d: 'Coming soon' }] },
-  { id: 'sow', lane: 'all', dept: 'precon', title: 'Scope of works', sum: 'Who writes it depends on the job. Insurance jobs also get a redacted copy.',
-    who: [['Supervisor', 'Insurance repairs under $50k', ['Ben T', 'Mitch K', 'Ivan P', 'Marlene D']],
-          ['Senior Estimator and Estimating', 'Major jobs ($50k and up) and every private job', ['Michael H', 'Lorenze D']],
-          ['Project assistants', 'Insurance only: make the redacted copy, whoever\'s free', ['Kaizleigh B', 'Marie R', 'Lakisha P']]],
-    steps: ['Insurance repairs under $50k: the supervisor writes the scope.', 'Major jobs ($50k and up) and private jobs: the estimators write it.',
-            'Insurance jobs: a project assistant makes a redacted copy showing the total value only.'],
-    note: 'Under $50k is a small job, $50k and up is a major job. The Building & Insurance Manager decides who writes it, for now.',
-    guides: [{ t: 'Scope of Work Tracker', d: 'Google Sheet', u: 'https://docs.google.com/spreadsheets/d/1NlyJdy-7CwzEpK10OAuq-uf83GS2BQmPSDihki89TOU/edit' },
-             { t: 'Scope of works template', d: 'Coming soon' }, { t: 'How to redact a scope', d: 'Coming soon' }] },
+  { id: 'sow', lane: 'all', dept: 'precon', title: 'Scope of works', soon: true, sum: 'Coming soon: still being sorted. Ask your manager for now.' },
   { id: 'contract', lane: 'all', dept: 'precon', title: 'Contract', sum: 'The Project Coordinator puts the contract together and sends it for signing.',
     who: [['Project Coordinator', 'Arranges and sends every contract', ['Samantha H']]],
     steps: ['Puts together the contract with the scope (redacted for insurance) and a copy of the plans.', 'Brand new rebuild? Adds the drawings too.',
@@ -562,6 +567,17 @@ if (QS.get('dept')) { S.open[QS.get('dept')] = true; }
 
 /* ---------- Where do I fit? (highlights the signed-in person, or the one being previewed with View as) ---------- */
 function myDept(name) { var d = DEPTS.filter(function (x) { return x.lead.n === name || x.groups.some(function (g) { return g[1].some(function (p) { return p[1] === name; }); }); })[0]; return d ? d.id : ''; }
+/* A little joke for the Operations Manager when he presses Where do I fit? */
+function fineIllDoIt() {
+  var pop = document.createElement('div');
+  pop.className = 'joke';
+  pop.innerHTML = '<div class="joke-card" role="dialog" aria-label="A note for the Operations Manager"><div class="snap" aria-hidden="true"><span class="sp s1"></span><span class="sp s2"></span><span class="sp s3"></span><span class="sp s4"></span><span class="sp s5"></span><span class="sp s6"></span><b>&#128170;</b></div>' +
+    '<p class="joke-q">&ldquo;Fine. I&rsquo;ll do it myself.&rdquo;</p><p class="joke-a">You sit in Operations, over every team. So&hellip; everywhere.</p><button type="button" class="btn">Back to work</button></div>';
+  document.body.appendChild(pop);
+  function close() { pop.remove(); }
+  pop.addEventListener('click', function (e) { if (e.target === pop || e.target.tagName === 'BUTTON') close(); });
+  setTimeout(close, 9000);
+}
 var meEmail = '';
 function setupMe(email) {
   var byEmail = {}; Object.keys(EMAILS).forEach(function (n) { byEmail[EMAILS[n].toLowerCase()] = n; });
@@ -581,6 +597,7 @@ document.getElementById('meBtn').addEventListener('click', function () {
     var side = S.me === OPS_ASSIST.n ? 'You sit in Operations, beside the Operations Manager, supporting every team.' :
                S.me === TOP_ASSIST.n && !S.meDept ? 'You sit beside the Managing Director as Executive Assistant.' : '';
     if (side) { msg.hidden = false; msg.textContent = side; }
+    if (S.me === OPS.n) fineIllDoIt();
   } else if (S.showMe) { msg.hidden = false; msg.textContent = 'We couldn\'t find you on the chart yet. Let the Operations Assistant know.'; }
   render();
   var el = document.querySelector('#chart:not([hidden]) .you, #flow:not([hidden]) .you'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });

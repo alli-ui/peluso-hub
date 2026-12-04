@@ -23,7 +23,7 @@ img{display:block}
 .topbar{background:var(--nav);border-bottom:1px solid var(--border);position:relative;z-index:3}
 .topbar .wrap{min-height:76px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:36px;flex-wrap:wrap}
-.brand img.pdash{width:42px;height:42px;box-sizing:border-box;padding:10px 9px 10px 11px;border:2px solid var(--text);border-radius:50%;display:block}
+.brand img.pdash{width:42px;height:42px;box-sizing:border-box;padding:7px;border:2px solid var(--text);border-radius:50%;display:block}
 .tabs{display:flex;gap:26px;align-self:stretch;flex-wrap:wrap}
 .tabs a{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;padding-top:3px;min-height:44px;transition:color .15s}
 .tabs a:hover{color:var(--red)}
